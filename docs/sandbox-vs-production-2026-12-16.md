@@ -17,7 +17,7 @@ Method: read-only. Sandbox (`org4289e219`) `crf9c_/` web resources pulled throug
 | invoiceissue.js | 19,797 | 27,687 | 72% | 13 Oct | 1 Nov |
 | apexprod.html | 78,376 | 107,356 | 73% | 13 Oct | 28 Oct |
 | apexreceiving.html | 76,123 | 99,536 | 76% | 15 Nov | 10 Nov |
-| ap  newpo.html | 110,355 | 139,671 | 79% | 24 Nov | 24 Nov |
+| apexnewpo.html | 110,355 | 139,671 | 79% | 24 Nov | 24 Nov |
 | apexbilling.html | 75,421 | 96,282 | 78% | 13 Oct | 15 Oct |
 | apexjob.html | 93,542 | 115,355 | 81% | 15 Nov | 10 Nov |
 | issuepo.js | 27,048 | 31,925 | 85% | 7 Oct | 28 Oct |
