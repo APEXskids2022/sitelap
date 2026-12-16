@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equipment Rentals</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--redline:#E9B7B2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:16px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:23px;letter-spacing:.3px}.band .sub{color:var(--onnavy);font-size:14px}.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+.btn:hover{background:#E9EEF6}.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}.btn.primary:hover{background:#f2a52b}
+.btn.sm{padding:4px 10px;font-size:14px}.btn:disabled{opacity:.5;cursor:default}
+.wrap{padding:18px 24px;max-width:1300px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;border-left:4px solid var(--navy)}
+.tile .n{font-size:30px;font-weight:600}.tile .l{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.tile.red{border-left-color:var(--red)}.tile.red .n{color:var(--red)}.tile.och{border-left-color:var(--ochre)}.tile.grn{border-left-color:var(--green)}
+.chips{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th{background:var(--hair);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:9px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--hair);vertical-align:top;font-size:15px}
+tr.late td{background:var(--redtint)}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag.r{background:var(--red);color:#fff}.tag.o{background:var(--ochretint);color:var(--ochre);border:1px solid #E5CFA6}.tag.g{background:var(--greentint);color:var(--green)}.tag.n{background:#E9EEF6;color:var(--navy)}
+.err{color:var(--red);margin:8px 0}
+.act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input[type=date]{font:inherit;font-size:14px;padding:3px 6px;border:1px solid var(--border);border-radius:6px}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px}}
+</style></head><body>
+<div class="band"><h1>Equipment Rentals</h1><span class="sub" id="asof"></span><span class="sp"></span><button class="btn primary" id="rent">Rent Equipment</button><button class="btn" id="back">Back</button><button class="btn" id="refresh">Refresh</button></div>
+<div class="wrap">
+<div class="err" id="err"></div>
+<div class="tiles" id="tiles"></div>
+<div class="chips" id="filters"></div>
+<div class="card"><table><thead><tr><th>Status</th><th>Equipment</th><th>Qty</th><th>Job</th><th>Requested by</th><th>Needed by</th><th>Expected off-rent</th><th>PO / Request</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="muted">Loading rentals...</td></tr></tbody></table></div>
+<p class="muted">A rental counts as past due when it has not been marked returned and its expected off-rent date has passed. Mark it returned the day it goes back to the vendor, or change the date if it is being kept longer.</p>
+</div>
+<script>
+(function(){
+var A='/api/data/v9.2/',DL=String.fromCharCode(36),FV='@OData.Community.Display.V1.FormattedValue';
+var CANCELLED=241490006,ORDERED=241490004;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(u,o){o=o||{};o.headers=Object.assign({'OData-Version':'4.0','Accept':'application/json','Content-Type':'application/json','Prefer':'odata.include-annotations="*"'},o.headers||{});return fetch(A+u,o).then(function(r){if(r.status===204)return {};return r.text().then(function(t){var j={};try{j=t?JSON.parse(t):{}}catch(e){}if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j})})}
+function qp(k){try{var v=new URLSearchParams(location.search).get(k);if(v)return v}catch(e){}try{return new URLSearchParams(window.top.location.search).get(k)||''}catch(e){return ''}}
+function todayIso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dOnly(v){return v?String(v).slice(0,10):''}
+function fmt(v){var s=dOnly(v);if(!s)return '';var p=s.split('-');return (+p[1])+'/'+(+p[2])+'/'+p[0]}
+function dayDiff(a,b){return Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5)}
+var FROM=(qp('data')||'').toLowerCase();
+var PAGES={prod:'crf9c_/apexprod.html',purch:'crf9c_/apexpurchasing.html',ship:'crf9c_/readytoship.html',dash:'crf9c_/apexdash.html'};
+function appId(){try{return new URLSearchParams(window.top.location.search).get('appid')||''}catch(e){return ''}}
+function go(page,data){var a=appId();var u='/main.aspx?'+(a?'appid='+a+'&':'')+'pagetype=webresource&webresourceName='+encodeURIComponent(page)+(data?'&data='+data:'');try{window.top.location.href=u}catch(e){location.href=u}}
+$('back').onclick=function(){go(PAGES[FROM]||PAGES.purch)};
+$('rent').onclick=function(){go('crf9c_/apexshop.html','rental'+(FROM==='prod'?'prod':''))};
+$('refresh').onclick=function(){load()};
+var S={rows:[],filter:'open',busy:false};
+function load(){
+ $('err').textContent='';
+ return api('crf9c_purchaserequisitions?'+DL+'select=crf9c_purchaserequisitionid,crf9c_batch,crf9c_description,crf9c_qty,crf9c_pressure_range,crf9c_rental_need_by,crf9c_rental_expected_off_rent,crf9c_rental_returned_on,crf9c_status,crf9c_requestnotes,_crf9c_job_value,_crf9c_requestedby_value,_crf9c_po_value&'+DL+'filter='+encodeURIComponent('crf9c_is_rental eq true')+'&'+DL+'orderby=crf9c_rental_expected_off_rent asc&'+DL+'top=500')
+ .then(function(r){S.rows=r.value||[];render()})
+ .catch(function(e){$('err').textContent='Could not load rentals: '+e.message;$('rows').innerHTML=''});
+}
+function info(x){
+ var t=todayIso(),off=dOnly(x.crf9c_rental_expected_off_rent),ret=dOnly(x.crf9c_rental_returned_on);
+ if(x.crf9c_status===CANCELLED)return {k:'cancel',lab:'Cancelled',cls:'n',sort:9};
+ if(ret)return {k:'ret',lab:'Returned '+fmt(ret),cls:'g',sort:8};
+ if(!off)return {k:'open',lab:'No off-rent date',cls:'o',sort:3};
+ var d=dayDiff(t,off);
+ if(d>0)return {k:'late',lab:d+' day'+(d===1?'':'s')+' past due',cls:'r',sort:0,days:d};
+ if(d===0)return {k:'due',lab:'Due back today',cls:'o',sort:1};
+ if(d>=-3)return {k:'soon',lab:'Due in '+(-d)+' day'+(d===-1?'':'s'),cls:'o',sort:2};
+ return {k:'open',lab:'On rent / due '+fmt(off),cls:'n',sort:3};
+}
+function render(){
+ var rows=S.rows.map(function(x){return {x:x,i:info(x)}});
+ var late=rows.filter(function(r){return r.i.k==='late'}).length,
+  due=rows.filter(function(r){return r.i.k==='due'||r.i.k==='soon'}).length,
+  open=rows.filter(function(r){return r.i.k==='late'||r.i.k==='due'||r.i.k==='soon'||r.i.k==='open'}).length,
+  ret=rows.filter(function(r){return r.i.k==='ret'}).length;
+ $('asof').textContent='as of '+fmt(todayIso());
+ $('tiles').innerHTML='<div class="tile red"><div class="n">'+late+'</div><div class="l">Past due - return now</div></div><div class="tile och"><div class="n">'+due+'</div><div class="l">Due back in 3 days</div></div><div class="tile"><div class="n">'+open+'</div><div class="l">Open rentals</div></div><div class="tile grn"><div class="n">'+ret+'</div><div class="l">Returned</div></div>';
+ var F=[['open','Open ('+open+')'],['late','Past due ('+late+')'],['ret','Returned ('+ret+')'],['all','All']];
+ $('filters').innerHTML=F.map(function(f){return '<span class="chip'+(S.filter===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</span>'}).join('');
+ var vis=rows.filter(function(r){var k=r.i.k;return S.filter==='all'||(S.filter==='open'&&(k==='late'||k==='due'||k==='soon'||k==='open'))||(S.filter==='late'&&k==='late')||(S.filter==='ret'&&k==='ret')});
+ vis.sort(function(a,b){return a.i.sort-b.i.sort||String(dOnly(a.x.crf9c_rental_expected_off_rent)).localeCompare(dOnly(b.x.crf9c_rental_expected_off_rent))});
+ $('rows').innerHTML=vis.length?vis.map(function(r){var x=r.x,i=r.i,id=x.crf9c_purchaserequisitionid,job=x['_crf9c_job_value'+FV]||'',who=x['_crf9c_requestedby_value'+FV]||'',po=x['_crf9c_po_value'+FV]||'';
+  var openRow=(i.k==='late'||i.k==='due'||i.k==='soon'||i.k==='open');
+  return '<tr class="'+(i.k==='late'?'late':'')+'"><td><span class="tag '+i.cls+'">'+esc(i.lab)+'</span><div class="muted" style="margin-top:3px">'+esc(x['crf9c_status'+FV]||'')+'</div></td>'
+  +'<td>'+esc(x.crf9c_description||'')+(x.crf9c_pressure_range?'<div class="muted">Range: '+esc(x.crf9c_pressure_range)+'</div>':'')+'</td>'
+  +'<td>'+(x.crf9c_qty==null?'':Number(x.crf9c_qty))+'</td><td>'+esc(job)+'</td><td>'+esc(who)+'</td><td>'+fmt(x.crf9c_rental_need_by)+'</td><td>'+fmt(x.crf9c_rental_expected_off_rent)+'</td>'
+  +'<td>'+(po?'PO '+esc(po)+'<div class="muted">'+esc(x.crf9c_batch||'')+'</div>':esc(x.crf9c_batch||'')+'<div class="muted">No PO yet</div>')+'</td>'
+  +'<td>'+(openRow?'<div class="act"><button class="btn primary sm" data-a="ret" data-id="'+id+'">Mark returned</button><button class="btn sm" data-a="chg" data-id="'+id+'">Change date</button></div><div id="e_'+id+'"></div>':'')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="muted">Nothing here.</td></tr>';
+}
+document.addEventListener('click',function(e){
+ var c=e.target.closest('[data-f]');if(c){S.filter=c.getAttribute('data-f');render();return}
+ var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),id=b.getAttribute('data-id'),box=$('e_'+id);
+ if(a==='ret'){box.innerHTML='<div class="muted" style="margin-top:6px">Confirm it has gone back?</div><div class="act"><button class="btn primary sm" data-a="retok" data-id="'+id+'">Yes, returned today</button><button class="btn sm" data-a="no" data-id="'+id+'">Cancel</button></div>';return}
+ if(a==='chg'){var cur=S.rows.filter(function(x){return x.crf9c_purchaserequisitionid===id})[0];box.innerHTML='<div class="muted" style="margin-top:6px">New expected off-rent date</div><div class="act"><input type="date" id="d_'+id+'" value="'+dOnly(cur&&cur.crf9c_rental_expected_off_rent)+'"><button class="btn primary sm" data-a="chgok" data-id="'+id+'">Save</button><button class="btn sm" data-a="no" data-id="'+id+'">Cancel</button></div>';return}
+ if(a==='no'){box.innerHTML='';return}
+ if(S.busy)return;
+ var body=null;
+ if(a==='retok')body={crf9c_rental_returned_on:todayIso()+'T12:00:00Z'};
+ if(a==='chgok'){var v=$('d_'+id).value;if(!v){return}body={crf9c_rental_expected_off_rent:v+'T12:00:00Z'}}
+ if(!body)return;
+ S.busy=true;b.disabled=true;
+ api('crf9c_purchaserequisitions('+id+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){S.busy=false;return load()}).catch(function(er){S.busy=false;b.disabled=false;$('err').textContent='Could not save: '+er.message})
+});
+load();
+})();
+</script></body></html>

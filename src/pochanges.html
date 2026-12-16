@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PO Changes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --red:#b3261e; --grey:#6b6b6b; --line:#e1e1e1; --bg:#fff; --soft:#f6f6f6; --ink:#201f1e; --green:#1b6e3c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:14px 18px 28px; font:13px/1.45 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+  h1 { font-size:16px; margin:0; font-weight:600; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--grey); margin:22px 0 6px; font-weight:600; }
+  button { font:inherit; padding:4px 12px; border:1px solid #8a8886; background:#fff; border-radius:2px; cursor:pointer; }
+  button:hover { background:var(--soft); }
+  .cards { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 4px; }
+  .card { border:1px solid var(--line); border-radius:4px; padding:8px 14px; min-width:150px; background:var(--soft); }
+  .card .k { font-size:11px; color:var(--grey); text-transform:uppercase; letter-spacing:.04em; }
+  .card .v { font-size:18px; font-weight:600; }
+  .up { color:var(--red); } .down { color:var(--green); }
+  .reason { border-left:3px solid var(--red); background:var(--soft); padding:8px 12px; margin:10px 0 0; white-space:pre-wrap; }
+  .note { padding:10px 12px; background:var(--soft); border:1px solid var(--line); border-radius:4px; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--grey); border-bottom:2px solid var(--line); padding:5px 8px; }
+  td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+  td.num, th.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.05em; padding:1px 6px; border-radius:2px; color:#fff; background:var(--red); }
+  .tag.rem { background:#444; }
+  .tag.chg { background:#c27a00; }
+  .was { color:var(--grey); text-decoration:line-through; }
+  .now { color:var(--red); font-weight:600; }
+  ins { color:var(--red); font-weight:700; text-decoration:none; }
+  del { color:var(--grey); text-decoration:line-through; }
+  .row-removed td { background:#fafafa; }
+  .field { margin:1px 0; }
+  .field .lbl { color:var(--grey); display:inline-block; min-width:92px; }
+  .arrow { color:var(--grey); padding:0 4px; }
+  .desc { white-space:pre-wrap; }
+  .foot { margin-top:18px; color:var(--grey); font-size:11px; }
+  .err { color:var(--red); }
+</style>
+</head>
+<body>
+<div class="top"><h1 id="title">Changes</h1><button id="refresh" type="button">Refresh</button></div>
+<div id="out">Loading…</div>
+<div class="foot">Same comparison the approval PDF uses: the current PO against what was last confirmed with the vendor. Lines are matched by line number.</div>
+
+<script src="previewpo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var out = document.getElementById("out"), titleEl = document.getElementById("title");
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function money(v) { return "$" + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function signed(v) { var n = Number(v || 0); return (n > 0 ? "+" : n < 0 ? "−" : "") + money(Math.abs(n)); }
+  function cls(v) { return v > 0.004 ? "up" : v < -0.004 ? "down" : ""; }
+
+  /* Word-level diff (LCS). mode "now" marks added words; "both" also shows deleted ones. */
+  function toks(t) { return String(t || "").replace(/\r/g, "").split(/(\s+)/).filter(function (x) { return x && !/^\s+$/.test(x); }); }
+  function redline(was, now) {
+    var a = toks(was), b = toks(now), n = a.length, m = b.length, i, j;
+    var L = []; for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--)
+      L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var res = []; i = 0; j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { res.push(esc(b[j])); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) { res.push("<del>" + esc(a[i]) + "</del>"); i++; }
+      else { res.push("<ins>" + esc(b[j]) + "</ins>"); j++; }
+    }
+    while (i < n) res.push("<del>" + esc(a[i++]) + "</del>");
+    while (j < m) res.push("<ins>" + esc(b[j++]) + "</ins>");
+    return res.join(" ");
+  }
+
+  function poId() {
+    try {
+      var x = (window.parent && window.parent.Xrm) || window.Xrm;
+      var id = x && x.Page && x.Page.data && x.Page.data.entity && x.Page.data.entity.getId();
+      if (id) return id.replace(/[{}]/g, "");
+    } catch (e) {}
+    var m = /[?&]id=([0-9a-fA-F-]{36})/.exec(location.search);
+    return m ? m[1] : null;
+  }
+
+  function lineBlock(l) {
+    var s = window.APEXPOSheet, mny = s.money;
+    if (l.kind === "added") {
+      var n = l.now;
+      return "<tr><td><span class='tag'>" + (l.replaced ? "NEW PART" : "ADDED") + "</span></td><td>" + esc(l.n) + "</td><td>" +
+        "<b>" + esc(n.part) + "</b><div class='desc'>" + esc(s.lineDescription(n)) + "</div></td>" +
+        "<td class='num'>" + esc(Number(n.qty || 0).toFixed(2)) + " " + esc(n.uom) + "</td>" +
+        "<td class='num'>" + esc(mny(n.unit)) + "</td><td class='num up'>" + signed(l.delta) + "</td></tr>";
+    }
+    if (l.kind === "removed") {
+      var w = l.was;
+      return "<tr class='row-removed'><td><span class='tag rem'>REMOVED</span></td><td>" + esc(l.n) + "</td><td>" +
+        "<b class='was'>" + esc(w.part) + "</b><div class='desc was'>" + esc(s.lineDescription(w)) + "</div></td>" +
+        "<td class='num was'>" + esc(Number(w.qty || 0).toFixed(2)) + " " + esc(w.uom) + "</td>" +
+        "<td class='num was'>" + esc(mny(w.unit)) + "</td><td class='num down'>" + signed(l.delta) + "</td></tr>";
+    }
+    var f = l.fields.map(function (x) {
+      if (x.redline) return "<div class='field'><span class='lbl'>" + esc(x.label) + "</span><span class='desc'>" + redline(x.was, x.now) + "</span></div>";
+      return "<div class='field'><span class='lbl'>" + esc(x.label) + "</span><span class='was'>" + esc(x.was) + "</span><span class='arrow'>→</span><span class='now'>" + esc(x.now) + "</span></div>";
+    }).join("");
+    return "<tr><td><span class='tag chg'>CHANGED</span></td><td>" + esc(l.n) + "</td><td colspan='3'><b>" + esc(l.part) + "</b>" + f +
+      "</td><td class='num " + cls(l.delta) + "'>" + signed(l.delta) + "</td></tr>";
+  }
+
+  function render(ch) {
+    var h = "";
+    h += "<div class='cards'>" +
+      "<div class='card'><div class='k'>Rev " + esc(ch.prevRev) + " total</div><div class='v'>" + money(ch.totalWas) + "</div></div>" +
+      "<div class='card'><div class='k'>Rev " + esc(ch.rev) + " total</div><div class='v'>" + money(ch.totalNow) + "</div></div>" +
+      "<div class='card'><div class='k'>Change</div><div class='v " + cls(ch.delta) + "'>" + signed(ch.delta) + "</div></div>" +
+      "<div class='card'><div class='k'>Lines</div><div class='v' style='font-size:14px'>" + ch.counts.added + " added · " +
+      ch.counts.removed + " removed · " + ch.counts.changed + " changed</div></div></div>";
+    if (ch.reason) h += "<div class='reason'><b>Reason for change:</b> " + esc(ch.reason) + "</div>";
+    if (ch.empty) { h += "<h2>Changes</h2><div class='note'>Nothing differs from Rev " + esc(ch.prevRev) + " yet.</div>"; return h; }
+    if (ch.header.length) {
+      h += "<h2>Order information</h2><table><tr><th style='width:180px'>Field</th><th>Was</th><th>Now</th></tr>" +
+        ch.header.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td class='was'>" + esc(x.was) + "</td><td class='now'>" + esc(x.now) + "</td></tr>"; }).join("") + "</table>";
+    }
+    if (ch.notes.length) {
+      h += "<h2>Notes</h2><table><tr><th style='width:180px'>Box</th><th>Change (<ins>added</ins> / <del>removed</del>)</th></tr>" +
+        ch.notes.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td class='desc'>" + redline(x.was, x.now) + "</td></tr>"; }).join("") + "</table>";
+    }
+    if (ch.lines.length) {
+      h += "<h2>Line items</h2><table><tr><th style='width:90px'></th><th style='width:44px'>Line</th><th>Part / what changed</th>" +
+        "<th class='num'>Qty</th><th class='num'>Unit</th><th class='num'>Cost effect</th></tr>" +
+        ch.lines.map(lineBlock).join("") + "</table>";
+    }
+    return h;
+  }
+
+  function load() {
+    out.textContent = "Loading…";
+    var id = poId();
+    if (!id) { out.innerHTML = "<div class='note'>Save this purchase order first; there is nothing to compare yet.</div>"; return; }
+    var P = window.APEXPreviewPO, S = window.APEXPOSheet;
+    if (!P || !S) { out.innerHTML = "<div class='err'>The PO sheet script did not load.</div>"; return; }
+    P.loadPO(id).then(function (data) {
+      titleEl.textContent = "Changes · PO " + data.po.number + " · Rev " + data.po.rev;
+      if (!(Number(data.po.rev) >= 1)) {
+        out.innerHTML = "<div class='note'>This is Rev 0, the original PO. Changes appear here once it is revised to Rev 1.</div>"; return;
+      }
+      return P.loadBaseline(id, data.po.number, data.po.rev).then(function (prior) {
+        if (!prior) {
+          out.innerHTML = "<div class='note'>No Rev " + (Number(data.po.rev) - 1) + " baseline is on file for this PO, so there is nothing to compare against. " +
+            "A baseline is saved when a revision is marked Confirmed; POs confirmed before this feature do not have one.</div>";
+          return;
+        }
+        data.po.total = data.lines.reduce(function (a, l) { return a + Number(l.ext || 0); }, 0);
+        out.innerHTML = render(S.computeChanges(data, prior));
+      });
+    }).catch(function (e) {
+      out.innerHTML = "<div class='err'>Could not load the changes: " + esc((e && e.message) || e) + "</div>";
+    });
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  /* A form tab loads once; re-read when the user comes back to the page or the tab. */
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  window.addEventListener("focus", load);
+  load();
+})();
+</script>
+<script>/*lapbtn*/(function(){function go(e){e.preventDefault();var wr="crf9c_/apexlap.html";try{var x=window.parent&&window.parent.Xrm;if(x&&x.Navigation&&x.Navigation.navigateTo){x.Navigation.navigateTo({pageType:"webresource",webresourceName:wr},{target:1});return;}}catch(er){}var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||"";}catch(er){}var u="/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent(wr);try{window.top.location.href=u;}catch(er){location.href=u;}}var a=document.createElement("a");a.id="lapbtn";a.href="#";a.innerHTML="&#8962;&nbsp;The Lap";a.onclick=go;var host=document.querySelector(".band")||document.querySelector(".top")||document.querySelector("header");var dark=!!document.querySelector(".band");a.style.cssText="display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font:600 15px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;margin-right:14px;cursor:pointer;"+(dark?"color:#fff;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08)":"color:#1F2A44;border:1px solid #b9c2d6;background:#fff");if(host)host.insertBefore(a,host.firstChild);else{a.style.cssText+=";position:fixed;top:8px;left:8px;z-index:50";document.body.appendChild(a);}})();</script><script>/*ico-js*/(function(){var S='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px">';var H=S+'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>',B=S+'<path d="M15 5l-7 7 7 7"/></svg>';function go(){var l=document.getElementById("lapbtn");if(!l||l.getAttribute("data-ico"))return;l.setAttribute("data-ico","1");l.innerHTML=H+"The Lap";l.style.fontSize="15px";[].forEach.call(document.querySelectorAll(".band>a"),function(a){if(a!==l&&/Back/.test(a.textContent)&&!a.getAttribute("data-ico")){a.setAttribute("data-ico","1");a.innerHTML=B+"Back";a.style.fontSize="15px"}})}go();setTimeout(go,300);setTimeout(go,1500)})();</script>
+</body>
+</html>

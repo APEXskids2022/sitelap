@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX SiteLap - MTR Library</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4;--blue:#2F5597;--bluetint:#EAF0FA}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:22px;letter-spacing:.3px}.band .sub{color:var(--onnavy);font-size:14px}.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--navy2)}.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.amb{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}.btn.sm{padding:3px 10px;font-size:12px}
+.band .btn{background:transparent;color:#fff;border-color:#4a5d86}.band .btn:hover{background:#243659}.band .btn.amb{background:var(--amber);color:#1C1B18;border-color:var(--amber)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 28px 60px}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+.tile .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}.tile .v{font-size:22px;font-weight:600;margin-top:2px}.tile .s{font-size:11.5px;color:var(--muted)}
+.tile.bad{border-left:5px solid var(--red)}.tile.warn{border-left:5px solid var(--amber)}.tile.good{border-left:5px solid var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=text],input[type=number],input[type=date],select,textarea{font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);text-align:left;padding:8px 8px;background:#FAF9F5;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--hair);vertical-align:top;font-size:13px}
+.hn{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pill.ok{background:var(--greentint);color:var(--green)}.pill.warn{background:var(--ochretint);color:var(--ochre)}.pill.bad{background:var(--redtint);color:var(--red)}.pill.mut{background:var(--hair);color:var(--muted)}.pill.blue{background:var(--bluetint);color:var(--blue)}
+a.lnk{color:var(--blue);cursor:pointer;text-decoration:underline}
+.empty{padding:36px;text-align:center;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.save{font-size:13px;color:var(--onnavy);min-width:90px;text-align:right}.save.err{color:#FFB4AB}
+.ov{position:fixed;inset:0;background:rgba(23,38,74,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.ov.show{display:flex}
+.dlg{background:#fff;border-radius:14px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg h2{font-size:18px;margin-bottom:4px}.dlg .row{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin:8px 0}.dlg label{font-size:12.5px;color:var(--muted)}
+.dlg input,.dlg select,.dlg textarea{width:100%}.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.msg{font-size:12.5px;margin-top:8px}.msg.err{color:var(--red)}
+.sw{display:flex;gap:6px;margin:4px 0 12px}
+@media(max-width:900px){.tiles{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style></head><body>
+<div class="band"><button class="btn" id="back">&larr; Back</button><h1>MTR Library</h1><span class="sub" id="sub"></span><span class="sp"></span><span class="save" id="save"></span><button class="btn" id="reload">Refresh</button><button class="btn amb" id="add">+ Add MTR</button></div>
+<div class="wrap" id="app"><div class="empty">Loading&hellip;</div></div>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<script>
+(function(){
+var API=location.origin+"/api/data/v9.2/";
+var S={mtrs:[],trs:[],lines:[],loaded:false,tab:'lib',f:'all',q:'',uid:'',canApprove:false,roles:[],jobs:[],uname:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(u,o){o=o||{};var hd={Accept:'application/json','OData-MaxVersion':'4.0','OData-Version':'4.0'};for(var k in (o.headers||{}))hd[k]=o.headers[k];if(o.body&&!hd['Content-Type'])hd['Content-Type']='application/json';return fetch(u.indexOf('http')===0?u:API+u,{method:o.method||'GET',headers:hd,body:o.body}).then(function(r){if(r.status===204)return {};return r.text().then(function(t){var j={};try{j=t?JSON.parse(t):{}}catch(e){}if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j})})}
+function all(u){var out=[];function go(x){return api(x,{headers:{Prefer:'odata.maxpagesize=5000,odata.include-annotations="*"'}}).then(function(j){out=out.concat(j.value||[]);return j['@odata.nextLink']?go(j['@odata.nextLink']):out})}return go(u)}
+function note(t,err){var e=document.getElementById('save');e.textContent=t;e.className='save'+(err?' err':'');if(!err&&t)setTimeout(function(){if(e.textContent===t)e.textContent=''},2500)}
+var FVS='@OData.Community.Display.V1.FormattedValue';
+function fd(v){if(!v)return '';var d=new Date(v);return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}
+function norm(h){return String(h||'').toUpperCase().replace(/\s+/g,'')}
+function fileInfo(m){
+  if(m.crf9c_mtrfile_name)return {name:m.crf9c_mtrfile_name,url:'crf9c_mtrs('+m.crf9c_mtrid+')/crf9c_mtrfile/$value',own:true};
+  var l=m._line;if(l&&l.crf9c_receiveddocuments_name)return {name:l.crf9c_receiveddocuments_name,url:'crf9c_receiverlineitemses('+l.crf9c_receiverlineitemsid+')/crf9c_receiveddocuments/$value',own:false};
+  return null}
+function dl(url,name){
+  note('Downloading...');
+  return fetch(API+url,{headers:{Accept:'application/octet-stream'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name||'MTR';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);note('Downloaded '+(name||''))}).catch(function(e){note('Download failed: '+e.message,true);throw e})
+}
+function status(m){
+  var fi=fileInfo(m);
+  if(m.crf9c_approved)return {c:'ok',t:'Approved'};
+  if(fi)return {c:'warn',t:'Awaiting approval'};
+  return {c:'bad',t:'No MTR file'}}
+function load(){
+  var sel='crf9c_mtrid,crf9c_name,crf9c_material,crf9c_grade,crf9c_supplier,crf9c_source,crf9c_mtrfile_name,crf9c_customermtrfile_name,crf9c_approved,crf9c_approveddate,crf9c_notes,crf9c_countryoforigin,crf9c_en10204_31,_crf9c_approvedby_value,_crf9c_receiverline_value';
+  return Promise.all([
+    all('crf9c_mtrs?$select='+sel+'&$orderby=crf9c_name asc'),
+    all('crf9c_mtrtransfers?$select=crf9c_mtrtransferid,crf9c_name,crf9c_qty,crf9c_uom,crf9c_fromtext,crf9c_transferdate,crf9c_notes,_crf9c_mtr_value,_crf9c_tojob_value,_crf9c_fromjob_value,_crf9c_transferredby_value,createdon&$orderby=createdon desc'),
+    all('crf9c_receiverlineitemses?$select=crf9c_receiverlineitemsid,crf9c_receiveddocuments_name,_crf9c_receiver_value,crf9c_item_description,crf9c_qtyreceived&$filter=crf9c_number ne null'),
+    api('WhoAmI').then(function(w){S.uid=w.UserId;return api('systemusers('+w.UserId+')?$select=fullname&$expand=systemuserroles_association($select=name)')}).then(function(u){S.uname=u.fullname||'';S.roles=(u.systemuserroles_association||[]).map(function(r){return r.name});S.canApprove=S.roles.some(function(n){return /Receiving Admin|Quality Admin|System Administrator/.test(n)})}).catch(function(){S.canApprove=false}),
+    all('crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_jobname&$orderby=crf9c_jobnumber desc&$top=500').catch(function(){return []})
+  ]).then(function(a){
+    S.mtrs=a[0];S.trs=a[1];S.lines=a[2];S.jobs=a[4];
+    var byL={};S.lines.forEach(function(l){byL[l.crf9c_receiverlineitemsid]=l});
+    S.mtrs.forEach(function(m){m._line=byL[m._crf9c_receiverline_value]||null;m._trs=S.trs.filter(function(t){return t._crf9c_mtr_value===m.crf9c_mtrid})});
+    S.loaded=true;render()})
+}
+function tiles(){
+  var n=S.mtrs.length,ap=S.mtrs.filter(function(m){return m.crf9c_approved}).length,aw=S.mtrs.filter(function(m){return !m.crf9c_approved&&fileInfo(m)}).length,nf=S.mtrs.filter(function(m){return !m.crf9c_approved&&!fileInfo(m)}).length;
+  return '<div class="tiles"><div class="tile"><div class="k">Heats in library</div><div class="v">'+n+'</div><div class="s">From receiving and added by hand</div></div><div class="tile good"><div class="k">Approved</div><div class="v">'+ap+'</div><div class="s">MTR reviewed and approved</div></div><div class="tile '+(aw?'warn':'good')+'"><div class="k">Awaiting approval</div><div class="v">'+aw+'</div><div class="s">MTR on file, not yet approved</div></div><div class="tile '+(nf?'bad':'good')+'"><div class="k">No MTR file</div><div class="v">'+nf+'</div><div class="s">Need the MTR attached</div></div><div class="tile"><div class="k">Transfers</div><div class="v">'+S.trs.length+'</div><div class="s">Stock moved to jobs</div></div></div>'}
+function pass(m){
+  var q=S.q.trim().toUpperCase();if(q&&[m.crf9c_name,m.crf9c_material,m.crf9c_grade,m.crf9c_supplier,m.crf9c_countryoforigin,m.crf9c_notes,m.crf9c_mtrfile_name,m.crf9c_customermtrfile_name,m._line?(m._line['_crf9c_receiver_value'+FVS]||''):'',m._line?m._line.crf9c_item_description:''].join(' ').toUpperCase().indexOf(q)<0)return false;
+  var st=status(m).t;if(S.f==='aw')return st==='Awaiting approval';if(S.f==='ok')return st==='Approved';if(S.f==='nf')return st==='No MTR file';if(S.f==='man')return m.crf9c_source==='Manual';if(S.f==='ne')return !m.crf9c_countryoforigin||m.crf9c_en10204_31==null;return true}
+function tags(m){var h='';if(m.crf9c_countryoforigin)h+='<br><span style="font-size:12px;color:var(--muted)">Origin: '+esc(m.crf9c_countryoforigin)+'</span>';var v=m.crf9c_en10204_31;h+='<br>'+(v===241490000?'<span class="pill ok">EN 10204 3.1</span>':v===241490001?'<span class="pill warn">Not EN 10204 3.1</span>':'<span style="font-size:12px;color:var(--muted)">3.1 not recorded</span>');return h}
+function libView(){
+  var chips=[['all','All'],['aw','Awaiting approval'],['ok','Approved'],['nf','No MTR file'],['man','Added by hand (stock)'],['ne','Needs origin / 3.1']].map(function(x){return '<button class="chip'+(S.f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  var rows=S.mtrs.filter(pass);
+  var h='<input type="text" id="q" placeholder="Search heats: heat number, material, grade, supplier, receiver or file name" value="'+esc(S.q)+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px 16px;border-radius:24px;margin:0 0 14px">'+tiles()+'<div class="tools">'+chips+'</div>';
+  if(!S.canApprove)h+='<div class="hint">You can view and download MTRs. Approving is limited to Receiving, Quality and admin.</div>';
+  h+='<div class="card"><div class="scroll"><table><thead><tr><th>Heat</th><th>Material</th><th>Source</th><th>MTR file</th><th>Customer signed MTR</th><th>Status</th><th>Approved</th><th>Transfers</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(m){
+    var fi=fileInfo(m),st=status(m),rcv=m._line?(m._line['_crf9c_receiver_value'+FVS]||''):'';
+    h+='<tr><td class="hn">'+esc(m.crf9c_name)+'</td><td style="max-width:340px">'+esc(m.crf9c_material)+(m.crf9c_grade?'<br><span class="pill blue">'+esc(m.crf9c_grade)+'</span>':'')+(m.crf9c_supplier?' <span style="color:var(--muted);font-size:12px">'+esc(m.crf9c_supplier)+'</span>':'')+tags(m)+'</td>'
+     +'<td>'+esc(m.crf9c_source||'')+(rcv?'<br><span style="font-size:12px;color:var(--muted)">'+esc(rcv)+'</span>':'')+'</td>'
+     +'<td>'+(fi?'<a class="lnk" data-dl="'+m.crf9c_mtrid+'">'+esc(fi.name)+'</a>':'<span style="color:var(--muted)">none</span>')+' <button class="btn sm" data-up="'+m.crf9c_mtrid+'">'+(fi&&fi.own?'Replace':'Upload')+'</button></td>'
+     +'<td>'+(m.crf9c_customermtrfile_name?'<a class="lnk" data-cdl="'+m.crf9c_mtrid+'">'+esc(m.crf9c_customermtrfile_name)+'</a>':'<span style="color:var(--muted)">none</span>')+' <button class="btn sm" data-cup="'+m.crf9c_mtrid+'">'+(m.crf9c_customermtrfile_name?'Replace':'Upload')+'</button></td>'
+     +'<td><span class="pill '+st.c+'">'+st.t+'</span></td>'
+     +'<td>'+(S.canApprove?'<label style="cursor:pointer"><input type="checkbox" data-ap="'+m.crf9c_mtrid+'"'+(m.crf9c_approved?' checked':'')+'> Approved</label>':(m.crf9c_approved?'Yes':'No'))+(m.crf9c_approved?'<br><span style="font-size:12px;color:var(--muted)">'+esc(m['_crf9c_approvedby_value'+FVS]||'')+' '+fd(m.crf9c_approveddate)+'</span>':'')+'</td>'
+     +'<td style="font-size:12px">'+(m._trs.length?m._trs.map(function(t){return esc(t['_crf9c_tojob_value'+FVS]||'')+' ('+esc(t.crf9c_qty==null?'':t.crf9c_qty)+')'}).join('<br>'):'<span style="color:var(--muted)">-</span>')+'</td>'
+     +'<td style="white-space:nowrap">'+(S.canApprove?'<button class="btn sm" data-ed="'+m.crf9c_mtrid+'">Edit</button> ':'')+'<button class="btn sm pri" data-tr="'+m.crf9c_mtrid+'">Transfer to Job</button></td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="8" class="empty">Nothing matches.</td></tr>';
+  return h+'</tbody></table></div></div>'}
+function trView(){
+  var h=tiles()+'<div class="card"><div class="scroll"><table><thead><tr><th>Date</th><th>Heat</th><th>To job</th><th>Qty</th><th>From</th><th>By</th><th>Notes</th><th></th></tr></thead><tbody>';
+  S.trs.forEach(function(t){var m=S.mtrs.filter(function(x){return x.crf9c_mtrid===t._crf9c_mtr_value})[0];var fi=m?fileInfo(m):null;
+    h+='<tr><td>'+fd(t.crf9c_transferdate||t.createdon)+'</td><td class="hn">'+esc(m?m.crf9c_name:t['_crf9c_mtr_value'+FVS])+'</td><td>'+esc(t['_crf9c_tojob_value'+FVS]||'')+'</td><td>'+esc(t.crf9c_qty==null?'':t.crf9c_qty)+' '+esc(t.crf9c_uom||'')+'</td><td>'+esc(t['_crf9c_fromjob_value'+FVS]||t.crf9c_fromtext||'')+'</td><td>'+esc(t['_crf9c_transferredby_value'+FVS]||'')+'</td><td style="font-size:12px">'+esc(t.crf9c_notes||'')+'</td><td>'+(fi?'<button class="btn sm" data-dl="'+m.crf9c_mtrid+'">Download MTR</button>':'')+'</td></tr>'});
+  if(!S.trs.length)h+='<tr><td colspan="8" class="empty">No transfers yet.</td></tr>';
+  return h+'</tbody></table></div></div>'}
+function render(){
+  var app=document.getElementById('app');
+  if(!S.loaded){app.innerHTML='<div class="empty">Loading&hellip;</div>';return}
+  var keep=document.activeElement&&document.activeElement.id==='q';
+  app.innerHTML='<div class="sw"><button class="btn'+(S.tab==='lib'?' pri':'')+'" data-tab="lib">Library</button><button class="btn'+(S.tab==='tr'?' pri':'')+'" data-tab="tr">Transfers</button></div>'+(S.tab==='lib'?libView():trView());
+  if(keep){var q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+function byId(id){return S.mtrs.filter(function(m){return m.crf9c_mtrid===id})[0]}
+function dlg(h){document.getElementById('dlg').innerHTML=h;document.getElementById('ov').className='ov show'}
+function closeD(){document.getElementById('ov').className='ov'}
+function jobOpts(){return S.jobs.map(function(j){return '<option value="'+j.crf9c_jobid+'">'+esc(j.crf9c_jobnumber+' - '+(j.crf9c_jobname||''))+'</option>'}).join('')}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function upload(id,file){
+  note('Uploading...');
+  return fetch(API+'crf9c_mtrs('+id+')/crf9c_mtrfile',{method:'PATCH',headers:{'Content-Type':'application/octet-stream','x-ms-file-name':file.name},body:file}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t.slice(0,160))});note('Uploaded');var m=byId(id);if(m)m.crf9c_mtrfile_name=file.name;var l=m&&m._line;if(l&&!l.crf9c_receiveddocuments_name){return fetch(API+'crf9c_receiverlineitemses('+l.crf9c_receiverlineitemsid+')/crf9c_receiveddocuments',{method:'PATCH',headers:{'Content-Type':'application/octet-stream','x-ms-file-name':file.name},body:file}).then(function(r2){if(r2.ok){l.crf9c_receiveddocuments_name=file.name;note('Uploaded and attached to the receiver line')}else{note('Saved in library; could not attach to the receiver line',true)}}).catch(function(){})}})
+}
+function pickFile(cb){var i=document.createElement('input');i.type='file';i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
+document.addEventListener('click',function(ev){
+  var t=ev.target,el;
+  if(t.id==='back'){try{window.top.history.back()}catch(e){history.back()}return}
+  if(t.id==='reload'){S.loaded=false;render();load().catch(function(e){S.loaded=true;note(e.message,true);render()});return}
+  if(t.id==='ov'){closeD();return}
+  if(t.id==='add'){
+    dlg('<h2>Add MTR to library</h2><div class="hint">For stock material that did not come through receiving.</div><div class="row"><label>Heat number</label><input type="text" id="a_h"></div><div class="row"><label>Material</label><input type="text" id="a_m" placeholder="e.g. PL 1/4in 316L SS"></div><div class="row"><label>Grade</label><input type="text" id="a_g" placeholder="e.g. A36, 316L"></div><div class="row"><label>Supplier / mill</label><input type="text" id="a_s"></div><div class="row"><label>Country of origin</label><input type="text" id="a_co" placeholder="e.g. USA, Italy"></div><div class="row"><label>EN 10204 3.1 MTR?</label><select id="a_en"><option value="">Not recorded</option><option value="241490000">Yes</option><option value="241490001">No</option></select></div><div class="row"><label>MTR file</label><input type="file" id="a_f"></div><div class="row"><label>Notes</label><textarea id="a_n" rows="2"></textarea></div><div class="msg err" id="a_e"></div><div class="acts"><button class="btn" data-x="1">Cancel</button><button class="btn pri" id="a_ok">Add to library</button></div>');return}
+  if(t.id==='e_ok'){var em2=byId(S.editId);if(!em2)return;var nh=document.getElementById('e_h').value.trim(),er=document.getElementById('e_e');if(!nh){er.textContent='Enter the heat number.';return}
+    if(S.mtrs.some(function(x){return x!==em2&&norm(x.crf9c_name)===norm(nh)})){er.textContent='That heat number is already in the library.';return}
+    var en=document.getElementById('e_en').value,old=em2.crf9c_name||'',msgx='';
+    var body={crf9c_name:nh,crf9c_material:document.getElementById('e_m').value.trim(),crf9c_grade:document.getElementById('e_g').value.trim(),crf9c_supplier:document.getElementById('e_s').value.trim(),crf9c_notes:document.getElementById('e_n').value.trim(),crf9c_countryoforigin:document.getElementById('e_co').value.trim()||null,crf9c_en10204_31:en?+en:null};
+    t.disabled=true;
+    api('crf9c_mtrs('+em2.crf9c_mtrid+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){
+      if(old===nh||!em2._crf9c_receiverline_value)return;
+      var lu='crf9c_receiverlineitemses('+em2._crf9c_receiverline_value+')';
+      return api(lu+'?$select=crf9c_number').then(function(l){if(l.crf9c_number&&norm(l.crf9c_number)===norm(old))return api(lu,{method:'PATCH',body:JSON.stringify({crf9c_number:nh})});msgx='Saved. The receiver line shows "'+(l.crf9c_number||'')+'", which is not the old heat number, so it was left alone.'}).catch(function(e){msgx='Saved here, but the receiver line could not be updated: '+e.message})
+    }).then(function(){closeD();S.loaded=false;render();return load().then(function(){note(msgx||'Saved',!!msgx)})}).catch(function(e){t.disabled=false;er.textContent='Not saved: '+e.message});
+    return}
+  if(t.id==='a_ok'){
+    var h=document.getElementById('a_h').value.trim();if(!h){document.getElementById('a_e').textContent='Enter the heat number.';return}
+    if(S.mtrs.some(function(m){return norm(m.crf9c_name)===norm(h)})){document.getElementById('a_e').textContent='That heat number is already in the library.';return}
+    var f=document.getElementById('a_f').files[0];t.disabled=true;
+    api('crf9c_mtrs',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({crf9c_name:h,crf9c_material:document.getElementById('a_m').value.trim(),crf9c_grade:document.getElementById('a_g').value.trim(),crf9c_supplier:document.getElementById('a_s').value.trim(),crf9c_countryoforigin:document.getElementById('a_co').value.trim()||null,crf9c_en10204_31:(document.getElementById('a_en').value?+document.getElementById('a_en').value:null),crf9c_notes:document.getElementById('a_n').value.trim(),crf9c_source:'Manual',crf9c_approved:false})}).then(function(r){return f?upload(r.crf9c_mtrid,f):null}).then(function(){closeD();S.loaded=false;render();return load()}).catch(function(e){t.disabled=false;document.getElementById('a_e').textContent='Not saved: '+e.message})
+    return}
+  if(t.hasAttribute('data-x')){closeD();return}
+  if((el=t.closest('[data-ed]'))){var em=byId(el.getAttribute('data-ed'));if(!em)return;S.editId=em.crf9c_mtrid;
+  dlg('<h2>Edit MTR</h2><div class="hint">Correct the heat number or fill in the details. A corrected heat number is also written to the receiver line it came from.</div><div class="row"><label>Heat number</label><input type="text" id="e_h" value="'+esc(em.crf9c_name||'')+'"></div><div class="row"><label>Material</label><input type="text" id="e_m" value="'+esc(em.crf9c_material||'')+'"></div><div class="row"><label>Grade</label><input type="text" id="e_g" value="'+esc(em.crf9c_grade||'')+'"></div><div class="row"><label>Supplier / mill</label><input type="text" id="e_s" value="'+esc(em.crf9c_supplier||'')+'"></div><div class="row"><label>Country of origin</label><input type="text" id="e_co" value="'+esc(em.crf9c_countryoforigin||'')+'" placeholder="e.g. USA, Italy"></div><div class="row"><label>EN 10204 3.1 MTR?</label><select id="e_en"><option value="">Not recorded</option><option value="241490000">Yes</option><option value="241490001">No</option></select></div><div class="row"><label>Notes</label><textarea id="e_n" rows="2">'+esc(em.crf9c_notes||'')+'</textarea></div>'+(em._line?'<div class="hint">Linked receiver line: '+esc(em._line['_crf9c_receiver_value'+FVS]||'')+'</div>':'')+'<div class="msg err" id="e_e"></div><div class="acts"><button class="btn" data-x="1">Cancel</button><button class="btn pri" id="e_ok">Save</button></div>');
+  document.getElementById('e_en').value=em.crf9c_en10204_31==null?'':String(em.crf9c_en10204_31);return}
+  if((el=t.closest('[data-tab]'))){S.tab=el.getAttribute('data-tab');render();return}
+  if((el=t.closest('[data-f]'))){S.f=el.getAttribute('data-f');render();return}
+  if((el=t.closest('[data-dl]'))){var m=byId(el.getAttribute('data-dl'));var fi=m&&fileInfo(m);if(fi)dl(fi.url,fi.name).catch(function(){});return}
+  if((el=t.closest('[data-cdl]'))){var cm=byId(el.getAttribute('data-cdl'));if(cm)dl('crf9c_mtrs('+cm.crf9c_mtrid+')/crf9c_customermtrfile/$value',cm.crf9c_customermtrfile_name).catch(function(){});return}
+  if((el=t.closest('[data-cup]'))){var cid=el.getAttribute('data-cup');pickFile(function(f){note('Uploading...');fetch(API+'crf9c_mtrs('+cid+')/crf9c_customermtrfile',{method:'PATCH',headers:{'Content-Type':'application/octet-stream','x-ms-file-name':f.name},body:f}).then(function(r){if(!r.ok)return r.text().then(function(x){throw new Error(x.slice(0,160))});var mm=byId(cid);if(mm)mm.crf9c_customermtrfile_name=f.name;note('Customer signed MTR uploaded');render()}).catch(function(e){note('Upload failed: '+e.message,true)})});return}
+  if((el=t.closest('[data-up]'))){var id=el.getAttribute('data-up');pickFile(function(f){upload(id,f).then(render).catch(function(e){note('Upload failed: '+e.message,true)})});return}
+  if((el=t.closest('[data-tr]'))){
+    var m2=byId(el.getAttribute('data-tr'));var fi2=fileInfo(m2);
+    dlg('<h2>Transfer to Job</h2><div class="hint">Heat <b>'+esc(m2.crf9c_name)+'</b> - '+esc(m2.crf9c_material||'')+'</div>'+(fi2?'':'<div class="msg err">This heat has no MTR file yet. You can still record the transfer, but nothing will download.</div>')+(m2.crf9c_approved?'':'<div class="msg" style="color:var(--ochre)">This MTR is not approved yet.</div>')+'<div class="row"><label>To job</label><select id="t_j"><option value="">- choose job -</option>'+jobOpts()+'</select></div><div class="row"><label>Quantity</label><input type="number" id="t_q" min="0" step="any"></div><div class="row"><label>Unit</label><input type="text" id="t_u" placeholder="pcs, ft, lb" ></div><div class="row"><label>From job</label><select id="t_f"><option value="">- stock / none -</option>'+jobOpts()+'</select></div><div class="row"><label>From (text)</label><input type="text" id="t_t" placeholder="e.g. Yard stock, shelf B2"></div><div class="row"><label>Date</label><input type="date" id="t_d" value="'+today()+'"></div><div class="row"><label>Notes</label><textarea id="t_n" rows="2"></textarea></div><div class="msg err" id="t_e"></div><div class="acts"><button class="btn" data-x="1">Cancel</button><button class="btn pri" id="t_ok" data-m="'+m2.crf9c_mtrid+'">Complete transfer and download MTR</button></div>');return}
+  if(t.id==='t_ok'){
+    var mid=t.getAttribute('data-m'),mm=byId(mid),jb=document.getElementById('t_j').value,q=document.getElementById('t_q').value;
+    if(!jb){document.getElementById('t_e').textContent='Choose the job.';return}if(!q||+q<=0){document.getElementById('t_e').textContent='Enter the quantity.';return}
+    var jn=(S.jobs.filter(function(j){return j.crf9c_jobid===jb})[0]||{}).crf9c_jobnumber||'';
+    var body={crf9c_name:mm.crf9c_name+' to '+jn,crf9c_qty:+q,crf9c_uom:document.getElementById('t_u').value.trim(),crf9c_fromtext:document.getElementById('t_t').value.trim(),crf9c_transferdate:document.getElementById('t_d').value+'T12:00:00Z',crf9c_notes:document.getElementById('t_n').value.trim(),'crf9c_mtr@odata.bind':'/crf9c_mtrs('+mid+')','crf9c_tojob@odata.bind':'/crf9c_jobs('+jb+')','crf9c_transferredby@odata.bind':'/systemusers('+S.uid+')'};
+    var fj=document.getElementById('t_f').value;if(fj)body['crf9c_fromjob@odata.bind']='/crf9c_jobs('+fj+')';
+    t.disabled=true;note('Recording transfer...');
+    api('crf9c_mtrtransfers',{method:'POST',body:JSON.stringify(body)}).then(function(){var fi3=fileInfo(mm);return fi3?dl(fi3.url,fi3.name):null}).then(function(){closeD();note('Transfer recorded');S.loaded=false;render();return load()}).catch(function(e){t.disabled=false;document.getElementById('t_e').textContent='Not completed: '+e.message});return}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.hasAttribute('data-ap')){
+    var m=byId(t.getAttribute('data-ap')),on=t.checked;
+    if(on&&!fileInfo(m)){t.checked=false;note('Attach the MTR file before approving.',true);return}
+    var b={crf9c_approved:on,crf9c_approveddate:on?new Date().toISOString():null};if(on)b['crf9c_approvedby@odata.bind']='/systemusers('+S.uid+')';
+    note('Saving...');
+    api('crf9c_mtrs('+m.crf9c_mtrid+')',{method:'PATCH',body:JSON.stringify(b)}).then(function(){if(!on)return api('crf9c_mtrs('+m.crf9c_mtrid+')/crf9c_approvedby/$ref',{method:'DELETE'}).catch(function(){})}).then(function(){note('Saved');return load()}).catch(function(e){t.checked=!on;note('Not saved: '+e.message,true)});return}
+});
+document.addEventListener('input',function(ev){if(ev.target.id==='q'){S.q=ev.target.value;clearTimeout(S.qt);S.qt=setTimeout(render,250)}});
+var dp=decodeURIComponent((new URLSearchParams(location.search)).get('data')||'');if(dp)S.q=dp;
+load().catch(function(e){S.loaded=true;document.getElementById('app').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>'});
+})();
+</script></body></html>
+<!--v1792427003986--><!--v1792531367490-->

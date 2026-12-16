@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>APEX SiteLap - Job Settings</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:16px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:20px;padding:16px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:23px;letter-spacing:.3px}.band .sub{color:var(--onnavy);font-size:15px}.band .sp{flex:1}
+.band select{font-size:16px;padding:8px 10px;border-radius:6px;border:0;min-width:280px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 28px 60px}
+details.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px}
+details.card>summary{cursor:pointer;list-style:none;padding:14px 18px;font-size:18px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:10px}
+details.card>summary::before{content:"\25B8";color:var(--navy2)}details.card[open]>summary::before{content:"\25BE"}
+details.card .body{padding:4px 18px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+label.f{display:block;font-size:14px;color:var(--muted);font-weight:600}
+label.f input[type=text],label.f select,label.f textarea{display:block;width:100%;margin-top:4px;font-size:16px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);font-family:inherit}
+label.f textarea{min-height:80px}
+.btn{font-size:16px;padding:9px 18px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
+.btn.sec{background:#fff;color:var(--navy)}.btn.sm{font-size:14px;padding:5px 10px}.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+.chk{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:16px}
+.chk .dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.ok .dot{background:var(--greentint);color:var(--green);border:1px solid var(--green)}.miss .dot{background:var(--redtint);color:var(--red);border:1px solid var(--red)}.opt .dot{background:var(--ochretint);color:var(--ochre);border:1px solid var(--ochre)}
+.bar{height:12px;background:var(--hair);border-radius:6px;overflow:hidden;margin:8px 0 12px}.bar>div{height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--hair);text-align:left;font-size:15px}th{color:var(--muted);font-size:13px}td.c,th.c{text-align:center}
+td input[type=checkbox]{width:20px;height:20px}
+.note{background:var(--ochretint);color:var(--ochre);padding:8px 12px;border-radius:6px;font-size:14px;margin:8px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:8px;display:none;z-index:9}
+.toast.err{background:var(--red)}
+.empty{color:var(--muted);padding:30px;text-align:center}
+</style></head><body>
+<div class="band"><h1>Job Settings</h1><span class="sub" id="sub">Pick a job</span><span class="sp"></span><select id="picker"></select></div>
+<div class="wrap" id="main"><div class="empty">Choose a job above to see its setup checklist and settings.</div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var API="/api/data/v9.2/";
+var FV="@OData.Community.Display.V1.FormattedValue";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(m,e){var t=$("toast");t.textContent=m;t.className="toast"+(e?" err":"");t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},e?9000:3000)}
+async function api(m,u,b){var h={"Accept":"application/json","Prefer":"odata.include-annotations=OData.Community.Display.V1.FormattedValue","Content-Type":"application/json","OData-Version":"4.0"};if(m==="POST")h["Prefer"]="return=representation";var r=await fetch(u.indexOf("http")===0?u:API+u,{method:m,headers:h,body:b?JSON.stringify(b):undefined});if(!r.ok){var t=await r.text();throw new Error(m+" "+u.split("?")[0]+" "+r.status+": "+t.slice(0,300))}if(r.status===204)return null;var x=await r.text();return x?JSON.parse(x):null}
+async function getAll(u){var out=[],n=u;while(n){var j=await api("GET",n);out=out.concat(j.value||[]);n=j["@odata.nextLink"]}return out}
+var J=null,JID=null,CONTACTS=[],USERS=[],CUSTS=[],DIST=[],COUNTS={},SETUP=null;
+var FLAGS=[["crf9c_inspection_notice","Inspection Notices"],["crf9c_transmittal_notice","Transmittals"],["crf9c_shipping_notice","Shipping Notices"],["crf9c_invoice_notice","Invoices"],["crf9c_mcc_notice","MCC"]];
+var CON=[["Commercial","crf9c_commercialcontact","crf9c_CommercialContact"],["Technical","crf9c_technicalcontact","crf9c_TechnicalContact"],["Quality","crf9c_qualitycontact","crf9c_QualityContact"],["Inspector (if known)","crf9c_inspectorcontact","crf9c_InspectorContact"]];
+var TEAM=[["Project Manager","crf9c_projectmanager","crf9c_ProjectManager"],["APEX Doc Control","crf9c_doccontroller","crf9c_DocController"],["APEX Purchasing","crf9c_purchaser","crf9c_Purchaser"]];
+function lv(f){return J["_"+f+"_value"]||""}
+function getParam(){var s="";try{s=new URLSearchParams(window.location.search).get("data")||""}catch(e){}if(!s){try{s=new URLSearchParams(window.parent.location.search).get("data")||""}catch(e){}}var m=/job:([0-9a-f-]{36})/i.exec(s);return m?m[1]:""}
+async function init(){
+ var jobs=await getAll("crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,_crf9c_customer_value&$orderby=crf9c_jobnumber desc&$top=500");
+ var h='<option value="">Select a job...</option>';jobs.forEach(function(j){h+='<option value="'+j.crf9c_jobid+'">'+esc(j.crf9c_jobnumber)+(j["_crf9c_customer_value"+FV]?" - "+esc(j["_crf9c_customer_value"+FV]):"")+'</option>'});$("picker").innerHTML=h;
+ $("picker").onchange=function(){if(this.value)openJob(this.value)};
+ var id=getParam();if(id){$("picker").value=id;openJob(id)}
+}
+async function openJob(id){
+ JID=id;$("main").innerHTML='<div class="empty">Loading...</div>';
+ try{
+ var sel=["crf9c_jobnumber","crf9c_transmittalportal","crf9c_customerprojectref","crf9c_transmittaltitle","crf9c_ponumber","crf9c_customerinstallationplatform","crf9c_jobtype","crf9c_allowspartialshipments","crf9c_coorequired","crf9c_list_of_acceptable_countries_of_origin","_crf9c_customer_value"];
+ CON.concat(TEAM).forEach(function(c){sel.push("_"+c[1]+"_value")});
+ J=await api("GET","crf9c_jobs("+id+")?$select="+sel.join(","));
+ var r=await Promise.all([
+  getAll("crf9c_contact_persons?$select=crf9c_contact_personid,crf9c_name,crf9c_email,crf9c_job_title,_crf9c_customer_value,crf9c_status&$orderby=crf9c_name&$filter=crf9c_status ne 241490001"),
+  getAll("systemusers?$select=systemuserid,fullname&$filter=isdisabled eq false and accessmode ne 4&$orderby=fullname"),
+  getAll("crf9c_customers?$select=crf9c_customerid,crf9c_customername&$orderby=crf9c_customername"),
+  loadDist(),
+  api("GET","crf9c_noisetups?$filter=_crf9c_job_value eq "+id+"&$top=1").then(function(j){return j.value[0]||null}).catch(function(){return undefined}),
+  cnt("crf9c_jobmilestones"),cnt("crf9c_boms")]);
+ CONTACTS=r[0];USERS=r[1];CUSTS=r[2];DIST=r[3];SETUP=r[4];COUNTS.ms=r[5];COUNTS.bom=r[6];
+ render();
+ }catch(e){$("main").innerHTML='<div class="empty" style="color:var(--red)">'+esc(e.message)+'</div>'}
+}
+async function cnt(set){try{var j=await api("GET",set+"?$filter=_crf9c_job_value eq "+JID+"&$top=1");return j.value.length}catch(e){return -1}}
+async function loadDist(){return getAll("crf9c_jobdistributions?$filter=_crf9c_job_value eq "+JID+" and statecode eq 0&$expand=crf9c_Contact_Person($select=crf9c_name,crf9c_email,crf9c_job_title,crf9c_status)")}
+function opts(list,idf,namef,cur,blank){var h='<option value="">'+(blank||"(none)")+'</option>';list.forEach(function(x){h+='<option value="'+x[idf]+'"'+(x[idf]===cur?" selected":"")+'>'+esc(x[namef])+'</option>'});return h}
+function conOpts(cur){var cust=lv("crf9c_customer"),a=[],b=[];CONTACTS.forEach(function(c){(cust&&c._crf9c_customer_value===cust?a:b).push(c)});
+ function oo(c){return '<option value="'+c.crf9c_contact_personid+'"'+(c.crf9c_contact_personid===cur?" selected":"")+'>'+esc(c.crf9c_name)+(c.crf9c_email?" ("+esc(c.crf9c_email)+")":"")+'</option>'}
+ var h='<option value="">(none)</option>';if(a.length)h+='<optgroup label="This customer">'+a.map(oo).join("")+'</optgroup>';h+='<optgroup label="'+(a.length?"Other contacts / APEX":"All contacts")+'">'+b.map(oo).join("")+'</optgroup>';return h}
+function curVal(id,fallback){var e=$(id);return e?e.value:fallback}
+function checklist(){
+ var v=function(id,fb){return curVal(id,fb)};var items=[];
+ function add(t,ok,opt,hint){items.push({t:t,ok:ok,opt:opt,hint:hint||""})}
+ add("Customer PO number",!!v("f_po",J.crf9c_ponumber));
+ add("Customer and project name",!!v("f_cust",lv("crf9c_customer"))&&!!v("f_plat",J.crf9c_customerinstallationplatform));
+ add("Project manager",!!v("f_projectmanager",lv("crf9c_projectmanager")));
+ var coo=v("f_coo",J.crf9c_coorequired==null?"":String(J.crf9c_coorequired));
+ add("COO restriction answered"+(coo==="241490000"?" (list of acceptable countries filled in)":""),coo!==""&&(coo!=="241490000"||!!v("f_cooList",J.crf9c_list_of_acceptable_countries_of_origin)));
+ CON.forEach(function(c){add(c[0]+" contact",!!v("f_"+c[1],lv(c[1])),c[1]==="crf9c_inspectorcontact")});
+ add("APEX Doc Control",!!v("f_crf9c_doccontroller",lv("crf9c_doccontroller")));
+ add("APEX Purchasing",!!v("f_crf9c_purchaser",lv("crf9c_purchaser")));
+ FLAGS.forEach(function(f){var n=DIST.filter(function(d){return d[f[0]]}).length;add("Distribution list: "+f[1]+" ("+n+" "+(n===1?"person":"people")+")",n>0)});
+ add("NOI Setup (numbering, template, signer)",!!SETUP,false,SETUP===undefined?"could not check":"");
+ add("Milestones entered",COUNTS.ms>0,false,COUNTS.ms<0?"could not check":"");
+ add("BOM started",COUNTS.bom>0,true,COUNTS.bom<0?"could not check":"");
+ return items}
+function drawChecklist(){var it=checklist(),req=it.filter(function(i){return !i.opt}),done=req.filter(function(i){return i.ok}).length;
+ var h='<div><b>'+done+' of '+req.length+' required items complete</b></div><div class="bar"><div style="width:'+Math.round(100*done/req.length)+'%"></div></div><div class="grid" style="gap:0 24px">';
+ it.forEach(function(i){h+='<div class="chk '+(i.ok?"ok":(i.opt?"opt":"miss"))+'"><span class="dot">'+(i.ok?"✓":(i.opt?"-":"!"))+'</span><span>'+esc(i.t)+(i.opt?" <i style='color:var(--muted)'>(optional)</i>":"")+(i.hint?" <i style='color:var(--muted)'>"+esc(i.hint)+"</i>":"")+'</span></div>'});
+ $("chk").innerHTML=h+'</div>'}
+function render(){
+ $("sub").textContent="Job "+J.crf9c_jobnumber;
+ var h='';
+ h+='<details class="card" open><summary>Setup checklist</summary><div class="body" id="chk"></div></details>';
+ h+='<details class="card" open><summary>Job details</summary><div class="body"><div class="grid">'
+  +'<label class="f">Customer PO number<input type="text" id="f_po" value="'+esc(J.crf9c_ponumber)+'"></label>'
+  +'<label class="f">Customer<select id="f_cust">'+opts(CUSTS,"crf9c_customerid","crf9c_customername",lv("crf9c_customer"))+'</select></label>'
+  +'<label class="f">Project name / installation<input type="text" id="f_plat" value="'+esc(J.crf9c_customerinstallationplatform)+'"></label>'
+  +'<label class="f">Project manager<select id="f_projectmanager">'+opts(USERS,"systemuserid","fullname",lv("crf9c_projectmanager"))+'</select></label>'
+  +'<label class="f">Work type<select id="f_type">'+[["241490000","Customer"],["241490001","Internal / OVH"],["241490002","Warranty"],["241490003","Other"]].map(function(o){return '<option value="'+o[0]+'"'+(String(J.crf9c_jobtype)===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></label>'
+  +'<label class="f">Allows partial shipments<select id="f_partial"><option value="1"'+(J.crf9c_allowspartialshipments?" selected":"")+'>Yes</option><option value="0"'+(!J.crf9c_allowspartialshipments?" selected":"")+'>No</option></select></label>'
+  +'<label class="f">COO restriction<select id="f_coo"><option value="">(not answered)</option><option value="241490000"'+(J.crf9c_coorequired===241490000?" selected":"")+'>Yes - restricted</option><option value="241490001"'+(J.crf9c_coorequired===241490001?" selected":"")+'>No</option></select></label>'
+  +'<label class="f">Transmittal portal<select id="f_portal"><option value="241490000"'+(J.crf9c_transmittalportal!==241490001?' selected':'')+'>Aconex</option><option value="241490001"'+(J.crf9c_transmittalportal===241490001?' selected':'')+'>FusionLive</option></select></label>'
+  +'<label class="f">Customer project / reference no.<input type="text" id="f_cref" value="'+esc(J.crf9c_customerprojectref)+'"></label>'
+  +'<label class="f">Transmittal title (email subject)<input type="text" id="f_ttl" value="'+esc(J.crf9c_transmittaltitle)+'"></label>'
+  +'</div><label class="f" id="cooBox" style="margin-top:12px">List of acceptable countries of origin<textarea id="f_cooList">'+esc(J.crf9c_list_of_acceptable_countries_of_origin)+'</textarea></label></div></details>';
+ h+='<details class="card" open><summary>Customer contacts</summary><div class="body"><div class="grid">'+CON.map(function(c){return '<label class="f">'+c[0]+'<select id="f_'+c[1]+'">'+conOpts(lv(c[1]))+'</select></label>'}).join("")+'</div></div></details>';
+ h+='<details class="card" open><summary>APEX team on this job</summary><div class="body"><div class="grid">'+TEAM.slice(1).map(function(c){return '<label class="f">'+c[0]+'<select id="f_'+c[1]+'">'+opts(USERS,"systemuserid","fullname",lv(c[1]))+'</select></label>'}).join("")+'</div></div></details>';
+ h+='<div style="margin:0 0 16px"><button class="btn" id="saveBtn">Save job settings</button></div>';
+ h+='<details class="card" open><summary>Distribution lists</summary><div class="body"><div style="color:var(--muted);font-size:14px;margin-bottom:8px">Tick which automated emails each person receives for this job. Changes save immediately.</div><div id="dist"></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:end"><label class="f" style="flex:1;min-width:260px">Add a person<select id="addSel"></select></label><button class="btn sec" id="addBtn">Add to list</button><button class="btn sec" id="newBtn">New contact...</button></div><div id="newBox"></div></div></details>';
+ h+='<details class="card" open><summary>NOI numbering</summary><div class="body" id="noiBox"></div></details>';
+ $("main").innerHTML=h;
+ drawDist();drawNoi();drawChecklist();
+ $("main").addEventListener("input",drawChecklist);$("main").addEventListener("change",function(e){if(e.target.id==="f_coo")cooVis();drawChecklist()});
+ cooVis();
+ $("saveBtn").onclick=save;$("addBtn").onclick=addPerson;$("newBtn").onclick=newContactForm;
+}
+function cooVis(){$("cooBox").style.display=$("f_coo").value==="241490000"?"block":"none"}
+function drawDist(){
+ var used={};DIST.forEach(function(d){used[d._crf9c_contact_person_value]=1});
+ var h='<table><tr><th>Person</th>'+FLAGS.map(function(f){return '<th class="c">'+f[1]+'</th>'}).join("")+'<th></th></tr>';
+ DIST.forEach(function(d){var c=d.crf9c_Contact_Person||{};var any=FLAGS.some(function(f){return d[f[0]]});
+  h+='<tr><td><b>'+esc(c.crf9c_name||d.crf9c_name)+'</b><div style="color:var(--muted);font-size:13px">'+esc(c.crf9c_email||"NO EMAIL")+(c.crf9c_job_title?" - "+esc(c.crf9c_job_title):"")+(any?"":' <span style="color:var(--red)">- no emails ticked</span>')+'</div></td>'
+  +FLAGS.map(function(f){return '<td class="c"><input type="checkbox" data-d="'+d.crf9c_jobdistributionid+'" data-f="'+f[0]+'"'+(d[f[0]]?" checked":"")+'></td>'}).join("")
+  +'<td><button class="btn sm danger" data-rm="'+d.crf9c_jobdistributionid+'">Remove</button></td></tr>'});
+ if(!DIST.length)h+='<tr><td colspan="7" style="color:var(--muted)">No one on this job\'s distribution list yet.</td></tr>';
+ $("dist").innerHTML=h+'</table>';
+ var avail=CONTACTS.filter(function(c){return !used[c.crf9c_contact_personid]});
+ var cust=lv("crf9c_customer"),a=avail.filter(function(c){return cust&&c._crf9c_customer_value===cust}),b=avail.filter(function(c){return !(cust&&c._crf9c_customer_value===cust)});
+ function oo(c){return '<option value="'+c.crf9c_contact_personid+'">'+esc(c.crf9c_name)+(c.crf9c_email?" ("+esc(c.crf9c_email)+")":"")+'</option>'}
+ $("addSel").innerHTML='<option value="">Select...</option>'+(a.length?'<optgroup label="This customer">'+a.map(oo).join("")+'</optgroup>':'')+'<optgroup label="Other contacts / APEX">'+b.map(oo).join("")+'</optgroup>';
+ $("dist").querySelectorAll("input[type=checkbox]").forEach(function(cb){cb.onchange=async function(){var row=DIST.filter(function(d){return d.crf9c_jobdistributionid===cb.dataset.d})[0];var b={};b[cb.dataset.f]=cb.checked;try{await api("PATCH","crf9c_jobdistributions("+cb.dataset.d+")",b);row[cb.dataset.f]=cb.checked;drawChecklist();toast("Saved")}catch(e){cb.checked=!cb.checked;toast(e.message,1)}}});
+ $("dist").querySelectorAll("[data-rm]").forEach(function(bt){bt.onclick=async function(){try{await api("PATCH","crf9c_jobdistributions("+bt.dataset.rm+")",{statecode:1});DIST=DIST.filter(function(d){return d.crf9c_jobdistributionid!==bt.dataset.rm});drawDist();drawChecklist();toast("Removed")}catch(e){toast(e.message,1)}}});
+}
+async function addPerson(){var id=$("addSel").value;if(!id)return;var c=CONTACTS.filter(function(x){return x.crf9c_contact_personid===id})[0];
+ try{var b={crf9c_name:c.crf9c_name,"crf9c_Job@odata.bind":"/crf9c_jobs("+JID+")","crf9c_Contact_Person@odata.bind":"/crf9c_contact_persons("+id+")",crf9c_recipient_type:2,crf9c_active:true};FLAGS.forEach(function(f){b[f[0]]=false});await api("POST","crf9c_jobdistributions",b);DIST=await loadDist();drawDist();drawChecklist();toast("Added - now tick the emails this person should get")}catch(e){toast(e.message,1)}}
+function newContactForm(){$("newBox").innerHTML='<div class="grid" style="margin-top:12px"><label class="f">Name<input type="text" id="n_name"></label><label class="f">Email<input type="text" id="n_email"></label><label class="f">Title<input type="text" id="n_title"></label><label class="f">Phone<input type="text" id="n_phone"></label></div><div style="margin-top:10px"><button class="btn" id="n_save">Create contact and add to list</button> <button class="btn sec" id="n_cancel">Cancel</button></div><div class="note">The contact is created under this job\'s customer.</div>';
+ $("n_cancel").onclick=function(){$("newBox").innerHTML=""};
+ $("n_save").onclick=async function(){var n=$("n_name").value.trim(),e=$("n_email").value.trim();if(!n||!e){toast("Name and email are required",1);return}
+  try{var b={crf9c_name:n,crf9c_email:e,crf9c_job_title:$("n_title").value.trim(),crf9c_phone:$("n_phone").value.trim()};var cu=curVal("f_cust",lv("crf9c_customer"));if(cu)b["crf9c_Customer@odata.bind"]="/crf9c_customers("+cu+")";
+   var c=await api("POST","crf9c_contact_persons",b);CONTACTS.push({crf9c_contact_personid:c.crf9c_contact_personid,crf9c_name:n,crf9c_email:e,_crf9c_customer_value:cu});$("addSel").innerHTML+='<option value="'+c.crf9c_contact_personid+'" selected>'+esc(n)+'</option>';$("newBox").innerHTML="";await addPerson()}catch(x){toast(x.message,1)}}}
+function drawNoi(){
+ if(SETUP===undefined){$("noiBox").innerHTML='<div class="note">Could not read NOI Setup for this job.</div>';return}
+ $("noiBox").innerHTML='<div class="grid"><label class="f">NOI number prefix<input type="text" id="f_prefix" value="'+esc(SETUP?SETUP.crf9c_notice_prefix:"NOI-")+'"></label><label class="f">Next notice number<input type="text" id="f_next" value="'+esc(SETUP&&SETUP.crf9c_next_notice_number!=null?SETUP.crf9c_next_notice_number:1)+'"></label></div>'
+ +(SETUP?'':'<div class="note">This job has no NOI Setup yet. Saving here creates it with the prefix above. The Word template, signer and customer details are still set on the NOI Setup record.</div>')+'<div style="margin-top:10px"><button class="btn sec" id="noiSave">'+(SETUP?"Save NOI numbering":"Create NOI Setup")+'</button></div>';
+ $("noiSave").onclick=async function(){try{var b={crf9c_notice_prefix:$("f_prefix").value.trim(),crf9c_next_notice_number:parseInt($("f_next").value,10)||1};if(SETUP){await api("PATCH","crf9c_noisetups("+SETUP.crf9c_noisetupid+")",b)}else{b.crf9c_name="Job "+J.crf9c_jobnumber+" NOI Setup";b["crf9c_job@odata.bind"]="/crf9c_jobs("+JID+")";SETUP=await api("POST","crf9c_noisetups",b)}
+  SETUP=(await api("GET","crf9c_noisetups?$filter=_crf9c_job_value eq "+JID+"&$top=1")).value[0];drawNoi();drawChecklist();toast("Saved")}catch(e){toast(e.message,1)}}}
+async function setLookup(nav,id){if(id){var b={};b[nav+"@odata.bind"]=null;return}}
+async function save(){
+ var body={crf9c_transmittalportal:parseInt($("f_portal").value,10),crf9c_customerprojectref:$("f_cref").value.trim(),crf9c_transmittaltitle:$("f_ttl").value.trim(),crf9c_ponumber:$("f_po").value.trim(),crf9c_customerinstallationplatform:$("f_plat").value.trim(),crf9c_jobtype:parseInt($("f_type").value,10),crf9c_allowspartialshipments:$("f_partial").value==="1",crf9c_list_of_acceptable_countries_of_origin:$("f_cooList").value};
+ body.crf9c_coorequired=$("f_coo").value?parseInt($("f_coo").value,10):null;
+ var clears=[];
+ function lk(navName,fieldLogical,inputId,set){var v=$(inputId).value;if(v){body[navName+"@odata.bind"]="/"+set+"("+v+")"}else if(lv(fieldLogical)){clears.push(navName)}}
+ lk("crf9c_Customer","crf9c_customer","f_cust","crf9c_customers");
+ lk("crf9c_ProjectManager","crf9c_projectmanager","f_projectmanager","systemusers");
+ CON.forEach(function(c){lk(c[2],c[1],"f_"+c[1],"crf9c_contact_persons")});
+ TEAM.slice(1).forEach(function(c){lk(c[2],c[1],"f_"+c[1],"systemusers")});
+ try{await api("PATCH","crf9c_jobs("+JID+")",body);for(var i=0;i<clears.length;i++){await api("DELETE","crf9c_jobs("+JID+")/"+clears[i]+"/$ref")}
+  await openJob(JID);toast("Job settings saved")}catch(e){toast(e.message,1)}}
+init().catch(function(e){$("main").innerHTML='<div class="empty" style="color:var(--red)">'+esc(e.message)+'</div>'});
+})();
+</script></body></html><!--v1792708127478-->

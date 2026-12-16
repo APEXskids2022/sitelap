@@ -1,0 +1,180 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX SiteLap - Scan Inbox</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:15px}
+header{background:var(--navy);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px}
+header h1{font-size:19px;margin:0;font-weight:600}.sub{color:#B9C4D8}.sp{flex:1}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 60px}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+header .btn{background:#fff;border-color:#fff}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:0 0 16px;overflow:hidden}
+.pcard h3{margin:0;padding:11px 16px;font-size:15px;font-weight:600;border-bottom:1px solid var(--hair);display:flex;gap:10px;align-items:center}
+.pbody{padding:14px 16px}
+.drop{border:2px dashed #C9C4B6;border-radius:10px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;background:#FBFAF6}
+.drop.on{border-color:var(--navy2);background:#F0F4FA}
+.mode{display:flex;gap:26px;margin:0 0 12px;flex-wrap:wrap}
+.msg{border-radius:8px;padding:10px 14px;margin:0 0 14px;line-height:1.4}
+.msg.bad{background:var(--redtint);border:1px solid #E8B9B5;color:var(--red)}.msg.good{background:var(--greentint);border:1px solid #BFE0CC;color:var(--green)}.msg.warn{background:var(--ochretint);border:1px solid #E8D3AE;color:var(--ochre)}.msg.info{background:#EEF2F8;border:1px solid #D2DBEA;color:var(--navy)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+td img{width:92px;border:1px solid var(--border);border-radius:3px;display:block}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#ECE8DE;color:var(--ink);margin-right:6px}
+.tag.ok{background:var(--greentint);color:var(--green)}.tag.bad{background:var(--redtint);color:var(--red)}.tag.warn{background:var(--ochretint);color:var(--ochre)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.bar{height:8px;background:#E7E3D8;border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--navy2);width:0}
+</style></head><body>
+<header><h1>Scan Inbox</h1><span class="sub">Split a batch scan and file each document on its receiver line</span><span class="sp"></span><button class="btn" id="bRecv">Receiving page</button></header>
+<main>
+<div class="pcard"><h3>1. Choose the scan</h3><div class="pbody">
+<div class="mode"><label><input type="radio" name="mode" value="received" checked> First scan &ndash; documents as received</label><label><input type="radio" name="mode" value="signed"> Second scan &ndash; customer-signed copies (added as a separate &ldquo;SIGNED&rdquo; file, nothing is replaced)</label></div>
+<div class="drop" id="drop">Drop the scanned PDF here, or click to choose it. A batch with many documents is fine.</div><input type="file" id="file" accept="application/pdf,.pdf" multiple style="display:none">
+<div id="prog" class="small muted" style="margin-top:10px"></div><div class="bar" id="barw" style="display:none"><i id="bar"></i></div>
+</div></div>
+<div id="msg"></div><div id="out"></div>
+</main>
+<script>
+var API=location.origin+"/api/data/v9.2/",FV="@OData.Community.Display.V1.FormattedValue",LIB="/WebResources/crf9c_/lib/",V="?v=20261029e";
+var HDR={"Accept":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0","Prefer":"odata.include-annotations=\"*\""};
+var NT={241490001:"Heat",241490000:"Serial",241490002:"Lot",241490003:"N-A"};
+var S={files:[],groups:[],mode:"received",busy:false,gid:0,srcCache:{}};
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function chk(r){if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,200));});return r;}
+function getOne(u){return fetch(API+u,{headers:HDR}).then(chk).then(function(r){return r.json();});}
+function oldType(n){n=String(n||"").toLowerCase();if(n.indexOf("mtr")>=0||n.indexOf("material test")>=0)return 241490000;if(n.indexOf("test cert")>=0)return 241490001;if(n.indexOf("nde")>=0)return 241490002;if(n.indexOf("gas")>=0)return 241490003;if(n.indexOf("coating")>=0)return 241490004;if(n.indexOf("calibration")>=0)return 241490005;if(n.indexOf("nace")>=0)return 241490006;if(n.indexOf("coc")>=0||n.indexOf("conformance")>=0)return 241490007;return 241490008;}
+function loadJs(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Could not load "+src));};document.head.appendChild(s);});}
+var libsP=null;function libs(){if(!libsP)libsP=Promise.all([loadJs(LIB+"pdf.min.js"),loadJs(LIB+"jsqr.js"),loadJs(LIB+"zxing_reader.js"),loadJs(LIB+"pdf-lib.min.js"),loadJs(LIB+"apexlabels.js?v=20261030a"+V)]).then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+"pdf.worker.min.js";});return libsP;}
+function showMsg(t,k){var m=$("msg");m.innerHTML=t?"<div class=\"msg "+(k||"info")+"\">"+t+"</div>":"";}
+function setProg(t,f){$("prog").textContent=t||"";$("barw").style.display=f==null?"none":"block";if(f!=null)$("bar").style.width=Math.round(f*100)+"%";}
+/* ---------- reading the scan ---------- */
+function readCodesJs(canvas){var ctx=canvas.getContext("2d"),found=[],seen={};
+ for(var k=0;k<4;k++){var d=ctx.getImageData(0,0,canvas.width,canvas.height);var c=window.jsQR(d.data,d.width,d.height,{inversionAttempts:"dontInvert"});if(!c)break;
+  var L=c.location,xs=[L.topLeftCorner.x,L.topRightCorner.x,L.bottomLeftCorner.x,L.bottomRightCorner.x],ys=[L.topLeftCorner.y,L.topRightCorner.y,L.bottomLeftCorner.y,L.bottomRightCorner.y],pad=12;
+  var x0=Math.min.apply(null,xs)-pad,y0=Math.min.apply(null,ys)-pad;ctx.fillStyle="#fff";ctx.fillRect(x0,y0,Math.max.apply(null,xs)-x0+pad,Math.max.apply(null,ys)-y0+pad);
+  var p=window.APXL.parseAny(c.data);if(p&&!seen[c.data.toUpperCase()]){seen[c.data.toUpperCase()]=1;found.push(p);}}
+ return found;}
+async function readCodes(canvas){var found=[],seen={};try{var txt=await window.APXZX.read(canvas);txt.forEach(function(s){var p=window.APXL.parseAny(s);var k=String(s).toUpperCase();if(p&&!seen[k]){seen[k]=1;found.push(p);}});return found;}catch(e){return readCodesJs(canvas);}}
+async function renderPage(page,scale){var vp=page.getViewport({scale:scale}),cv=document.createElement("canvas");cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:ctx,viewport:vp}).promise;return cv;}
+async function findCodes(page){var f=[],sc=[3,4.2];for(var i=0;i<sc.length&&!f.length;i++){var cv=await renderPage(page,sc[i]);f=await readCodes(cv);cv.width=1;cv.height=1;}return f;}
+async function thumb(page){var cv=await renderPage(page,0.45);return cv.toDataURL("image/jpeg",0.6);}
+async function scanFile(fi,done,total){
+ var pdf=await window.pdfjsLib.getDocument({data:fi.bytes.slice()}).promise,cur=null,pack=null;fi.n=pdf.numPages;
+ for(var p=1;p<=pdf.numPages;p++){setProg(fi.name+": page "+p+" of "+pdf.numPages,(done+p/pdf.numPages)/total);
+  var page=await pdf.getPage(p),codes=await findCodes(page);
+  if(codes.length){var rc=codes.filter(function(c){return c.kind==="rcv";}),dc=codes.filter(function(c){return c.kind!=="rcv";}),th=await thumb(page);
+   if(rc.length){cur={id:++S.gid,file:fi,pages:[p],codes:rc,orphan:false,include:true,isPack:true,thumb:th};S.groups.push(cur);pack=cur;}
+   if(dc.length){cur={id:++S.gid,file:fi,pages:[p],codes:dc,orphan:false,include:true,thumb:th,pack:pack?pack.id:0};S.groups.push(cur);}}
+  else if(cur){cur.pages.push(p);}
+  else{cur={id:++S.gid,file:fi,pages:[p],codes:[],orphan:true,include:false};cur.thumb=await thumb(page);S.groups.push(cur);}
+ }}
+/* ---------- what each label points to ---------- */
+function mon(d){return ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][d.getMonth()];}
+async function rcvCtx(id){var key="R|"+id,c=S.ctxCache[key];if(c)return c;
+ c={kind:"rcv",rl:"RCV"+id,dt:"",rcv:id,recvId:id,typeName:"Receiver pack",lineLabel:"Packing slip and paperwork"};
+ try{var R=await getOne("crf9c_receiverses("+id+")?$select=crf9c_newcolumn,crf9c_status,crf9c_receiverdate,crf9c_packingslipshipmentpaperwork_name,_crf9c_po_value,statecode");
+  var PO=await getOne("crf9c_purchases("+R._crf9c_po_value+")?$select=crf9c_newcolumn,_crf9c_vendor_value");
+  var vend=String(PO["_crf9c_vendor_value"+FV]||"").replace(/^the\s+/i,"").split(/[\s\/,]+/)[0].toUpperCase();
+  var d=R.crf9c_receiverdate?new Date(R.crf9c_receiverdate):null,dd=d?(("0"+d.getDate()).slice(-2)+"-"+mon(d)+"-"+d.getFullYear()):"";
+  c.recvNum=R.crf9c_newcolumn;c.po=PO.crf9c_newcolumn;c.existing=R.crf9c_packingslipshipmentpaperwork_name?1:0;
+  c.name=["RCVR","PO # "+c.po,vend,dd,String(R["crf9c_status"+FV]||"").toUpperCase()].filter(function(x){return x;}).join(" - ");
+  if(R.statecode!==0)c.err="That receipt has been removed.";
+ }catch(e){c.err=/404/.test(e.message)?"This label does not match anything in SiteLap.":("Could not look this label up: "+e.message);}
+ S.ctxCache[key]=c;return c;}
+async function ctxFor(code){var key=code.rl+"|"+(code.dt||""),c=S.ctxCache[key];if(c)return c;
+ c={rl:code.rl,dt:code.dt};
+ try{var L=await getOne("crf9c_receiverlineitemses("+code.rl+")?$select=crf9c_newcolumn,crf9c_number,crf9c_numbertype,_crf9c_polineitem_value,_crf9c_receiver_value,statecode");
+  var P=await getOne("crf9c_purchaselineitems("+L._crf9c_polineitem_value+")?$select=crf9c_newcolumn,crf9c_partnumber,crf9c_description,crf9c_purchasetype,_crf9c_po_value");
+  var PO=await getOne("crf9c_purchases("+P._crf9c_po_value+")?$select=crf9c_newcolumn");
+  var R=await getOne("crf9c_receiverses("+L._crf9c_receiver_value+")?$select=crf9c_newcolumn");
+  var T=code.dt?await getOne("crf9c_documenttypes("+code.dt+")?$select=crf9c_name"):null;
+  c.typeName=T?T.crf9c_name:"Document";c.recvId=L._crf9c_receiver_value;c.recvNum=R.crf9c_newcolumn;c.po=PO.crf9c_newcolumn;c.ln=P.crf9c_newcolumn;c.part=P.crf9c_partnumber||"";
+  c.lineLabel="Line "+c.ln+(L.crf9c_number?" - "+(NT[L.crf9c_numbertype]||"")+" "+L.crf9c_number:"");
+  c.name=window.APXL.docName({doc:c.typeName,cat:P["crf9c_purchasetype"+FV]||"",desc:P.crf9c_description,tag:window.APXL.tagOf(P.crf9c_description),nt:NT[L.crf9c_numbertype],num:L.crf9c_number,po:c.po,ln:c.ln});
+  var ex=await getOne("crf9c_receiverlineitemdocuments?$select=crf9c_receiverlineitemdocumentid,crf9c_file_name&$filter=statecode eq 0 and _crf9c_receiverlineitem_value eq "+code.rl+(code.dt?" and _crf9c_documenttyperef_value eq "+code.dt:""));
+  c.existing=(ex.value||[]).filter(function(d){return d.crf9c_file_name;}).length;
+  if(L.statecode!==0)c.err="That receiver line has been removed.";
+ }catch(e){c.err=/404/.test(e.message)?"This label does not match anything in SiteLap.":("Could not look this label up: "+e.message);}
+ S.ctxCache[key]=c;return c;}
+/* ---------- showing the result ---------- */
+function targetName(c){return c.name+(S.mode==="signed"?" - SIGNED":"");}
+function render(){var g=S.groups;if(!g.length){$("out").innerHTML="";return;}
+ var nOk=0;g.forEach(function(x){if(x.include)nOk+=x.targets.filter(function(t){return !t.err;}).length;});
+ var h="<div class=\"pcard\"><h3>2. Check what was found<span class=\"sp\" style=\"flex:1\"></span><span class=\"muted\" style=\"font-weight:400\">"+g.length+" document"+(g.length===1?"":"s")+" in the scan</span></h3><div class=\"pbody\" style=\"padding:0\"><table><tr><th></th><th>Pages</th><th>Goes to</th><th>File name</th><th>File it</th></tr>";
+ g.forEach(function(x,i){var first=x.pages[0],last=x.pages[x.pages.length-1];
+  var pg=esc(x.file.name)+"<br><span class=\"muted small\">page"+(x.pages.length>1?"s "+first+"-"+last:" "+first)+" ("+x.pages.length+")</span>";
+  var to="",nm="";
+  if(x.orphan){to="<span class=\"tag warn\">No label found</span><span class=\"muted small\">These pages come before any label, or the label could not be read. Not filed.</span>";nm="";}
+  else x.targets.forEach(function(t){
+   if(t.err){to+="<div><span class=\"tag bad\">Problem</span>"+esc(t.err)+"</div>";}
+   else{to+="<div><b>"+esc(t.typeName)+"</b> &nbsp; "+esc(t.lineLabel)+" <span class=\"muted\">&middot; PO "+esc(t.po)+" &middot; "+esc(t.recvNum)+"</span>"+(t.existing?(t.kind==="rcv"?" <span class=\"tag warn\">already has a packing slip, filing replaces it</span>":" <span class=\"tag warn\">already has "+t.existing+" file"+(t.existing>1?"s":"")+" of this type</span>"):"")+(t.mismatch?" <span class=\"tag bad\">"+esc(t.mismatch)+"</span>":"")+(x.result&&x.result[t.rl+t.dt]?x.result[t.rl+t.dt]:"")+"</div>";nm+="<div class=\"small\">"+esc(targetName(t))+".pdf</div>";}});
+  var packOff=x.isPack&&S.mode==="signed",can=!x.orphan&&!packOff&&x.targets.some(function(t){return !t.err;});if(!x.isPack&&!x.orphan&&x.pages.length>12)to+="<div><span class=\"tag warn\">"+x.pages.length+" pages</span> <span class=\"muted small\">That is a lot for one document. A label in the middle may not have been read, so this is left unticked.</span></div>";if(x.isPack&&x.pages.length>8)to+="<div><span class=\"tag warn\">"+x.pages.length+" pages</span> <span class=\"muted small\">If the documents behind this label should have been split out, their labels were not read. Rescan at 300 dpi in grayscale.</span></div>";if(packOff)to+="<div class=\"muted small\">The packing slip is only filed from the first scan.</div>";
+  h+="<tr><td>"+(x.thumb?"<img src=\""+x.thumb+"\" alt=\"\">":"")+"</td><td>"+pg+"</td><td>"+to+"</td><td>"+nm+"</td><td><input type=\"checkbox\" data-g=\""+i+"\" "+(x.include&&can?"checked":"")+(can&&!S.busy&&!x.done?"":" disabled")+"> "+(x.done?"<span class=\"tag ok\">Filed</span>":"")+"</td></tr>";});
+ h+="</table></div></div>"+copyBarHtml()+"<div style=\"display:flex;gap:12px;align-items:center\"><button class=\"btn primary\" id=\"bFile\"></button><span class=\"muted small\" id=\"fnote\"></span></div>";
+ $("out").innerHTML=h;
+ Array.prototype.forEach.call($("out").querySelectorAll("input[data-g]"),function(e){e.onchange=function(){S.groups[+e.getAttribute("data-g")].include=e.checked;upd();};});
+ $("bFile").onclick=fileAll;bindCopy();upd();}
+function upd(){var n=0;S.groups.forEach(function(x){if(x.include&&!x.done&&!x.orphan&&!(x.isPack&&S.mode==="signed"))n+=x.targets.filter(function(t){return !t.err;}).length;});var b=$("bFile");if(!b)return;b.textContent="File "+n+" document"+(n===1?"":"s");b.disabled=!n||S.busy;$("fnote").textContent=S.mode==="signed"?"Each one is added as a separate SIGNED file.":"Each one is added to its receiver line as a new document.";}
+/* ---------- filing ---------- */
+async function srcDoc(fi){if(!S.srcCache[fi.name])S.srcCache[fi.name]=await window.PDFLib.PDFDocument.load(fi.bytes);return S.srcCache[fi.name];}
+async function filePack(x,t){var src=await srcDoc(x.file),out=await window.PDFLib.PDFDocument.create(),cp=await out.copyPages(src,x.pages.map(function(p){return p-1;}));cp.forEach(function(pg){out.addPage(pg);});var bytes=await out.save(),fname=(t.name).slice(0,190)+".pdf";
+ await fetch(API+"crf9c_receiverses("+t.rcv+")/crf9c_packingslipshipmentpaperwork",{method:"PATCH",headers:{"Content-Type":"application/octet-stream","x-ms-file-name":fname,"Accept":"application/json","OData-Version":"4.0"},body:new Blob([bytes])}).then(chk);await saveCopy(t,fname,bytes);return fname;}
+async function fileOne(x,t){if(t.kind==="rcv")return filePack(x,t);var src=await srcDoc(x.file),out=await window.PDFLib.PDFDocument.create(),cp=await out.copyPages(src,x.pages.map(function(p){return p-1;}));cp.forEach(function(pg){out.addPage(pg);});var bytes=await out.save();
+ var fname=(targetName(t)).slice(0,190)+".pdf",body={"crf9c_ReceiverLineItem@odata.bind":"/crf9c_receiverlineitemses("+t.rl+")",crf9c_documenttype:oldType(t.typeName),crf9c_newcolumn:fname.slice(0,850)};
+ if(t.dt)body["crf9c_DocumentTypeRef@odata.bind"]="/crf9c_documenttypes("+t.dt+")";
+ var r=await fetch(API+"crf9c_receiverlineitemdocuments",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0","Prefer":"return=representation"},body:JSON.stringify(body)}).then(chk).then(function(r){return r.json();});
+ var id=r.crf9c_receiverlineitemdocumentid;
+ try{await fetch(API+"crf9c_receiverlineitemdocuments("+id+")/crf9c_file",{method:"PATCH",headers:{"Content-Type":"application/octet-stream","x-ms-file-name":fname,"Accept":"application/json","OData-Version":"4.0"},body:new Blob([bytes])}).then(chk);}
+ catch(e){try{await fetch(API+"crf9c_receiverlineitemdocuments("+id+")",{method:"DELETE",headers:{"OData-Version":"4.0"}});}catch(e2){}throw e;}
+ await saveCopy(t,fname,bytes);return fname;}
+var DBN="apxscan",DBS="h";
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){r.result.createObjectStore(DBS);};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res){var q=db.transaction(DBS).objectStore(DBS).get(k);q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});}).catch(function(){return null;});}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res){var tx=db.transaction(DBS,"readwrite");tx.objectStore(DBS).put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){res();};});}).catch(function(){});}
+S.dir=null;S.copyOn=true;S.copyReady=false;
+async function loadDir(){S.dir=await idbGet("dir");try{S.copyOn=localStorage.getItem("apx_scan_copy")!=="0";}catch(e){}}
+function copyBarHtml(){var n=S.dir?esc(S.dir.name):"";
+ if(!window.showDirectoryPicker)return "<div class=\"muted small\" style=\"margin-bottom:8px\">Saving copies to a folder needs Chrome or Edge.</div>";
+ return "<div style=\"margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap\"><label><input type=\"checkbox\" id=\"copyOn\" "+(S.copyOn&&S.dir?"checked":"")+(S.dir?"":" disabled")+"> Also save a copy of each renamed file to:</label><b id=\"copyName\">"+(n||"no folder chosen")+"</b><button class=\"btn\" id=\"copyPick\">"+(S.dir?"Change folder":"Choose folder")+"</button></div>";}
+function bindCopy(){var p=$("copyPick");if(!p)return;p.onclick=async function(){try{var h=await window.showDirectoryPicker({id:"apxscan",mode:"readwrite",startIn:"documents"});S.dir=h;S.copyOn=true;try{localStorage.setItem("apx_scan_copy","1");}catch(e){}await idbSet("dir",h);$("copyName").textContent=h.name;p.textContent="Change folder";var c=$("copyOn");c.disabled=false;c.checked=true;c.onchange=function(){S.copyOn=c.checked;try{localStorage.setItem("apx_scan_copy",c.checked?"1":"0");}catch(e){}};}catch(e){}};
+ var c=$("copyOn");if(c)c.onchange=function(){S.copyOn=c.checked;try{localStorage.setItem("apx_scan_copy",c.checked?"1":"0");}catch(e){}};}
+async function dirReady(){if(!S.dir||!S.copyOn)return false;try{var o={mode:"readwrite"};if(await S.dir.queryPermission(o)==="granted")return true;return (await S.dir.requestPermission(o))==="granted";}catch(e){return false;}}
+async function saveCopy(t,fname,bytes){t.copyMsg="";if(!S.copyReady)return;
+ try{var bad=/[\\/:*?"<>|]/g,sub=await S.dir.getDirectoryHandle(String(t.recvNum||"receipts").replace(bad,"-"),{create:true}),base=fname.replace(bad,"-"),nm=base,n=1;
+  for(;;){try{await sub.getFileHandle(nm);n++;nm=base.replace(/\.pdf$/i," ("+n+").pdf");}catch(e){break;}}
+  var fh=await sub.getFileHandle(nm,{create:true}),w=await fh.createWritable();await w.write(bytes);await w.close();t.copyMsg=" <span class=\"tag ok\">Copy saved</span>";}
+ catch(e){t.copyMsg=" <span class=\"tag warn\">Copy not saved: "+esc(e.message)+"</span>";}}
+async function fileAll(){if(S.busy)return;S.busy=true;S.copyReady=await dirReady();var todo=S.groups.filter(function(x){return x.include&&!x.done&&!x.orphan&&!(x.isPack&&S.mode==="signed");});var total=0,ok=0,bad=0,k=0;todo.forEach(function(x){total+=x.targets.filter(function(t){return !t.err;}).length;});
+ showMsg("Filing "+total+" document"+(total===1?"":"s")+"...","info");render();
+ for(var i=0;i<todo.length;i++){var x=todo[i];x.result=x.result||{};var allOk=true;
+  for(var j=0;j<x.targets.length;j++){var t=x.targets[j];if(t.err)continue;k++;setProg("Filing "+k+" of "+total,k/total);
+   try{await fileOne(x,t);ok++;x.result[t.rl+t.dt]=" <span class=\"tag ok\">Filed</span> <a href=\"apexreceiverentry.html?data="+t.recvId+"\">Open receipt</a>"+(t.copyMsg||"");}
+   catch(e){bad++;allOk=false;x.result[t.rl+t.dt]=" <span class=\"tag bad\">Not filed: "+esc(e.message)+"</span>";}}
+  if(allOk)x.done=true;}
+ S.busy=false;setProg("");showMsg(ok+" document"+(ok===1?"":"s")+" filed"+(bad?", "+bad+" failed (see the list)":"")+".",bad?"warn":"good");render();}
+/* ---------- starting ---------- */
+async function handleFiles(list){var fl=Array.prototype.slice.call(list).filter(function(f){return /pdf$/i.test(f.name)||f.type==="application/pdf";});if(!fl.length){showMsg("Please choose a PDF.","warn");return;}
+ S.mode=(document.querySelector("input[name=mode]:checked")||{}).value||"received";S.files=[];S.groups=[];S.ctxCache={};S.srcCache={};S.gid=0;showMsg("","");$("out").innerHTML="";
+ try{setProg("Loading...",0);await libs();
+  for(var i=0;i<fl.length;i++){S.files.push({name:fl[i].name,bytes:new Uint8Array(await fl[i].arrayBuffer())});}
+  for(i=0;i<S.files.length;i++)await scanFile(S.files[i],i,S.files.length);
+  setProg("Looking up the labels...",1);
+  for(i=0;i<S.groups.length;i++){var x=S.groups[i];x.targets=[];for(var j=0;j<x.codes.length;j++){x.targets.push(Object.assign({},x.codes[j].kind==="rcv"?await rcvCtx(x.codes[j].rcv):await ctxFor(x.codes[j])));}
+   if(!x.orphan&&!x.targets.some(function(t){return !t.err;}))x.include=false;}
+  S.groups.forEach(function(x){if(x.isPack&&x.targets[0]&&!x.targets[0].err&&x.targets[0].existing)x.include=false;});S.groups.forEach(function(x){if(x.isPack&&x.pages.length>8)x.include=false;});S.groups.forEach(function(x){if(!x.isPack&&!x.orphan&&x.pages.length>12)x.include=false;});
+  var byId={};S.groups.forEach(function(x){if(x.isPack)byId[x.id]=x;});
+  S.groups.forEach(function(x){if(x.isPack||!x.pack||!byId[x.pack])return;var pt=byId[x.pack].targets[0];if(!pt||pt.err)return;x.targets.forEach(function(t){if(!t.err&&t.recvId&&t.recvId!==pt.recvId){t.mismatch="Belongs to "+t.recvNum+", but follows the "+pt.recvNum+" receiver label";x.include=false;x.mismatchNote=true;}});});
+  var seen={};S.groups.forEach(function(x){if(x.orphan)return;x.targets.forEach(function(t){var k=t.rl+"|"+t.dt;if(seen[k]){t.dup=true;x.include=false;x.dupNote=true;}seen[k]=1;});});
+  setProg("");render();
+  var nMis=S.groups.filter(function(x){return x.mismatchNote;}).length,nOrph=S.groups.filter(function(x){return x.orphan;}).length,nDup=S.groups.filter(function(x){return x.dupNote;}).length;
+  var m=[];if(nOrph)m.push(nOrph+" group"+(nOrph>1?"s":"")+" of pages had no readable label and will not be filed.");if(nMis)m.push(nMis+" document"+(nMis>1?"s":"")+" sit behind a different receiver's label and are left unticked.");if(nDup)m.push("The same label appears more than once in this scan, so the repeat is left unticked.");
+  showMsg(m.length?m.join(" "):"Found "+S.groups.filter(function(x){return !x.orphan&&!x.isPack;}).length+" labelled document"+(S.groups.length===1?"":"s")+" and "+S.groups.filter(function(x){return x.isPack;}).length+" receiver pack"+(S.groups.filter(function(x){return x.isPack;}).length===1?"":"s")+". Check the list, then file them.",m.length?"warn":"info");
+ }catch(e){setProg("");showMsg("Could not read the scan: "+esc(e.message),"bad");}}
+document.addEventListener("change",function(e){if(e.target.name==="mode"){S.mode=e.target.value;render();}});
+$("drop").onclick=function(){$("file").click();};$("file").onchange=function(){if(this.files.length)handleFiles(this.files);this.value="";};
+$("drop").ondragover=function(e){e.preventDefault();this.classList.add("on");};$("drop").ondragleave=function(){this.classList.remove("on");};
+$("drop").ondrop=function(e){e.preventDefault();this.classList.remove("on");if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);};
+loadDir();$("bRecv").onclick=function(){location.href="apexreceiving.html";};
+</script></body></html>

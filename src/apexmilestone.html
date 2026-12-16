@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX SiteLap - Milestone</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:16px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:20px;padding:16px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:23px;letter-spacing:.3px}
+.band .sub{color:var(--onnavy);font-size:15px}
+.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#E9EEF6}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}
+.btn.primary:hover{background:#F2A22A}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.btn.navy:hover{background:#22356B}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.band .btn{background:transparent;border-color:#5B7CB5;color:#fff}
+.band .btn:hover{background:#22356B}
+.wrap{padding:20px 28px;max-width:1300px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.tile .k{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.tile .v{font-size:26px;font-weight:600;color:var(--navy);margin-top:4px}
+.tile .s{color:var(--muted);font-size:14px;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:18px;color:var(--navy);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px}
+.grid .wide{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chip{display:inline-block;border-radius:12px;padding:2px 10px;font-size:14px;font-weight:600;background:#EEF0F4;color:var(--muted);border:1px solid var(--border)}
+.chip.green{background:var(--greentint);color:var(--green);border-color:#B9DCC8}
+.chip.yellow{background:var(--ochretint);color:var(--ochre);border-color:#EBD3A8}
+.chip.red{background:var(--redtint);color:var(--red);border-color:#F0D6D3}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.step{border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:#FBFAF7}
+.step.done{background:var(--greentint);border-color:#B9DCC8}
+.step .k{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.step .v{font-size:19px;font-weight:600;margin-top:2px;color:var(--navy)}
+.step.done .v{color:var(--green)}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0}
+.warn{background:var(--ochretint);border:1px solid #EBD3A8;color:var(--ochre);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:14px;border-bottom:1px solid var(--border);padding:6px 8px}
+td{border-bottom:1px solid var(--hair);padding:7px 8px}
+a{color:var(--navy2);cursor:pointer}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:50}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+</style>
+</head>
+<body>
+<div class="band">
+  <div><h1 id="ttl">Milestone</h1><div class="sub" id="sub"></div></div>
+  <span id="stchip" class="chip"></span>
+  <div class="sp"></div>
+  <button class="btn" id="bJob">&#8592; Back to job</button>
+</div>
+<div class="wrap">
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card" id="cardCert">
+    <h2>Milestone Completion Certificate</h2>
+    <div id="certWarn"></div>
+    <div class="steps" id="steps"></div>
+    <div class="row">
+      <button class="btn primary" id="bGen">Generate MCC</button>
+      <button class="btn" id="bPrev">Preview MCC</button>
+      <button class="btn navy" id="bMail">Email MCC to Customer</button>
+      <button class="btn" id="bSent">Mark Sent</button>
+      <span class="btn file" id="bSignWrap">Attach Signed Copy<input type="file" id="fSign" accept=".pdf,.png,.jpg,.jpeg"></span>
+    </div>
+    <p class="note" id="certNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>Certificate settings (on the job)</h2>
+    <div class="grid">
+      <div><label>Asset name (printed on the certificate)</label><input id="jAsset"></div>
+      <div><label>Project name</label><input id="jProj"></div>
+      <div><label>MCC recipient (gets the emailed certificate)</label><select id="jRec"></select></div>
+    </div>
+    <div class="row"><button class="btn" id="bJobSave">Save certificate settings</button><span class="note" id="jNote" style="margin:0"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>Invoice</h2>
+    <div id="invBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>Milestone details</h2>
+    <div class="grid">
+      <div class="wide"><label>Event</label><textarea id="fEvent"></textarea></div>
+      <div><label>Amount</label><input id="fAmt" type="text" inputmode="decimal"></div>
+      <div><label>Status</label><select id="fStatus"></select></div>
+      <div><label>Forecast date</label><input id="fFore" type="date"></div>
+      <div><label>Actual date</label><input id="fAct" type="date"></div>
+      <div class="wide"><label>Notes</label><textarea id="fNotes"></textarea></div>
+    </div>
+    <div class="row"><button class="btn primary" id="bSave">Save milestone</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Attachments</h2>
+    <div id="attBox"></div>
+    <div class="row"><span class="btn file">Add Backup Files<input type="file" id="fBackup" multiple></span></div>
+    <p class="note">Backup files (signed packing list, unpriced POs, transmittal forms, anything that proves the milestone) ride along on the Email MCC to Customer draft, behind the certificate. Fill in what each one supports - it is listed in the email body. Signed certificates and customer approvals attached here are what Generate Invoice looks for.</p>
+  </div>
+
+  <div class="card" id="cardEm">
+    <h2>Email thread</h2>
+    <div id="emBox"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+var API="/api/data/v9.2/";
+var top_=window.top;
+if(!window.Xrm){try{window.Xrm=top_.Xrm}catch(e){}}
+var qs=new URLSearchParams(location.search);
+var ID=(qs.get("data")||"").replace(/[{}]/g,"").toLowerCase();
+var APP=""; try{APP=new URLSearchParams(top_.location.search).get("appid")||""}catch(e){}
+var S={}, OPTS=[{v:241490000,l:"Not Started"},{v:241490001,l:"In Progress"},{v:241490002,l:"Achieved"},{v:241490003,l:"Invoiced"},{v:241490004,l:"Paid"}];
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function money(n){return n==null?"":"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dUS(v){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");return m?m[2]+"/"+m[3]+"/"+m[1]:""}
+function iso(d){function p(n){return(n<10?"0":"")+n}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTimeout(function(){e.style.display="none"},3200)}
+function J(u,o){o=o||{};var h=Object.assign({"OData-Version":"4.0",Accept:"application/json","Content-Type":"application/json",Prefer:'odata.include-annotations="OData.Community.Display.V1.FormattedValue"'},o.headers||{});
+  return fetch(API+u,Object.assign({},o,{headers:h})).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,300))});return r.text().then(function(t){return t?JSON.parse(t):null})})}
+function say(t,m){var X=window.Xrm;return X?X.Navigation.openAlertDialog({title:t,text:m}):Promise.resolve(alert(t+"\n\n"+m))}
+function url(page,id){return top_.location.origin+"/main.aspx?"+(APP?"appid="+APP+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent(page)+"&data="+id}
+var FC={data:{entity:{getId:function(){return"{"+ID+"}"}},refresh:function(){load()}}};
+function lib(src){return new Promise(function(ok,no){if(document.querySelector('script[data-l="'+src+'"]'))return ok();var s=document.createElement("script");s.src=src;s.setAttribute("data-l",src);s.onload=ok;s.onerror=function(){no(new Error("Could not load "+src))};document.head.appendChild(s)})}
+function busy(b,on){b.disabled=on}
+function run(btn,fn){return function(){busy(btn,true);Promise.resolve().then(fn).catch(function(e){say("Something went wrong",String(e.message||e))}).then(function(){busy(btn,false)})}}
+
+async function load(){
+  var m=await J("crf9c_jobmilestones("+ID+")?$expand=crf9c_Job($select=crf9c_jobid,crf9c_jobnumber,crf9c_ponumber,crf9c_poprojectname,crf9c_customerinstallationplatform,_crf9c_mccrecipient_value)");
+  S.m=m; S.job=m.crf9c_Job||{};
+  var all=(await J("crf9c_jobmilestones?$select=crf9c_amount&$filter=_crf9c_job_value eq "+S.job.crf9c_jobid)).value;
+  S.total=all.reduce(function(s,r){return s+(r.crf9c_amount||0)},0);
+  S.notes=(await J("annotations?$select=annotationid,subject,filename,createdon,filesize,notetext&$filter=_objectid_value eq "+ID+" and isdocument eq true&$orderby=createdon desc")).value;
+  if(m.crf9c_mccgeneratedon&&!m.crf9c_mccsenton){
+    try{
+      var emails=(await J("emails?$select=subject,senton,modifiedon&$top=30&$orderby=modifiedon desc&$filter=statecode eq 1 and contains(subject,'MILESTONE COMPLETION CERTIFICATE') and contains(subject,'Job "+S.job.crf9c_jobnumber+"')")).value;
+      var re=new RegExp("Milestone\\s*#?\\s*"+m.crf9c_sequence+"(?![0-9])","i");
+      var em=emails.filter(function(e){return re.test(e.subject||"")})[0];
+      if(em){var d=new Date(em.senton||em.modifiedon);var dt=iso(d);
+        await J("crf9c_jobmilestones("+ID+")",{method:"PATCH",body:JSON.stringify({crf9c_mccsenton:dt})});
+        m.crf9c_mccsenton=dt;toast("Email found - marked sent "+dUS(dt));}
+    }catch(e){}
+  }
+  S.rec=null; if(S.job._crf9c_mccrecipient_value){try{S.rec=await J("crf9c_contact_persons("+S.job._crf9c_mccrecipient_value+")?$select=crf9c_name,crf9c_email")}catch(e){}}
+  S.inv=null; if(m.crf9c_invoicenumber){try{S.inv=(await J("crf9c_invoiceses?$select=crf9c_invoicesid&$filter=crf9c_newcolumn eq '"+String(m.crf9c_invoicenumber).replace(/'/g,"''")+"'&$top=1")).value[0]||null}catch(e){}}
+  S.emails=[];try{S.emails=(await J("emails?$select=subject,statuscode,senton,createdon,torecipients,description&$orderby=createdon desc&$filter="+encodeURIComponent("startswith(subject,'PLEASE SIGN - MILESTONE COMPLETION') and contains(subject,'Job "+S.job.crf9c_jobnumber+" Milestone # "+m.crf9c_sequence+" ')"))).value||[]}catch(e){}
+  render();renderEm();
+}
+function renderEm(){var b=$("emBox");if(!b)return;var em=S.emails||[];b.innerHTML=em.length?em.map(function(e){var dt=new Date(e.senton||e.createdon).toLocaleString("en-US",{month:"2-digit",day:"2-digit",year:"numeric",hour:"numeric",minute:"2-digit"});var st=e.statuscode===3?"Sent":e.statuscode===4?"Received":"Draft - not sent";var body=String(e.description||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|tr)>/gi,"\n").replace(/<style[\s\S]*?<\/style>/gi,"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/[ \t]+/g," ").replace(/\n\s*\n\s*/g,"\n\n").trim();return '<details style="border-bottom:1px solid var(--hair);padding:8px 0"><summary><b>'+esc(e.subject||"")+'</b><div style="color:#667;font-size:12px">'+esc(dt)+" - "+esc(st)+(e.torecipients?" - To: "+esc(e.torecipients):"")+'</div></summary><div style="white-space:pre-wrap;margin-top:6px">'+esc(body)+"</div></details>"}).join(""):'<div style="color:#667">No emails for this milestone yet.</div>'}
+async function loadContacts(){
+  if(S.contacts)return;
+  var out=[],u="crf9c_contact_persons?$select=crf9c_name,crf9c_email&$orderby=crf9c_name&$top=500";
+  var r=await J(u);S.contacts=r.value;
+}
+function render(){
+  var m=S.m,j=S.job,st=m.crf9c_status;
+  var stl=m["crf9c_status@OData.Community.Display.V1.FormattedValue"]||"";
+  $("ttl").textContent="Job "+(j.crf9c_jobnumber||"")+" - Milestone "+m.crf9c_sequence;
+  $("sub").textContent=[j.crf9c_ponumber?"PO "+j.crf9c_ponumber:"",j.crf9c_poprojectname||""].filter(Boolean).join("  |  ");
+  var sc=$("stchip");sc.textContent=stl;sc.className="chip "+(st===241490002?"yellow":st===241490003||st===241490004?"green":"");
+  var pct=S.total?(m.crf9c_amount||0)/S.total*100:0;
+  $("tiles").innerHTML=
+   tile("Amount",money(m.crf9c_amount),pct?pct.toFixed(pct%1?1:0)+"% of job":"")+
+   tile("Forecast",dUS(m.crf9c_forecastdate)||"-","")+
+   tile("Achieved",dUS(m.crf9c_actualdate)||"-","")+
+   tile("Invoice",m.crf9c_invoicenumber||"Not invoiced",m.crf9c_invoiceddate?dUS(m.crf9c_invoiceddate):"");
+  // certificate steps
+  var g=m.crf9c_mccgeneratedon,s=m.crf9c_mccsenton,sg=m.crf9c_mccsignedon;
+  $("steps").innerHTML=step("1 - Generated",g)+step("2 - Sent to customer",s)+step("3 - Signed copy back",sg);
+  var miss=[];if(!j.crf9c_customerinstallationplatform)miss.push("Asset name");if(!j.crf9c_poprojectname)miss.push("Project name");if(!j.crf9c_ponumber)miss.push("PO number");
+  $("certWarn").innerHTML=miss.length?'<div class="warn">Fill in '+esc(miss.join(", "))+' below (or on the job) before generating.</div>':"";
+  var achieved=st>=241490002;
+  $("bGen").textContent=g?"Regenerate MCC":"Generate MCC";
+  $("bGen").disabled=!achieved;$("bPrev").disabled=!g;$("bMail").disabled=!g;$("bSent").disabled=!g||!!s;$("fSign").disabled=!g;
+  $("bSignWrap").style.opacity=g?1:.45;
+  var recTxt=S.rec?S.rec.crf9c_name+" ("+(S.rec.crf9c_email||"no email")+")":"no recipient set on the job";
+  $("certNote").textContent=(achieved?"":"Mark this milestone Achieved (with its actual date) to enable the certificate. ")+"Email goes to: "+recTxt+". The email opens as a draft for you to review - nothing is sent automatically.";
+  // job settings
+  $("jAsset").value=j.crf9c_customerinstallationplatform||"";$("jProj").value=j.crf9c_poprojectname||"";
+  var sel=$("jRec");sel.innerHTML='<option value="">- none -</option>'+(S.contacts||[]).map(function(c){return'<option value="'+c.crf9c_contact_personid+'">'+esc(c.crf9c_name)+(c.crf9c_email?" - "+esc(c.crf9c_email):"")+'</option>'}).join("");
+  sel.value=j._crf9c_mccrecipient_value||"";
+  // invoice
+  var ib;
+  if(m.crf9c_invoicenumber){ib='<p style="margin:0 0 10px">Invoice <b>'+esc(m.crf9c_invoicenumber)+'</b>'+(m.crf9c_invoiceddate?' dated '+dUS(m.crf9c_invoiceddate):'')+'.</p>'+(S.inv?'<button class="btn navy" id="bOpenInv">Open invoice</button>':'')}
+  else if(st===241490002){ib='<p style="margin:0 0 10px">'+(sg?'Signed certificate is on file.':'If the customer needs the signed certificate before invoicing, attach it first.')+'</p><button class="btn primary" id="bInv">Generate Invoice</button>'}
+  else ib='<p class="note" style="margin:0">Available once the milestone is Achieved.</p>';
+  $("invBox").innerHTML=ib;
+  if($("bInv"))$("bInv").onclick=run($("bInv"),async function(){await lib("/WebResources/crf9c_/invoicesheet.js");await window.APEXInvoice.generate(FC)});
+  if($("bOpenInv"))$("bOpenInv").onclick=function(){top_.location.href=url("crf9c_/apexinvoice.html",S.inv.crf9c_invoicesid)};
+  // details
+  $("fEvent").value=m.crf9c_event||"";$("fAmt").value=m.crf9c_amount==null?"":money(m.crf9c_amount);
+  $("fStatus").innerHTML=OPTS.map(function(o){return'<option value="'+o.v+'">'+o.l+'</option>'}).join("");$("fStatus").value=String(st);
+  $("fFore").value=(m.crf9c_forecastdate||"").slice(0,10);$("fAct").value=(m.crf9c_actualdate||"").slice(0,10);$("fNotes").value=m.crf9c_notes||"";
+  $("attBox").innerHTML=S.notes.length?'<table><tr><th>File</th><th>What it supports (printed in the email)</th><th>Added</th><th></th></tr>'+S.notes.map(function(n){var bk=/^Backup - /.test(n.subject||"");return'<tr><td><a data-n="'+n.annotationid+'">'+esc(n.filename||n.subject)+'</a></td><td>'+(bk?'<input data-d="'+n.annotationid+'" list="bkTypes" value="'+esc(n.notetext||"")+'" placeholder="e.g. Signed packing list">':'<span class="note">'+(/^Signed MCC/.test(n.subject||"")?"Signed certificate":"")+'</span>')+'</td><td>'+dUS((n.createdon||"").slice(0,10))+'</td><td><a data-x="'+n.annotationid+'">Remove</a></td></tr>'}).join("")+'</table><datalist id="bkTypes"><option value="Signed packing list"><option value="Unpriced purchase order"><option value="Transmittal form"><option value="Proof of delivery"><option value="Customer approval"></datalist>':'<p class="note" style="margin:0">Nothing attached yet.</p>';
+  Array.prototype.forEach.call($("attBox").querySelectorAll("input[data-d]"),function(i){i.onchange=function(){J("annotations("+i.getAttribute("data-d")+")",{method:"PATCH",body:JSON.stringify({notetext:i.value.trim()})}).then(function(){toast("Saved")}).catch(function(e){say("Could not save",String(e.message||e))})}});
+  Array.prototype.forEach.call($("attBox").querySelectorAll("a[data-x]"),function(a){a.onclick=async function(){try{var X=window.Xrm;var ok=X?await X.Navigation.openConfirmDialog({title:"Remove file",text:"Remove this file from the milestone? It is deleted for good.",confirmButtonLabel:"Remove"}):{confirmed:confirm("Remove this file?")};if(!ok.confirmed)return;var r=await fetch(API+"annotations("+a.getAttribute("data-x")+")",{method:"DELETE"});if(!r.ok)throw new Error(r.status);toast("File removed");load()}catch(e){say("Could not remove the file",String(e.message||e))}}});
+Array.prototype.forEach.call($("attBox").querySelectorAll("a[data-n]"),function(a){a.onclick=function(){openNote(a.getAttribute("data-n"))}});
+}
+function tile(k,v,s){return'<div class="tile"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'}
+function step(k,d){return'<div class="step'+(d?" done":"")+'"><div class="k">'+esc(k)+'</div><div class="v">'+(d?dUS(d):"Not yet")+'</div></div>'}
+async function openNote(id){
+  var n=await J("annotations("+id+")?$select=documentbody,mimetype,filename");
+  var b=atob(n.documentbody),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  window.open(URL.createObjectURL(new Blob([u],{type:n.mimetype||"application/octet-stream"})),"_blank");
+}
+function guess(n){n=String(n).toLowerCase();return /transmittal/.test(n)?"Transmittal form":/pack/.test(n)?"Signed packing list":/\bpo\b|purchase|pod-/.test(n)?"Unpriced purchase order":/delivery|pod\b|bol/.test(n)?"Proof of delivery":""}
+function ready(){return lib("/WebResources/crf9c_/mccsheet.js")}
+$("bGen").onclick=run($("bGen"),async function(){await ready();await window.APEXMcc.generate(FC)});
+$("bPrev").onclick=run($("bPrev"),async function(){await ready();await window.APEXMcc.preview(FC)});
+$("bMail").onclick=run($("bMail"),async function(){await ready();await window.APEXMcc.draft(FC)});
+$("bSent").onclick=run($("bSent"),async function(){await ready();await window.APEXMcc.markSent(FC)});
+$("fSign").onchange=function(){
+  var f=this.files[0];if(!f)return;var inp=this;
+  var r=new FileReader();r.onload=async function(){
+    try{
+      var b64=String(r.result).split(",")[1];
+      await J("annotations",{method:"POST",body:JSON.stringify({subject:"Signed MCC - "+f.name,filename:f.name,mimetype:f.type||"application/pdf",documentbody:b64,"objectid_crf9c_jobmilestone@odata.bind":"/crf9c_jobmilestones("+ID+")"})});
+      var p={crf9c_mccsignedon:iso(new Date())};if(!S.m.crf9c_mccsenton)p.crf9c_mccsenton=iso(new Date());
+      await J("crf9c_jobmilestones("+ID+")",{method:"PATCH",body:JSON.stringify(p)});
+      toast("Signed copy attached");await load();
+    }catch(e){say("Could not attach the file",String(e.message||e))}
+    inp.value="";
+  };r.readAsDataURL(f);
+};
+$("bJobSave").onclick=run($("bJobSave"),async function(){
+  var body={crf9c_customerinstallationplatform:$("jAsset").value.trim()||null,crf9c_poprojectname:$("jProj").value.trim()||null};
+  await J("crf9c_jobs("+S.job.crf9c_jobid+")",{method:"PATCH",body:JSON.stringify(body)});
+  var rec=$("jRec").value;
+  if(rec)await J("crf9c_jobs("+S.job.crf9c_jobid+")/crf9c_MccRecipient/$ref",{method:"PUT",body:JSON.stringify({"@odata.id":top_.location.origin+API+"crf9c_contact_persons("+rec+")"})});
+  else if(S.job._crf9c_mccrecipient_value)await J("crf9c_jobs("+S.job.crf9c_jobid+")/crf9c_MccRecipient/$ref",{method:"DELETE"});
+  toast("Certificate settings saved");await load();
+});
+$("bSave").onclick=run($("bSave"),async function(){
+  var st=parseInt($("fStatus").value,10),act=$("fAct").value||null;
+  if(st>=241490002&&!act)act=iso(new Date());
+  var p={crf9c_event:$("fEvent").value,crf9c_amount:$("fAmt").value.trim()===""?null:parseFloat($("fAmt").value.replace(/[^0-9.\-]/g,"")),crf9c_status:st,crf9c_forecastdate:$("fFore").value||null,crf9c_actualdate:act,crf9c_notes:$("fNotes").value};
+  await J("crf9c_jobmilestones("+ID+")",{method:"PATCH",body:JSON.stringify(p)});
+  toast("Milestone saved");await load();
+});
+$("fAmt").onblur=function(){var v=parseFloat(this.value.replace(/[^0-9.\-]/g,""));this.value=isNaN(v)?"":money(v)};
+$("fBackup").onchange=async function(){
+  var files=Array.prototype.slice.call(this.files),inp=this;if(!files.length)return;
+  try{
+    for(var k=0;k<files.length;k++){var f=files[k];
+      var b64=await new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=no;r.readAsDataURL(f)});
+      await J("annotations",{method:"POST",body:JSON.stringify({subject:"Backup - "+f.name,filename:f.name,mimetype:f.type||"application/octet-stream",notetext:guess(f.name),documentbody:b64,"objectid_crf9c_jobmilestone@odata.bind":"/crf9c_jobmilestones("+ID+")"})});
+    }
+    toast(files.length+" backup file"+(files.length>1?"s":"")+" added");await load();
+  }catch(e){say("Could not add the file",String(e.message||e))}
+  inp.value="";
+};
+$("bJob").onclick=function(){top_.location.href=url("crf9c_/apexjob.html",S.job.crf9c_jobid)};
+if(!ID){document.body.innerHTML='<div class="wrap"><div class="card">No milestone selected.</div></div>'}
+else loadContacts().catch(function(){}).then(function(){return load()}).then(function(){}).catch(function(e){document.body.insertAdjacentHTML("beforeend",'<div class="wrap"><div class="card">Could not load the milestone: '+esc(e.message)+'</div></div>')});
+})();
+</script>
+</body>
+</html>
+<!--v1792283217474-->

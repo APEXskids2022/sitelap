@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX SiteLap - Notices of Inspection</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:16px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:20px;padding:16px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:23px;letter-spacing:.3px}
+.band .sub{color:var(--onnavy);font-size:15px}
+.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#E9EEF6}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}
+.btn.primary:hover{background:#F2A22A}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.btn.navy:hover{background:#22356B}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.band .btn{background:transparent;border-color:#5B7CB5;color:#fff}
+.band .btn:hover{background:#22356B}
+.wrap{padding:20px 28px;max-width:1300px;margin:0 auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.tile .k{color:var(--muted);font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.tile .v{font-size:26px;font-weight:600;color:var(--navy);margin-top:4px}
+.tile .s{color:var(--muted);font-size:14px;margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:18px;color:var(--navy);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px}
+.grid .wide{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chip{display:inline-block;border-radius:12px;padding:2px 10px;font-size:14px;font-weight:600;background:#EEF0F4;color:var(--muted);border:1px solid var(--border)}
+.chip.green{background:var(--greentint);color:var(--green);border-color:#B9DCC8}
+.chip.yellow{background:var(--ochretint);color:var(--ochre);border-color:#EBD3A8}
+.chip.red{background:var(--redtint);color:var(--red);border-color:#F0D6D3}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.step{border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:#FBFAF7}
+.step.done{background:var(--greentint);border-color:#B9DCC8}
+.step .k{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.step .v{font-size:19px;font-weight:600;margin-top:2px;color:var(--navy)}
+.step.done .v{color:var(--green)}
+.note{color:var(--muted);font-size:15px;margin:8px 0 0}
+.warn{background:var(--ochretint);border:1px solid #EBD3A8;color:var(--ochre);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:14px;border-bottom:1px solid var(--border);padding:6px 8px}
+td{border-bottom:1px solid var(--hair);padding:7px 8px}
+a{color:var(--navy2);cursor:pointer}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:50}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+tr.clk{cursor:pointer} tr.clk:hover td{background:#F3F6FB} .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end} .bar>div{min-width:170px} .bar .grow{flex:1;min-width:240px} .files{list-style:none;margin:0;padding:0} .files li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)} .files li .sp{flex:1} .drop{border:2px dashed var(--border);border-radius:8px;padding:16px;text-align:center;color:var(--muted);background:#FBFAF7;cursor:pointer;margin-top:10px} .drop.over{border-color:var(--amber);background:var(--ochretint)} .mini{font-size:14px;color:var(--muted)} .okbox{background:var(--greentint);border:1px solid #B9DCC8;color:var(--green);border-radius:8px;padding:10px 14px;margin-bottom:12px} .tile.link{cursor:pointer} .pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:13px;background:#EEF0F4;border:1px solid var(--border);color:var(--muted)} .pill.ms{background:#EAF0FA;border-color:#C9D8EE;color:var(--navy)} #dlg{position:fixed;inset:0;background:rgba(23,38,74,.45);z-index:40;display:none;align-items:center;justify-content:center} .band .chip{border-color:transparent}</style></head><body><div class="band"><div><h1 id="ttl">Notices of Inspection</h1><div class="sub" id="sub"></div></div><span id="stchip" class="chip" style="display:none"></span><div class="sp"></div><button class="btn" id="bBack" style="display:none">&#8592; All notices</button><button class="btn" id="bLap">The Lap</button></div><div class="wrap" id="app"><div class="note">Loading...</div></div><div id="toast"></div><div id="dlg"><div class="card" style="width:min(520px,92vw);margin:0" id="dlgbox"></div></div><script>(function(){
+var API=location.origin+"/api/data/v9.2/";
+var HDR={"Accept":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0","Prefer":'odata.include-annotations="*"'};
+var HW={"Accept":"application/json","Content-Type":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0"};
+var ST={DRAFT:241490000,ISSUED:241490001,CANCEL:241490002,DONE:241490003};
+var MST={NS:241490000,IP:241490001,ACH:241490002,INV:241490003,PAID:241490004};
+var MSN={241490000:"Not started",241490001:"In progress",241490002:"Achieved",241490003:"Invoiced",241490004:"Paid"};
+var STN={241490000:"Draft",241490001:"Issued",241490002:"Cancelled",241490003:"Completed"};
+var SEL="crf9c_noiid,crf9c_name,crf9c_notice_status,crf9c_notice_date,crf9c_inspection_date,crf9c_inspection_time,crf9c_inspection_activity,crf9c_type_of_inspection,crf9c_itp_references,crf9c_po_line_item_no,crf9c_equipment_tag_no,crf9c_drawing_no,crf9c_witness_facility,_crf9c_job_value,_crf9c_milestone_value,crf9c_revision,crf9c_stage,crf9c_notification_notice,crf9c_completed_on,crf9c_completed_by,crf9c_milestone_notice_on";
+var S={list:[],jobs:{},rel:{},ms:{},cur:null,flt:{q:"",st:"open",job:""},msg:""};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t,ms){var e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},ms||3500)}
+function chk(r){if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,200))});return r}
+function api(m,u,b){return fetch(API+u,{method:m,headers:HW,body:b?JSON.stringify(b):undefined}).then(chk)}
+function getAll(u){var out=[];function go(url){return fetch(url,{headers:HDR}).then(chk).then(function(r){return r.json()}).then(function(j){out=out.concat(j.value||[]);return j["@odata.nextLink"]?go(j["@odata.nextLink"]):out})}return go(API+u)}
+function getOne(u){return fetch(API+u,{headers:HDR}).then(chk).then(function(r){return r.json()})}
+function d10(v){return v?String(v).slice(0,10):""}
+function fmtD(v){if(!v)return "";var p=d10(v).split("-");return p.length===3?p[1]+"/"+p[2]+"/"+p[0]:v}
+function todayIso(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function jobNo(n){var j=S.jobs[n._crf9c_job_value];return j?(j.crf9c_jobnumber||""):""}
+function stChip(v){var c=v===ST.DONE?"green":(v===ST.ISSUED?"yellow":(v===ST.CANCEL?"red":""));return '<span class="chip '+c+'">'+esc(STN[v]||"")+'</span>'}
+function goPage(wr,data){try{var X=window.parent.Xrm;if(X&&X.Navigation&&X.Navigation.navigateTo){var o={pageType:"webresource",webresourceName:wr};if(data)o.data=data;X.Navigation.navigateTo(o,{target:1});return}}catch(e){}location.href="/WebResources/"+wr+(data?"?data="+encodeURIComponent(data):"")}
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Could not load "+src))};document.head.appendChild(s)})}
+function loadList(){return Promise.all([
+ getAll("crf9c_nois?$select="+SEL+"&$filter=statecode eq 0&$orderby=createdon desc"),
+ getAll("crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_ponumber,_crf9c_projectmanager_value"),
+ getAll("annotations?$select=annotationid,_objectid_value&$filter=startswith(subject,'Inspection Release') and objecttypecode eq 'crf9c_noi'"),
+ getAll("crf9c_jobmilestones?$select=crf9c_jobmilestoneid,crf9c_sequence,crf9c_event,crf9c_amount,crf9c_status,_crf9c_job_value&$orderby=crf9c_sequence")
+]).then(function(a){S.list=a[0];S.jobs={};a[1].forEach(function(j){S.jobs[j.crf9c_jobid]=j});S.rel={};a[2].forEach(function(n){S.rel[n._objectid_value]=(S.rel[n._objectid_value]||0)+1});S.ms={};a[3].forEach(function(m){S.ms[m.crf9c_jobmilestoneid]=m})})}
+function msLabel(id){var m=S.ms[id];return m?("#"+m.crf9c_sequence+" "+(m.crf9c_event||"")):""}
+function filtered(){var f=S.flt,q=f.q.toLowerCase();return S.list.filter(function(n){var st=n.crf9c_notice_status;
+ if(f.st==="open"&&!(st===ST.DRAFT||st===ST.ISSUED))return false;
+ if(f.st==="draft"&&st!==ST.DRAFT)return false;if(f.st==="issued"&&st!==ST.ISSUED)return false;if(f.st==="done"&&st!==ST.DONE)return false;if(f.st==="cancel"&&st!==ST.CANCEL)return false;
+ if(f.job&&n._crf9c_job_value!==f.job)return false;
+ if(q){var h=[n.crf9c_name,n.crf9c_inspection_activity,n.crf9c_type_of_inspection,n.crf9c_itp_references,jobNo(n),msLabel(n._crf9c_milestone_value)].join(" ").toLowerCase();if(h.indexOf(q)<0)return false}
+ return true})}
+function renderList(){
+ S.cur=null;$("ttl").textContent="Notices of Inspection";$("sub").textContent="";$("stchip").style.display="none";$("bBack").style.display="none";
+ var c={d:0,i:0,x:0,m:0};S.list.forEach(function(n){var s=n.crf9c_notice_status;if(s===ST.DRAFT)c.d++;if(s===ST.ISSUED)c.i++;if(s===ST.DONE)c.x++;if((s===ST.DRAFT||s===ST.ISSUED)&&n._crf9c_milestone_value)c.m++});
+ var jobs=Object.keys(S.jobs).map(function(k){return S.jobs[k]}).filter(function(j){return S.list.some(function(n){return n._crf9c_job_value===j.crf9c_jobid})}).sort(function(a,b){return String(a.crf9c_jobnumber).localeCompare(String(b.crf9c_jobnumber))});
+ var rows=filtered().map(function(n){var m=n._crf9c_milestone_value;return '<tr class="clk" data-act="open" data-id="'+n.crf9c_noiid+'"><td><b>'+esc(n.crf9c_name)+'</b></td><td>'+esc(jobNo(n))+'</td><td>'+esc(n.crf9c_inspection_activity||n.crf9c_type_of_inspection||"")+'</td><td>'+esc(fmtD(n.crf9c_inspection_date))+'</td><td>'+stChip(n.crf9c_notice_status)+'</td><td>'+(m?'<span class="pill ms">'+esc(msLabel(m))+'</span>':'')+'</td><td>'+(S.rel[n.crf9c_noiid]?'<span class="pill">&#128206; '+S.rel[n.crf9c_noiid]+'</span>':'')+'</td></tr>'}).join("");
+ $("app").innerHTML='<div class="tiles"><div class="tile"><div class="k">Draft</div><div class="v">'+c.d+'</div><div class="s">not issued yet</div></div><div class="tile"><div class="k">Issued</div><div class="v">'+c.i+'</div><div class="s">waiting on the inspection</div></div><div class="tile"><div class="k">Milestone notices open</div><div class="v">'+c.m+'</div><div class="s">completing achieves the milestone</div></div><div class="tile"><div class="k">Completed</div><div class="v">'+c.x+'</div><div class="s">inspection done</div></div></div>'
+ +'<div class="card"><div class="bar"><div class="grow"><label>Search</label><input id="q" value="'+esc(S.flt.q)+'" placeholder="Notice number, job, activity, milestone"></div><div><label>Show</label><select id="fst">'+[["open","Open (Draft + Issued)"],["draft","Draft"],["issued","Issued"],["done","Completed"],["cancel","Cancelled"],["all","All"]].map(function(o){return '<option value="'+o[0]+'"'+(S.flt.st===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div><div><label>Job</label><select id="fjob"><option value="">All jobs</option>'+jobs.map(function(j){return '<option value="'+j.crf9c_jobid+'"'+(S.flt.job===j.crf9c_jobid?" selected":"")+'>'+esc(j.crf9c_jobnumber)+'</option>'}).join("")+'</select></div></div></div>'
+ +'<div class="card" style="padding:8px 12px"><table><thead><tr><th>Notice</th><th>Job</th><th>Inspection</th><th>Date</th><th>Status</th><th>Milestone</th><th>Release</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="mini" style="padding:18px">No notices match.</td></tr>')+'</tbody></table></div>';
+ var q=$("q");q.oninput=function(){S.flt.q=q.value;var p=q.selectionStart;renderList();var q2=$("q");q2.focus();q2.setSelectionRange(p,p)};
+ $("fst").onchange=function(){S.flt.st=this.value;renderList()};$("fjob").onchange=function(){S.flt.job=this.value;renderList()};
+}
+
+function loadEmailHist(){var n=noiOf();if(!n)return;var id=n.crf9c_noiid;
+ fetch(API+"emails?$select=subject,statuscode,createdon,senton,activityid,_ownerid_value&$filter="+encodeURIComponent("_regardingobjectid_value eq "+id+" or contains(subject,'"+String(n.crf9c_name).replace(/'/g,"''")+"')")+"&$orderby=createdon desc",{headers:{"Accept":"application/json","Prefer":"odata.include-annotations=OData.Community.Display.V1.FormattedValue"}}).then(chk).then(function(r){return r.json()}).then(function(j){var es=j.value||[];
+  return Promise.all(es.map(function(e){return fetch(API+"activityparties?$select=participationtypemask,addressused&$filter=_activityid_value eq "+e.activityid,{headers:{"Accept":"application/json"}}).then(function(r){return r.json()}).then(function(p){e.__ps=p.value||[];return e}).catch(function(){e.__ps=[];return e})}))}).then(function(es){var el=$("emhist");if(!el)return;
+  var ST={1:["Draft","#ECEDEF","#55534C"],2:["Sent","#EAF5EE","#1F6F45"],3:["Sent","#EAF5EE","#1F6F45"],4:["Received","#EAF5EE","#1F6F45"],5:["Canceled","#ECEDEF","#55534C"],6:["Pending Send","#FBF2E4","#8A5209"],7:["Sending","#FBF2E4","#8A5209"],8:["Failed","#FDF3F2","#B3261E"]};
+  var h2='<h2 style="margin-top:0">Email history <span class="note">(drafts and sent emails for this notice)</span></h2>';
+  if(!es.length){el.innerHTML=h2+'<div class="note" style="margin:0">No emails have been drafted for this notice yet. Use Email notice above.</div>';return}
+  var warn=es.some(function(e){return e.statuscode===6||e.statuscode===7});
+  var t='<table class="t"><tr><th>Date</th><th>Status</th><th>Subject</th><th>To</th><th>By</th><th></th></tr>';
+  es.forEach(function(e){var s=ST[e.statuscode]||["Status "+e.statuscode,"#ECEDEF","#55534C"];var to=e.__ps.filter(function(p){return p.participationtypemask===2}).map(function(p){return p.addressused}).filter(Boolean);
+   t+='<tr><td>'+esc(fmtD(e.senton||e.createdon)||"")+'</td><td><span style="padding:2px 8px;border-radius:10px;background:'+s[1]+';color:'+s[2]+';font-weight:600;font-size:13px">'+s[0]+'</span></td><td>'+esc(e.subject||"")+'</td><td>'+esc(to.slice(0,2).join(", ")+(to.length>2?" +"+(to.length-2)+" more":""))+'</td><td>'+esc(e["_ownerid_value@OData.Community.Display.V1.FormattedValue"]||"")+'</td><td><a href="/main.aspx?pagetype=entityrecord&etn=email&id='+e.activityid+'" target="_top">Open</a></td></tr>'});
+  el.innerHTML=h2+(warn?'<div class="note">One or more emails are waiting to go out (Pending Send). They stay there until the sender\'s mailbox is approved and enabled by an administrator.</div>':'')+t+'</table>'}).catch(function(e){var el=$("emhist");if(el)el.innerHTML='<h2 style="margin-top:0">Email history</h2><div class="note">Could not load: '+esc(e.message)+'</div>'})}
+function noiOf(){return S.cur&&S.cur.noi}
+function openNoi(id){$("app").innerHTML='<div class="note">Loading notice...</div>';return Promise.all([
+ getOne("crf9c_nois("+id+")?$select="+SEL),
+ getAll("annotations?$select=annotationid,subject,filename,filesize,mimetype,createdon&$filter=_objectid_value eq "+id+"&$orderby=createdon desc")
+]).then(function(a){var n=a[0];return getAll("crf9c_shippings?$select=crf9c_shippingid,crf9c_newcolumn,crf9c_shipmentstatus&$filter=crf9c_noinumber eq '"+String(n.crf9c_name).replace(/'/g,"''")+"'").catch(function(){return []}).then(function(sh){return getAll("crf9c_noireschedules?$select=crf9c_name,crf9c_revision,crf9c_old_date,crf9c_new_date,crf9c_old_time,crf9c_new_time,crf9c_by,crf9c_reason,createdon&$filter=statecode eq 0 and _crf9c_noi_value eq "+id+"&$orderby=createdon desc").catch(function(){return []}).then(function(rs){S.cur={noi:n,notes:a[1],ships:sh,rs:rs};renderDetail()})})}).catch(function(e){$("app").innerHTML='<div class="warn">Could not open this notice: '+esc(e.message)+'</div>'})}
+function isRel(a){return /^Inspection Release/i.test(a.subject||"")}
+function fileLi(a){var kb=a.filesize?Math.max(1,Math.round(a.filesize/1024))+" KB":"";return '<li><span>&#128196;</span><b>'+esc(a.filename||a.subject)+'</b><span class="mini">'+esc(kb)+' &middot; '+esc(fmtD(a.createdon))+'</span><span class="sp"></span><button class="btn" data-act="file" data-id="'+a.annotationid+'">Open</button></li>'}
+function renderDetail(){
+ var c=S.cur,n=c.noi,st=n.crf9c_notice_status,j=S.jobs[n._crf9c_job_value]||{},mid=n._crf9c_milestone_value,m=mid?S.ms[mid]:null;
+ var rel=c.notes.filter(isRel),docs=c.notes.filter(function(a){return !isRel(a)});
+ $("ttl").textContent=n.crf9c_name+(n.crf9c_revision?" Rev "+n.crf9c_revision:"");$("sub").textContent=(j.crf9c_jobnumber?"Job "+j.crf9c_jobnumber:"")+(j.crf9c_ponumber?" - PO "+j.crf9c_ponumber:"");
+ var ch=$("stchip");ch.style.display="";ch.className="chip "+(st===ST.DONE?"green":(st===ST.ISSUED?"yellow":(st===ST.CANCEL?"red":"")));ch.textContent=STN[st]||"";$("bBack").style.display="";
+ var jm=Object.keys(S.ms).map(function(k){return S.ms[k]}).filter(function(x){return x._crf9c_job_value===n._crf9c_job_value});
+ var open=(st===ST.DRAFT||st===ST.ISSUED);
+ var step=function(k,v,done){return '<div class="step'+(done?" done":"")+'"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>'};
+ var waiting=c.ships.filter(function(s){return s.crf9c_shipmentstatus===241490001});
+ var h=(S.msg?'<div class="okbox">'+S.msg+'</div>':"");S.msg="";
+ if(st===ST.DONE&&waiting.length)h+='<div class="warn"><b>Shipment '+esc(waiting[0].crf9c_newcolumn)+' is waiting on this inspection.</b> It is still in Inspection Pending. Open it to release it for pickup (that step builds the print set of packing lists).<div class="row"><button class="btn navy" data-act="ship" data-id="'+waiting[0].crf9c_shippingid+'">Open shipment &#8594;</button></div></div>';
+ h+='<div class="tiles"><div class="tile"><div class="k">Job</div><div class="v" style="font-size:22px">'+esc(j.crf9c_jobnumber||"")+'</div><div class="s">PO '+esc(j.crf9c_ponumber||"")+'</div></div><div class="tile"><div class="k">Inspection date</div><div class="v" style="font-size:22px">'+esc(fmtD(n.crf9c_inspection_date)||"Not set")+'</div><div class="s">'+esc(n.crf9c_inspection_time||"")+'</div></div><div class="tile"><div class="k">Release files</div><div class="v" style="font-size:22px">'+rel.length+'</div><div class="s">'+(rel.length?"attached":"none attached")+'</div></div><div class="tile"><div class="k">Milestone</div><div class="v" style="font-size:22px">'+(m?"#"+m.crf9c_sequence:"None")+'</div><div class="s">'+esc(m?(MSN[m.crf9c_status]||""):"not tied to a milestone")+'</div></div></div>';
+ h+='<div class="card"><h2>Progress</h2><div class="steps">'+step("Drafted",esc(fmtD(n.crf9c_notice_date)||"Yes"),true)+step("Issued",st===ST.DRAFT?"Not yet":"Yes",st>=ST.ISSUED&&st!==ST.CANCEL)+step("Completed",st===ST.DONE?esc(fmtD(n.crf9c_completed_on)):"Not yet",st===ST.DONE)+'</div>'+(st===ST.DONE&&n.crf9c_completed_by?'<p class="note">Completed by '+esc(n.crf9c_completed_by)+'.</p>':"")+'</div>';
+ h+='<div class="card"><h2>Notice details</h2><div class="grid">'
+ +fld("f_date","Inspection date",'<input type="date" id="f_date" value="'+esc(d10(n.crf9c_inspection_date))+'">')
+ +fld("f_time","Time",'<input id="f_time" value="'+esc(n.crf9c_inspection_time||"")+'">')
+ +fld("f_stage","Stage (Type of Inspection at top of notice)",selH("f_stage",n.crf9c_stage||"In Process",["In Process","Final","Receiving","Pre-Production"]))+fld("f_notice","Notification notice",selH("f_notice",n.crf9c_notification_notice||"5 day",["24 hour","48 hour","3 day","5 day","7 day","10 day"]))+fld("f_type","Type of inspection (Witness / Hold...)",selH("f_type",n.crf9c_type_of_inspection||"",["","Witness","Hold","Review","Monitor"]))
+ +fld("f_act","Activity",'<input id="f_act" value="'+esc(n.crf9c_inspection_activity||"")+'">')
+ +fld("f_itp","ITP references",'<input id="f_itp" value="'+esc(n.crf9c_itp_references||"")+'">')
+ +fld("f_po","PO line(s)",'<input id="f_po" value="'+esc(n.crf9c_po_line_item_no||"")+'">')
+ +fld("f_tag","Equipment tag",'<input id="f_tag" value="'+esc(n.crf9c_equipment_tag_no||"")+'">')
+ +fld("f_dwg","Drawing",'<input id="f_dwg" value="'+esc(n.crf9c_drawing_no||"")+'">')
+ +'<div class="wide"><label for="f_fac">Witness facility (inspection location)</label><textarea id="f_fac">'+esc(n.crf9c_witness_facility||"")+'</textarea></div>'
+ +'<div class="wide"><label for="f_ms">Milestone this notice releases</label><select id="f_ms"><option value="">None - not tied to a milestone</option>'+jm.map(function(x){return '<option value="'+x.crf9c_jobmilestoneid+'"'+(x.crf9c_jobmilestoneid===mid?" selected":"")+'>#'+x.crf9c_sequence+' '+esc((x.crf9c_event||"").slice(0,90))+' ['+esc(MSN[x.crf9c_status]||"")+']'+(x.crf9c_amount?' '+money(x.crf9c_amount):'')+'</option>'}).join("")+'</select></div></div><div class="row"><button class="btn primary" data-act="save">Save changes</button></div></div>';
+ h+='<div class="card"><h2>Notice document</h2><p class="note" style="margin-top:0">Fills the job&#39;s Word notice template from the details above, saves it here and downloads it. It never emails.</p><ul class="files">'+(docs.length?docs.map(fileLi).join(""):'<li class="mini">No notice document generated yet.</li>')+'</ul><div class="row"><button class="btn navy" data-act="gen">Generate NOI Document</button></div></div>';
+ h+='<div class="card"><h2>Inspection release</h2><p class="note" style="margin-top:0">Attach the customer or inspector&#39;s signed release (PDF, photo, email). It is optional, but it travels with the milestone notice.</p><ul class="files">'+(rel.length?rel.map(fileLi).join(""):'<li class="mini">No release attached yet.</li>')+'</ul><div class="drop" id="relDrop">Drop the release files here or click to choose</div><input type="file" id="relFile" multiple style="display:none"></div>';
+ h+='<div class="card"><h2>Complete this notice</h2>';
+ if(st===ST.DRAFT)h+='<p class="note" style="margin-top:0">This notice is still a Draft. Mark it Issued once it has gone to the customer.</p><div class="row"><button class="btn" data-act="issue">Mark issued</button><button class="btn" data-act="emailnoi">Email notice</button><button class="btn" data-act="resched">Reschedule</button><button class="btn" data-act="delnoi" style="color:#b42318;border-color:#b42318">Delete</button><button class="btn primary" data-act="complete">Complete NOI</button></div>';
+ else if(st===ST.ISSUED)h+='<p class="note" style="margin-top:0">'+(m?'Completing marks <b>Milestone #'+m.crf9c_sequence+'</b> achieved and drafts the milestone notice to Accounting (Cc the project manager).':'This notice is not tied to a milestone, so completing only closes it out.')+(rel.length?'':' No release is attached yet; you can still complete it and attach the release later.')+'</p><div class="row"><button class="btn primary" data-act="complete">Complete NOI</button><button class="btn" data-act="emailnoi">Email notice</button><button class="btn" data-act="resched">Reschedule</button><button class="btn" data-act="delnoi" style="color:#b42318;border-color:#b42318">Delete</button></div>';
+ else if(st===ST.DONE)h+='<p class="note" style="margin-top:0">Completed'+(n.crf9c_completed_on?' on '+esc(fmtD(n.crf9c_completed_on)):'')+'.'+(n.crf9c_milestone_notice_on?' The milestone notice was drafted '+esc(fmtD(n.crf9c_milestone_notice_on))+'.':'')+(m?' Milestone #'+m.crf9c_sequence+' is '+esc((MSN[m.crf9c_status]||"").toLowerCase())+'.':'')+'</p><div class="row"><button class="btn" data-act="reopen">Reopen (back to Issued)</button>'+(m&&n.crf9c_milestone_notice_on?'':(m?'<button class="btn" data-act="msnotice">Draft milestone notice</button>':''))+'</div>';
+ else h+='<p class="note" style="margin-top:0">This notice was cancelled.</p><div class="row"><button class="btn" data-act="delnoi" style="color:#b42318;border-color:#b42318">Delete</button></div>';
+ h+='</div>';
+ h+='<div class="card" id="emhist"><h2 style="margin-top:0">Email history</h2><div class="note" style="margin:0">Loading...</div></div>';setTimeout(loadEmailHist,0);
+ if(c.rs&&c.rs.length){h+='<div class="card"><h2 style="margin-top:0">Reschedule history <span class="note">(internal only - not on the notice or the email)</span></h2><table class="t"><tr><th>Rev</th><th>Was</th><th>Now</th><th>By</th><th>Reason</th></tr>'+c.rs.map(function(r){return '<tr><td><b>'+esc(r.crf9c_revision||"")+'</b></td><td>'+esc(fmtD(r.crf9c_old_date)||"")+" "+esc(r.crf9c_old_time||"")+'</td><td>'+esc(fmtD(r.crf9c_new_date)||"")+" "+esc(r.crf9c_new_time||"")+'</td><td>'+esc(r.crf9c_by||"")+" "+esc(fmtD(r.createdon)||"")+'</td><td>'+esc(r.crf9c_reason||"")+'</td></tr>'}).join("")+"</table></div>"}
+ $("app").innerHTML=h;wireDetail();
+}
+function fld(id,l,inp){return '<div><label for="'+id+'">'+l+'</label>'+inp+'</div>'}
+function wireDetail(){var dr=$("relDrop"),fi=$("relFile");if(!dr)return;dr.onclick=function(){fi.click()};fi.onchange=function(){attach(fi.files);fi.value=""};
+ dr.ondragover=function(e){e.preventDefault();dr.classList.add("over")};dr.ondragleave=function(){dr.classList.remove("over")};dr.ondrop=function(e){e.preventDefault();dr.classList.remove("over");attach(e.dataTransfer.files)}}
+function v(id){var e=$(id);return e?e.value.trim():""}
+function saveDetail(){var n=noiOf(),id=n.crf9c_noiid;var b={crf9c_inspection_date:v("f_date")||null,crf9c_inspection_time:v("f_time")||null,crf9c_type_of_inspection:v("f_type")||null,crf9c_stage:v("f_stage")||null,crf9c_notification_notice:v("f_notice")||null,crf9c_inspection_activity:v("f_act")||null,crf9c_itp_references:v("f_itp")||null,crf9c_po_line_item_no:v("f_po")||null,crf9c_equipment_tag_no:v("f_tag")||null,crf9c_drawing_no:v("f_dwg")||null,crf9c_witness_facility:v("f_fac")||null};
+ var mid=v("f_ms");var p=api("PATCH","crf9c_nois("+id+")",b);
+ if(mid!==(n._crf9c_milestone_value||""))p=p.then(function(){return mid?api("PATCH","crf9c_nois("+id+")",{"crf9c_Milestone@odata.bind":"/crf9c_jobmilestones("+mid+")"}):api("DELETE","crf9c_nois("+id+")/crf9c_Milestone/$ref")});
+ return p.then(function(){toast("Saved");return loadList().then(function(){return openNoi(id)})}).catch(function(e){toast("Could not save: "+e.message,6000)})}
+function attach(files){var n=noiOf();if(!files||!files.length)return;var list=[].slice.call(files);toast("Attaching "+list.length+" file"+(list.length>1?"s":"")+"...");
+ Promise.all(list.map(function(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var body=String(r.result).split(",")[1];var rec={subject:"Inspection Release - "+f.name,filename:f.name,mimetype:f.type||"application/octet-stream",isdocument:true,documentbody:body};rec["objectid_crf9c_noi@odata.bind"]="/crf9c_nois("+n.crf9c_noiid+")";api("POST","annotations",rec).then(res,rej)};r.onerror=function(){rej(new Error("Could not read "+f.name))};r.readAsDataURL(f)})})).then(function(){toast("Release attached");return loadList().then(function(){return openNoi(n.crf9c_noiid)})}).catch(function(e){toast("Could not attach: "+e.message,7000)})}
+function openFile(id){getOne("annotations("+id+")?$select=documentbody,filename,mimetype").then(function(a){var bin=atob(a.documentbody||"");var u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);var url=URL.createObjectURL(new Blob([u8],{type:a.mimetype||"application/octet-stream"}));var w=window.open(url,"_blank");if(!w){var l=document.createElement("a");l.href=url;l.download=a.filename||"file";document.body.appendChild(l);l.click();l.remove()}}).catch(function(e){toast("Could not open: "+e.message,6000)})}
+function genDoc(){var n=noiOf();var id="{"+n.crf9c_noiid+"}";try{window.Xrm=window.Xrm||window.parent.Xrm}catch(e){}
+ if(!window.Xrm){toast("Open this page from inside SiteLap to generate the document.",6000);return}
+ toast("Generating the notice...");
+ return(window.APEXNOI?Promise.resolve():loadScript("/WebResources/crf9c_/noi.js")).then(function(){return window.APEXNOI.generate({data:{getIsDirty:function(){return false},save:function(){return Promise.resolve()},entity:{getId:function(){return id}}}})}).then(function(){return openNoi(n.crf9c_noiid)}).catch(function(e){toast("Could not generate: "+e.message,7000)})}
+function setStatus(st,extra){var n=noiOf();var b=Object.assign({crf9c_notice_status:st},extra||{});return api("PATCH","crf9c_nois("+n.crf9c_noiid+")",b).then(function(){return loadList()}).then(function(){return openNoi(n.crf9c_noiid)})}
+function dlg(html){var d=$("dlg");$("dlgbox").innerHTML=html;d.style.display="flex"}
+function dlgClose(){$("dlg").style.display="none"}
+function askComplete(){var n=noiOf(),mid=n._crf9c_milestone_value,m=mid?S.ms[mid]:null;
+ dlg('<h2>Complete '+esc(n.crf9c_name)+'</h2><div class="grid"><div class="wide"><label for="cd">Date the inspection was completed</label><input type="date" id="cd" value="'+todayIso()+'"></div></div>'+(m?'<p class="note">Milestone #'+m.crf9c_sequence+' (<b>'+esc((m.crf9c_event||"").slice(0,80))+'</b>) will be marked achieved on that date.</p><p class="note"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:inherit"><input type="checkbox" id="cm" style="width:auto"'+(n.crf9c_milestone_notice_on?"":" checked")+'> Save a draft milestone notice to Accounting (Cc the project manager)</label></p>':'')+'<div class="row"><button class="btn primary" data-act="doComplete">Complete NOI</button><button class="btn" data-act="dlgx">Cancel</button></div>')}
+async function doComplete(){var n=noiOf(),id=n.crf9c_noiid,mid=n._crf9c_milestone_value,m=mid?S.ms[mid]:null;var date=v("cd")||todayIso();var wantMail=!!($("cm")&&$("cm").checked);dlgClose();toast("Completing...");var res=[];
+ try{var w=await getOne("WhoAmI");var me=await getOne("systemusers("+w.UserId+")?$select=fullname,internalemailaddress,jobtitle");me.id=w.UserId;
+  await api("PATCH","crf9c_nois("+id+")",{crf9c_notice_status:ST.DONE,crf9c_completed_on:date,crf9c_completed_by:me.fullname});res.push("The notice is completed.");
+  if(m){if(m.crf9c_status<MST.ACH){await api("PATCH","crf9c_jobmilestones("+mid+")",{crf9c_status:MST.ACH,crf9c_actualdate:date});res.push("Milestone #"+m.crf9c_sequence+" is marked achieved.")}else{res.push("Milestone #"+m.crf9c_sequence+" was already "+(MSN[m.crf9c_status]||"").toLowerCase()+", so its status was left alone.")}
+   if(wantMail){try{var eid=await draftNotice(me,date);S.draftId=eid;res.push("A draft milestone notice is saved in your mailbox. Nothing is sent until you send it.")}catch(e2){res.push("The milestone notice draft failed ("+esc(e2.message)+"); use Draft milestone notice to try again.")}}}
+  S.msg=res.join(" ")+(S.draftId?' <a href="#" data-act="mail" data-id="'+S.draftId+'">Open the draft</a>':"");await loadList();await openNoi(id)}
+ catch(e){toast("Could not complete: "+e.message,8000)}}
+
+function getHdrId(r){return (((r.headers.get("OData-EntityId")||"").match(/\(([0-9a-f-]{36})\)/i))||[])[1]}
+function draftNotice(me,date){var n=noiOf(),id=n.crf9c_noiid,m=S.ms[n._crf9c_milestone_value]||{},j=S.jobs[n._crf9c_job_value]||{};
+ return Promise.resolve("x").then(function(acct){
+  var parties=[{"partyid_systemuser@odata.bind":"/systemusers("+me.id+")",participationtypemask:1},{addressused:"Accounting@apexskids.com",participationtypemask:2}];
+  var pmId=j._crf9c_projectmanager_value;if(pmId)parties.push({"partyid_systemuser@odata.bind":"/systemusers("+pmId+")",participationtypemask:3});
+  return getAll("annotations?$select=annotationid,filename&$filter=_objectid_value eq "+id+" and startswith(subject,'Inspection Release')").then(function(rel){
+   var TS="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1f2937",LS="padding:6px 14px 6px 0;color:#6b7280;white-space:nowrap;vertical-align:top",VS="padding:6px 0;font-weight:600";
+   var row=function(k,val){return '<tr><td style="'+LS+'">'+k+'</td><td style="'+VS+'">'+val+'</td></tr>'};
+   var body='<div style="'+TS+';max-width:680px"><p style="margin:0 0 12px">Hello,</p><p style="margin:0 0 14px">The inspection below has been completed and the milestone it releases has been achieved. It is ready for the Milestone Completion Certificate and invoicing.</p><table style="border-collapse:collapse;margin:0 0 16px;border-top:2px solid #12529b">'
+   +row("Job #",esc(j.crf9c_jobnumber||""))+row("PO #",esc(j.crf9c_ponumber||""))+row("Milestone","# "+esc(m.crf9c_sequence)+" - "+esc(m.crf9c_event||""))+(m.crf9c_amount?row("Amount",money(m.crf9c_amount)):"")+row("Notice of inspection",esc(n.crf9c_name))+row("Inspection",esc(n.crf9c_inspection_activity||n.crf9c_type_of_inspection||""))+row("Completed",esc(fmtD(date)))+row("Inspection release",rel.length?("Attached ("+rel.length+" file"+(rel.length>1?"s":"")+")"):"Not attached yet")
+   +'</table><p style="margin:0">Thanks,<br><b>'+esc(me.fullname||"")+'</b><br>APEX Manufactured Solutions</p></div>';
+   var em={subject:"MILESTONE ACHIEVED - JOB # "+(j.crf9c_jobnumber||"")+(j.crf9c_ponumber?" - PO # "+j.crf9c_ponumber:"")+" - MILESTONE # "+(m.crf9c_sequence||"")+" - NOI # "+n.crf9c_name,description:body,directioncode:true,email_activity_parties:parties};
+   var withReg=Object.assign({"regardingobjectid_crf9c_noi@odata.bind":"/crf9c_nois("+id+")"},em);
+   return api("POST","emails",withReg).catch(function(){return api("POST","emails",em)}).then(function(r){var eid=getHdrId(r);
+    var chain=Promise.resolve();rel.forEach(function(a){chain=chain.then(function(){return getOne("annotations("+a.annotationid+")?$select=documentbody,filename,mimetype").then(function(f){return api("POST","activitymimeattachments",{"objectid_email@odata.bind":"/emails("+eid+")",objecttypecode:"email",filename:f.filename,mimetype:f.mimetype||"application/octet-stream",body:f.documentbody,subject:f.filename})})})});
+    return chain.then(function(){return api("PATCH","crf9c_nois("+id+")",{crf9c_milestone_notice_on:new Date().toISOString()})}).then(function(){return eid})})})})}
+function msNoticeOnly(){var n=noiOf();var m=S.ms[n._crf9c_milestone_value];if(!m){toast("Pick a milestone and save first.");return}toast("Drafting the notice...");
+ return getOne("WhoAmI").then(function(w){return getOne("systemusers("+w.UserId+")?$select=fullname").then(function(me){me.id=w.UserId;return draftNotice(me,n.crf9c_completed_on||todayIso())})}).then(function(eid){S.draftId=eid;S.msg='A draft milestone notice is saved in your mailbox. Nothing is sent until you send it. <a href="#" data-act="mail" data-id="'+eid+'">Open the draft</a>';return loadList().then(function(){return openNoi(n.crf9c_noiid)})}).catch(function(e){toast("Could not draft: "+e.message,8000)})}
+
+function selH(id,val,opts){var o=opts.slice();if(val&&o.indexOf(val)<0)o.unshift(val);return '<select id="'+id+'">'+o.map(function(x){return '<option'+(x===val?" selected":"")+'>'+esc(x)+'</option>'}).join("")+"</select>"}
+function nextRev(r){r=String(r||"").trim().toUpperCase();if(!r)return "B";var c=r.charCodeAt(r.length-1);if(c>=65&&c<90)return r.slice(0,-1)+String.fromCharCode(c+1);return r+"B"}
+function longD(iso){if(!iso)return "";var d=new Date(String(iso).slice(0,10)+"T12:00:00");return isNaN(d)?String(iso):d.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
+function askResched(){var n=noiOf();var nr=nextRev(n.crf9c_revision);
+ dlg('<h2>Reschedule '+esc(n.crf9c_name)+'</h2><p class="note" style="margin-top:0">This revises the notice to <b>Rev '+nr+'</b> (same number), keeps every other detail, and produces a new copy of the notice. Currently set for <b>'+esc(fmtD(n.crf9c_inspection_date)||"no date")+'</b> '+esc(n.crf9c_inspection_time||"")+'.</p><div class="grid"><div><label for="rd">New inspection date</label><input type="date" id="rd"></div><div><label for="rt">New time</label><input type="text" id="rt" value="'+esc(n.crf9c_inspection_time||"")+'"></div><div class="wide"><label for="rr">Reason for rescheduling (internal only)</label><textarea id="rr" rows="3" placeholder="Kept in SiteLap for tracking. It is not printed on the notice and not included in the email."></textarea></div></div><p class="note"><label style="display:flex;gap:8px;align-items:center;color:inherit;font-size:inherit"><input type="checkbox" id="rm" style="width:auto" checked> Save a draft email to the customer with the revised notice attached (not sent)</label></p><div class="row"><button class="btn primary" data-act="doResched">Reschedule and create Rev '+nr+'</button><button class="btn" data-act="dlgx">Cancel</button></div>')}
+async function latestNoiDoc(id){var l=await getAll("annotations?$select=annotationid,filename,subject&$filter=_objectid_value eq "+id+" and isdocument eq true and endswith(filename,'.docx') and not startswith(subject,'Inspection Release')&$orderby=createdon desc&$top=1");return l[0]||null}
+async function findContact(email,name){var l=await getAll("contacts?$select=contactid&$filter=emailaddress1 eq '"+String(email).replace(/'/g,"''")+"'");if(l.length)return l[0].contactid;var p=String(name||email).split(" ");var r=await api("POST","contacts",{firstname:p.length>1?p[0]:"",lastname:p.length>1?p.slice(1).join(" "):(name||email),emailaddress1:email});return getHdrId(r)}
+async function draftResched(me,n,oldDate,oldTime,nr,oldRev){
+ var jid=n._crf9c_job_value;var j=await getOne("crf9c_jobs("+jid+")?$select=crf9c_jobnumber,crf9c_jobname,crf9c_ponumber");
+ var jd=await getAll("crf9c_jobdistributions?$select=_crf9c_contact_person_value,crf9c_recipient_type&$filter=_crf9c_job_value eq "+jid+" and statecode eq 0 and crf9c_inspection_notice eq true");
+ var parties=[{"partyid_systemuser@odata.bind":"/systemusers("+me.id+")",participationtypemask:1}];var nTo=0,seen={};
+ for(var q=0;q<jd.length;q++){if(!jd[q]._crf9c_contact_person_value)continue;var cp=await getOne("crf9c_contact_persons("+jd[q]._crf9c_contact_person_value+")?$select=crf9c_name,crf9c_email,crf9c_status");if(cp.crf9c_status===241490001||!cp.crf9c_email||seen[cp.crf9c_email.toLowerCase()])continue;seen[cp.crf9c_email.toLowerCase()]=1;var cc=/@apexskids\.com$/i.test(String(cp.crf9c_email||""));parties.push({addressused:cp.crf9c_email,participationtypemask:cc?3:2});if(!cc)nTo++}
+ try{var tu=await getAll("systemusers?$select=systemuserid&$filter=fullname eq 'Tiago Salies'");if(tu.length&&!seen["tiago.salies@apexskids.com"])parties.push({"partyid_systemuser@odata.bind":"/systemusers("+tu[0].systemuserid+")",participationtypemask:3})}catch(e){}
+ if(!(me.internalemailaddress&&seen[String(me.internalemailaddress).toLowerCase()]))parties.push({"partyid_systemuser@odata.bind":"/systemusers("+me.id+")",participationtypemask:3});
+ var TS="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1f2937",LS="padding:6px 14px 6px 0;color:#6b7280;white-space:nowrap;vertical-align:top",VS="padding:6px 0;font-weight:600";
+ var row=function(k,val){return '<tr><td style="'+LS+'">'+k+'</td><td style="'+VS+'">'+val+'</td></tr>'};
+ var newWhen=longD(n.crf9c_inspection_date)+(n.crf9c_inspection_time?" at "+esc(n.crf9c_inspection_time):"");
+ var oldWhen=oldDate?(longD(oldDate)+(oldTime?" at "+esc(oldTime):"")):"";
+ var body='<div style="'+TS+';max-width:680px"><p style="margin:0 0 12px">All,</p>'
+  +'<p style="margin:0 0 14px">Please note the inspection below has been <b>rescheduled</b>. The revised Notice of Inspection is attached and replaces the previous notice.</p>'
+  +'<p style="margin:0 0 14px;padding:8px 12px;background:#fdecea;border-left:4px solid #b42318"><b>REVISED NOTICE OF INSPECTION (Rev '+esc(nr)+')</b> &ndash; this notice supersedes NOI # '+esc(n.crf9c_name)+(oldRev?' Rev '+esc(oldRev):'')+'.</p>'
+  +'<table style="border-collapse:collapse;margin:0 0 16px;border-top:2px solid #12529b">'
+  +row("PO Number",esc(j.crf9c_ponumber||""))+row("Project Name",esc(j.crf9c_jobname||""))+row("Job #",esc(j.crf9c_jobnumber||""))
+  +row("NOI #",esc(n.crf9c_name)+" (Rev "+esc(nr)+")")+row("Inspection",esc(String(n.crf9c_inspection_activity||n.crf9c_type_of_inspection||"").replace(/\s+Rev [A-Z]+$/,"")))
+  +(oldWhen?row("Previous Date",'<span style="text-decoration:line-through;color:#6b7280;font-weight:400">'+oldWhen+'</span>'):"")
+  +row("New Inspection Date",'<span style="color:#b42318">'+newWhen+'</span>')
+  +(n.crf9c_witness_facility?row("Location",esc(n.crf9c_witness_facility)):"")
+  +'</table><p style="margin:0 0 16px">Please confirm the new date works on your end.</p>'
+  +'<p style="margin:0 0 16px;color:#6b7280">Attached: Notice of Inspection '+esc(n.crf9c_name)+' Rev '+esc(nr)+'.</p>'
+  +'<p style="margin:0">Thanks,<br><b>'+esc(me.fullname||"")+'</b><br>'+esc(me.jobtitle||"")+'<br>APEX Manufactured Solutions<br>'+esc([me.address1_telephone1,me.internalemailaddress].filter(Boolean).join(" | "))+'</p></div>';
+ var em={subject:"REVISED NOTICE OF INSPECTION (RESCHEDULED) - PO # "+(j.crf9c_ponumber||"")+" - JOB # "+(j.crf9c_jobnumber||"")+" - NOI # "+n.crf9c_name+" REV "+nr,description:body,directioncode:true,email_activity_parties:parties};
+ var r;try{r=await api("POST","emails",Object.assign({"regardingobjectid_crf9c_noi@odata.bind":"/crf9c_nois("+n.crf9c_noiid+")"},em))}catch(e){r=await api("POST","emails",em)}
+ var eid=getHdrId(r);var doc=await latestNoiDoc(n.crf9c_noiid);
+ if(doc){var f=await getOne("annotations("+doc.annotationid+")?$select=documentbody,filename,mimetype");await api("POST","activitymimeattachments",{"objectid_email@odata.bind":"/emails("+eid+")",objecttypecode:"email",filename:f.filename,mimetype:f.mimetype||"application/vnd.openxmlformats-officedocument.wordprocessingml.document",body:f.documentbody,subject:f.filename})}
+ return {eid:eid,nTo:nTo,attached:!!doc}}
+async function draftIssue(me,n){var nr=n.crf9c_revision||"",oldDate="",oldTime="",oldRev="";
+ var jid=n._crf9c_job_value;var j=await getOne("crf9c_jobs("+jid+")?$select=crf9c_jobnumber,crf9c_jobname,crf9c_ponumber");
+ var jd=await getAll("crf9c_jobdistributions?$select=_crf9c_contact_person_value,crf9c_recipient_type&$filter=_crf9c_job_value eq "+jid+" and statecode eq 0 and crf9c_inspection_notice eq true");
+ var parties=[{"partyid_systemuser@odata.bind":"/systemusers("+me.id+")",participationtypemask:1}];var nTo=0,seen={};
+ for(var q=0;q<jd.length;q++){if(!jd[q]._crf9c_contact_person_value)continue;var cp=await getOne("crf9c_contact_persons("+jd[q]._crf9c_contact_person_value+")?$select=crf9c_name,crf9c_email,crf9c_status");if(cp.crf9c_status===241490001||!cp.crf9c_email||seen[cp.crf9c_email.toLowerCase()])continue;seen[cp.crf9c_email.toLowerCase()]=1;var cc=/@apexskids\.com$/i.test(String(cp.crf9c_email||""));parties.push({addressused:cp.crf9c_email,participationtypemask:cc?3:2});if(!cc)nTo++}
+ try{var tu=await getAll("systemusers?$select=systemuserid&$filter=fullname eq 'Tiago Salies'");if(tu.length&&!seen["tiago.salies@apexskids.com"])parties.push({"partyid_systemuser@odata.bind":"/systemusers("+tu[0].systemuserid+")",participationtypemask:3})}catch(e){}
+ if(!(me.internalemailaddress&&seen[String(me.internalemailaddress).toLowerCase()]))parties.push({"partyid_systemuser@odata.bind":"/systemusers("+me.id+")",participationtypemask:3});
+ var TS="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1f2937",LS="padding:6px 14px 6px 0;color:#6b7280;white-space:nowrap;vertical-align:top",VS="padding:6px 0;font-weight:600";
+ var row=function(k,val){return '<tr><td style="'+LS+'">'+k+'</td><td style="'+VS+'">'+val+'</td></tr>'};
+ var newWhen=longD(n.crf9c_inspection_date)+(n.crf9c_inspection_time?" at "+esc(n.crf9c_inspection_time):"");
+ var oldWhen=oldDate?(longD(oldDate)+(oldTime?" at "+esc(oldTime):"")):"";
+ var body='<div style="'+TS+';max-width:680px"><p style="margin:0 0 12px">All,</p>'
+  +'<p style="margin:0 0 14px">Please find attached the Notice of Inspection for the inspection below.</p>'
+
+  +'<table style="border-collapse:collapse;margin:0 0 16px;border-top:2px solid #12529b">'
+  +row("PO Number",esc(j.crf9c_ponumber||""))+row("Project Name",esc(j.crf9c_jobname||""))+row("Job #",esc(j.crf9c_jobnumber||""))
+  +row("NOI #",esc(n.crf9c_name)+(nr?" (Rev "+esc(nr)+")":""))+row("Inspection",esc(String(n.crf9c_inspection_activity||n.crf9c_type_of_inspection||"").replace(/\s+Rev [A-Z]+$/,"")))
+  +(oldWhen?row("Previous Date",'<span style="text-decoration:line-through;color:#6b7280;font-weight:400">'+oldWhen+'</span>'):"")
+  +row("Inspection Date",'<span style="color:#b42318">'+newWhen+'</span>')
+  +(n.crf9c_witness_facility?row("Location",esc(n.crf9c_witness_facility)):"")
+  +'</table><p style="margin:0 0 16px">Please confirm receipt and your availability.</p>'
+  +'<p style="margin:0 0 16px;color:#6b7280">Attached: Notice of Inspection '+esc(n.crf9c_name)+(nr?' Rev '+esc(nr):'')+'.</p>'
+  +'<p style="margin:0">Thanks,<br><b>'+esc(me.fullname||"")+'</b><br>'+esc(me.jobtitle||"")+'<br>APEX Manufactured Solutions<br>'+esc([me.address1_telephone1,me.internalemailaddress].filter(Boolean).join(" | "))+'</p></div>';
+ var em={subject:"NOTICE OF INSPECTION - PO # "+(j.crf9c_ponumber||"")+" - JOB # "+(j.crf9c_jobnumber||"")+" - NOI # "+n.crf9c_name+(nr?" REV "+nr:""),description:body,directioncode:true,email_activity_parties:parties};
+ var r;try{r=await api("POST","emails",Object.assign({"regardingobjectid_crf9c_noi@odata.bind":"/crf9c_nois("+n.crf9c_noiid+")"},em))}catch(e){r=await api("POST","emails",em)}
+ var eid=getHdrId(r);var doc=await latestNoiDoc(n.crf9c_noiid);
+ if(doc){var f=await getOne("annotations("+doc.annotationid+")?$select=documentbody,filename,mimetype");await api("POST","activitymimeattachments",{"objectid_email@odata.bind":"/emails("+eid+")",objecttypecode:"email",filename:f.filename,mimetype:f.mimetype||"application/vnd.openxmlformats-officedocument.wordprocessingml.document",body:f.documentbody,subject:f.filename})}
+ return {eid:eid,nTo:nTo,attached:!!doc}}
+
+async function emailNoi(){var n=noiOf();if(!n)return;toast("Preparing the email draft...",8000);
+ try{var doc=await latestNoiDoc(n.crf9c_noiid);if(!doc){toast("No Word notice on this NOI yet - click Generate NOI Document first.");return}
+  var w=await getOne("WhoAmI");var me=await getOne("systemusers("+w.UserId+")?$select=fullname,internalemailaddress,jobtitle,address1_telephone1");me.id=w.UserId;
+  var r=await draftIssue(me,n);
+  var msg=r.nTo?("Draft email created with "+r.nTo+" customer recipient"+(r.nTo===1?"":"s")+" in To. It has NOT been sent."):"Draft created, but nobody is set as To for Inspection Notices on this job. Add people in Job Settings.";
+  dlg('<h3>Email draft ready</h3><p>'+esc(msg)+(r.attached?' The Word notice is attached.':' The notice could not be attached.')+'</p><p><a href="/main.aspx?pagetype=entityrecord&etn=email&id='+r.eid+'" target="_top">Open the draft to review it</a></p><div style="text-align:right"><button class="btn" data-act="dlgx">Close</button></div>');
+ }catch(e){toast("Email draft failed: "+e.message,12000)}}
+async function doResched(){var n=noiOf(),id=n.crf9c_noiid;var nd=v("rd"),nt=v("rt"),why=v("rr");var wantMail=!!($("rm")&&$("rm").checked);
+ if(!nd){toast("Pick the new inspection date.");return}if(!why){toast("Enter the reason (internal only).");return}
+ dlgClose();toast("Rescheduling...",8000);
+ try{var w=await getOne("WhoAmI");var me=await getOne("systemusers("+w.UserId+")?$select=fullname,internalemailaddress,jobtitle,address1_telephone1");me.id=w.UserId;
+  var oldRev=n.crf9c_revision||"",nr=nextRev(oldRev),oldDate=n.crf9c_inspection_date,oldTime=n.crf9c_inspection_time||"";
+  var base=String(n.crf9c_inspection_activity||"").replace(/\s+Rev [A-Z]+$/,"");
+  await api("POST","crf9c_noireschedules",{crf9c_name:n.crf9c_name+" Rev "+nr,crf9c_revision:nr,crf9c_old_date:oldDate?String(oldDate).slice(0,10):null,crf9c_new_date:nd,crf9c_old_time:oldTime||null,crf9c_new_time:nt||null,crf9c_by:me.fullname,crf9c_reason:why,"crf9c_NOI@odata.bind":"/crf9c_nois("+id+")"});
+  await api("PATCH","crf9c_nois("+id+")",{crf9c_inspection_date:nd,crf9c_inspection_time:nt||null,crf9c_revision:nr,crf9c_inspection_activity:(base+" Rev "+nr).trim(),crf9c_notice_date:todayIso()});
+  var msg="Rescheduled to Rev "+nr+".";
+  try{var before=await latestNoiDoc(id);await genDocQuiet(id);var after=await latestNoiDoc(id);if(after&&(!before||before.annotationid!==after.annotationid))msg+=" The new copy of the notice is saved on the notice.";else msg+=" The new copy was NOT generated (check the job NOI Setup has the Word template). Use Generate NOI Document once fixed."}catch(e){msg+=" The new copy could not be generated ("+e.message+"). Use Generate NOI Document."}
+  if(wantMail){try{await loadList();var n2=await getOne("crf9c_nois("+id+")?$select="+SEL);var r=await draftResched(me,n2,oldDate,oldTime,nr,oldRev);S.draftId=r.eid;msg+=" A draft email to the customer ("+r.nTo+" recipient"+(r.nTo===1?"":"s")+(r.attached?", revised notice attached":", NO attachment found")+") is saved in your mailbox. Nothing is sent until you send it. <a href='#' data-act='mail' data-id='"+r.eid+"'>Open the draft</a>"}catch(e){msg+=" The draft email could not be saved: "+e.message}}
+  S.msg=msg;await loadList();await openNoi(id)}catch(e){toast("Could not reschedule: "+e.message,9000)}}
+function genDocQuiet(id){var gid="{"+id+"}";try{window.Xrm=window.Xrm||window.parent.Xrm}catch(e){}if(!window.Xrm)return Promise.reject(new Error("open this page from inside SiteLap"));return(window.APEXNOI?Promise.resolve():loadScript("/WebResources/crf9c_/noi.js")).then(function(){return window.APEXNOI.generate({data:{getIsDirty:function(){return false},save:function(){return Promise.resolve()},entity:{getId:function(){return gid}}}})})}
+
+function askDelete(){var n=noiOf(),sh=(S.cur.ships||[]),nn=(S.cur.notes||[]).length,rs=(S.cur.rs||[]).length;
+ dlg('<h2>Delete '+esc(n.crf9c_name)+'?</h2><p class="note" style="margin-top:0">This permanently removes the notice'+(nn?', its '+nn+' attached file'+(nn===1?"":"s")+' (including any inspection release)':"")+(rs?' and its reschedule history':"")+'. It cannot be undone. Emails already saved or sent are not touched.</p>'+(sh.length?'<div class="warn"><b>Shipment '+esc(sh[0].crf9c_newcolumn)+' references this notice number.</b> It will keep the number as text, so fix the shipment afterwards.</div>':"")+'<p class="note">The notice number is not reused, so the numbering will skip it.</p><div class="row"><button class="btn primary" style="background:#b42318;border-color:#b42318" data-act="doDel">Yes, delete this notice</button><button class="btn" data-act="dlgx">Cancel</button></div>')}
+async function doDelete(){var n=noiOf(),id=n.crf9c_noiid;dlgClose();toast("Deleting...");
+ try{await api("DELETE","crf9c_nois("+id+")");S.cur=null;S.msg="Notice "+n.crf9c_name+" was deleted.";await loadList();renderList();toast("Deleted "+n.crf9c_name,5000)}catch(e){toast("Could not delete: "+e.message,9000)}}
+function openMail(id){try{window.parent.Xrm.Navigation.openForm({entityName:"email",entityId:id})}catch(e){toast("Open Activities > Emails > Drafts in SiteLap to find it.",6000)}}
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b)return;ev.preventDefault();var a=b.getAttribute("data-act"),id=b.getAttribute("data-id");
+ if(a==="open")openNoi(id);else if(a==="resched")askResched();else if(a==="delnoi")askDelete();else if(a==="doDel")doDelete();else if(a==="doResched")doResched();else if(a==="file")openFile(id);else if(a==="save")saveDetail();else if(a==="gen")genDoc();
+ else if(a==="emailnoi")emailNoi();else if(a==="issue")setStatus(ST.ISSUED,noiOf().crf9c_notice_date?{}:{crf9c_notice_date:todayIso()});
+ else if(a==="complete"){S.draftId=null;askComplete()}else if(a==="doComplete")doComplete();else if(a==="dlgx")dlgClose();
+ else if(a==="reopen")dlg('<h2>Reopen this notice?</h2><p class="note">It goes back to Issued. A milestone it already achieved is not changed.</p><div class="row"><button class="btn primary" data-act="doReopen">Reopen</button><button class="btn" data-act="dlgx">Cancel</button></div>');
+ else if(a==="doReopen"){dlgClose();setStatus(ST.ISSUED,{crf9c_completed_on:null,crf9c_completed_by:null})}
+ else if(a==="msnotice")msNoticeOnly();else if(a==="ship")goPage("crf9c_/readytoship.html","ship:"+id);else if(a==="mail")openMail(id)});
+$("bBack").onclick=function(){loadList().then(renderList)};$("bLap").onclick=function(){goPage("crf9c_/apexlap.html")};
+var dp="";try{dp=new URLSearchParams(location.search).get("data")||""}catch(e){}
+loadList().then(function(){var mm=dp.match(/^noi:([0-9a-f-]{36})$/i);if(mm)return openNoi(mm[1]);renderList()}).catch(function(e){$("app").innerHTML='<div class="warn">Could not load: '+esc(e.message)+'</div>'});
+})();
+</script></body></html><!--v1792611854268--><!--v1792612076964--><!--v1792612201020--><!--v1792612645480--><!--v1792613120530--><!--v1792613268066--><!--v1792616601079--><!--v1792618359666--><!--v1792618401252-->

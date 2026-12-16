@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX SiteLap - NDE Reports</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4;--blue:#2F5597;--bluetint:#EAF0FA}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:22px;letter-spacing:.3px}.band .sub{color:var(--onnavy);font-size:14px}.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--navy2)}.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.amb{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}.btn.sm{padding:3px 10px;font-size:12px}
+.band .btn{background:transparent;color:#fff;border-color:#4a5d86}.band .btn:hover{background:#243659}.band .btn.amb{background:var(--amber);color:#1C1B18;border-color:var(--amber)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 28px 60px}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+.tile .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}.tile .v{font-size:22px;font-weight:600;margin-top:2px}.tile .s{font-size:11.5px;color:var(--muted)}
+.tile.bad{border-left:5px solid var(--red)}.tile.warn{border-left:5px solid var(--amber)}.tile.good{border-left:5px solid var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=text],input[type=number],input[type=date],select,textarea{font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);text-align:left;padding:8px 8px;background:#FAF9F5;white-space:nowrap}
+td{padding:7px 8px;border-top:1px solid var(--hair);vertical-align:top;font-size:13px}
+.hn{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pill.ok{background:var(--greentint);color:var(--green)}.pill.warn{background:var(--ochretint);color:var(--ochre)}.pill.bad{background:var(--redtint);color:var(--red)}.pill.mut{background:var(--hair);color:var(--muted)}.pill.blue{background:var(--bluetint);color:var(--blue)}
+a.lnk{color:var(--blue);cursor:pointer;text-decoration:underline}
+.empty{padding:36px;text-align:center;color:var(--muted)}.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.save{font-size:13px;color:var(--onnavy);min-width:90px;text-align:right}.save.err{color:#FFB4AB}
+.ov{position:fixed;inset:0;background:rgba(23,38,74,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.ov.show{display:flex}
+.dlg{background:#fff;border-radius:14px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg h2{font-size:18px;margin-bottom:4px}.dlg .row{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin:8px 0}.dlg label{font-size:12.5px;color:var(--muted)}
+.dlg input,.dlg select,.dlg textarea{width:100%}.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.msg{font-size:12.5px;margin-top:8px}.msg.err{color:var(--red)}
+.sw{display:flex;gap:6px;margin:4px 0 12px}
+@media(max-width:900px){.tiles{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+.wl{max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:8px;margin-top:6px}.wl label{display:flex;gap:8px;align-items:center;padding:4px 10px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--ink);cursor:pointer}.wl label.hd{background:#FAF9F5;color:var(--muted);font-weight:600;cursor:default}.dlg.wide{width:min(760px,100%)}.dlg .row.full{grid-template-columns:1fr}.wl input[type=checkbox]{width:auto;margin:0}.wl label{display:flex!important;grid-template-columns:none!important}</style></head><body>
+<div class="band"><button class="btn" id="back">&larr; Back</button><h1>NDE Reports</h1><span class="sub" id="sub"></span><span class="sp"></span><span class="save" id="save"></span><button class="btn" id="reload">Refresh</button><button class="btn" id="req">Request NDE PO</button><button class="btn amb" id="add">+ Add NDE report</button></div>
+<div class="wrap" id="app"><div class="empty">Loading&hellip;</div></div>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<script>
+(function(){
+var API=location.origin+"/api/data/v9.2/";
+var M=['vt','mp','ut','pt','rt'],MN={vt:'VT',mp:'MP',ut:'UT',pt:'PT',rt:'RT'};
+var STAGES=['Pre-lift','Post-lift','Pipe','Tank','Repair'],INIT={'Pre-lift':1,'Pipe':1,'Tank':1},STG={'Pre-lift':'Structure','Pipe':'Pipe','Tank':'Tank'};function stageGrp(s){var g={Structure:false,Pipe:false,Tank:false,Other:false};if(s==='Repair'){g.Structure=g.Pipe=g.Tank=g.Other=true}else if(STG[s]){g[STG[s]]=true}else{g.Structure=true}return g}
+var S={tab:'rep',iq:'',itf:'all',items:[],reqPO:{},wm:{},idx:{},reps:[],jobs:[],welds:[],pos:[],rcvs:[],loaded:false,f:'all',q:'',job:'',uname:''};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(u,o){o=o||{};var hd={Accept:'application/json','OData-MaxVersion':'4.0','OData-Version':'4.0'};for(var k in (o.headers||{}))hd[k]=o.headers[k];if(o.body&&!hd['Content-Type'])hd['Content-Type']='application/json';return fetch(u.indexOf('http')===0?u:API+u,{method:o.method||'GET',headers:hd,body:o.body}).then(function(r){if(r.status===204)return {};return r.text().then(function(t){var j={};try{j=t?JSON.parse(t):{}}catch(e){}if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j})})}
+function all(u){var out=[];function go(x){return api(x,{headers:{Prefer:'odata.maxpagesize=5000,odata.include-annotations="*"'}}).then(function(j){out=out.concat(j.value||[]);return j['@odata.nextLink']?go(j['@odata.nextLink']):out})}return go(u)}
+function note(t,err){var e=document.getElementById('save');e.textContent=t;e.className='save'+(err?' err':'');if(!err&&t)setTimeout(function(){if(e.textContent===t)e.textContent=''},2500)}
+function fd(v){if(!v)return '';var d=new Date(String(v).slice(0,10)+'T12:00:00');return isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()}
+function FV(r,k){return r[k+'@OData.Community.Display.V1.FormattedValue']||''}
+function methods(w){return String(w.crf9c_nde||'').toUpperCase().split(/[^A-Z]+/).filter(function(x){return MN[x.toLowerCase()]}).map(function(x){return x.toLowerCase()})}
+function byId(id){return S.reps.filter(function(r){return r.crf9c_ndereportid===id})[0]}
+function load(){
+  return Promise.all([
+    all('crf9c_ndereports?$select=crf9c_ndereportid,crf9c_name,crf9c_method,crf9c_stage,crf9c_inspector,crf9c_result,crf9c_reportdate,crf9c_notes,crf9c_reportfile_name,_crf9c_job_value,_crf9c_purchase_value,_crf9c_receiver_value,createdon&$orderby=createdon desc'),
+    all('crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_jobname&$orderby=crf9c_jobnumber desc'),
+    all('crf9c_welds?$select=crf9c_weldid,crf9c_drawing,crf9c_weldno,crf9c_nde,_crf9c_job_value,'+M.map(function(k){return 'crf9c_'+k+'_done'}).join(',')+','+M.map(function(k){return '_crf9c_'+k+'ndereport_value'}).join(',')),
+    all('crf9c_weldndeitems?$select=crf9c_weldndeitemid,crf9c_name,crf9c_method,crf9c_stage,crf9c_done,crf9c_reportreceived,crf9c_requesteddate,crf9c_notes,_crf9c_weld_value,_crf9c_job_value,_crf9c_requisition_value,_crf9c_ndereport_value,_crf9c_repair_value,crf9c_role,crf9c_round,crf9c_void'),
+    all('crf9c_purchaserequisitions?$select=crf9c_purchaserequisitionid,crf9c_batch,crf9c_status,_crf9c_po_value&$filter='+encodeURIComponent("startswith(crf9c_partnumber,'NDE-')"))
+  ]).then(function(r){S.reps=r[0];S.jobs=r[1];S.welds=r[2];S.items=r[3];S.reqPO={};r[4].forEach(function(q){S.reqPO[q.crf9c_purchaserequisitionid]={cx:q.crf9c_status===241490006,batch:q.crf9c_batch,po:q._crf9c_po_value,poName:FV(q,'_crf9c_po_value')}});S.wm={};S.welds.forEach(function(w){S.wm[w.crf9c_weldid]=w});S.idx={};S.items.forEach(function(i){var rq=S.reqPO[i._crf9c_requisition_value];if(rq&&rq.cx)return;var key=i._crf9c_weld_value+'|'+String(i.crf9c_method||'').toLowerCase()+'|'+i.crf9c_stage;(S.idx[key]=S.idx[key]||[]).push(i)});
+    var cnt={};S.welds.forEach(function(w){M.forEach(function(k){var id=w['_crf9c_'+k+'ndereport_value'];if(id)cnt[id]=(cnt[id]||0)+1})});
+    S.items.forEach(function(i){if(i._crf9c_ndereport_value&&!INIT[i.crf9c_stage])cnt[i._crf9c_ndereport_value]=(cnt[i._crf9c_ndereport_value]||0)+1});S.reps.forEach(function(x){x._n=cnt[x.crf9c_ndereportid]||0});S.loaded=true;render()})
+}
+function pass(x){
+  var q=S.q.trim().toUpperCase();
+  if(q&&[x.crf9c_name,x.crf9c_method,x.crf9c_inspector,x.crf9c_result,x.crf9c_notes,x.crf9c_reportfile_name,FV(x,'_crf9c_job_value'),FV(x,'_crf9c_purchase_value'),FV(x,'_crf9c_receiver_value')].join(' ').toUpperCase().indexOf(q)<0)return false;
+  if(S.job&&x._crf9c_job_value!==S.job)return false;
+  if(S.f==='all')return true;if(S.f==='nf')return !x.crf9c_reportfile_name;if(S.f==='rej')return x.crf9c_result==='Reject';
+  return String(x.crf9c_method||'').toLowerCase()===S.f}
+function tiles(rows){
+  var nf=rows.filter(function(x){return !x.crf9c_reportfile_name}).length,rj=rows.filter(function(x){return x.crf9c_result==='Reject'}).length,wc=rows.reduce(function(a,x){return a+x._n},0),nopo=rows.filter(function(x){return !x._crf9c_purchase_value}).length;
+  return '<div class="tiles"><div class="tile"><div class="k">Reports</div><div class="v">'+rows.length+'</div><div class="s">in this view</div></div><div class="tile"><div class="k">Welds covered</div><div class="v">'+wc+'</div><div class="s">weld / method pairs linked</div></div><div class="tile '+(nf?'bad':'good')+'"><div class="k">No PDF</div><div class="v">'+nf+'</div><div class="s">report file not attached</div></div><div class="tile '+(rj?'bad':'good')+'"><div class="k">Rejected</div><div class="v">'+rj+'</div><div class="s">result Reject</div></div><div class="tile '+(nopo?'warn':'good')+'"><div class="k">No PO linked</div><div class="v">'+nopo+'</div><div class="s">link to the NDE PO</div></div></div>'}
+function render(){
+  var app=document.getElementById('app');if(!S.loaded)return;
+  var keep=document.activeElement&&document.activeElement.id==='q',pos=keep?document.activeElement.selectionStart:0;
+  var chips=[['all','All'],['vt','VT'],['mp','MP'],['ut','UT'],['pt','PT'],['rt','RT'],['nf','No PDF'],['rej','Rejected']].map(function(x){return '<button class="chip'+(S.f===x[0]?' on':'')+'" data-f="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  var jo='<option value="">All jobs</option>'+S.jobs.map(function(j){return '<option value="'+j.crf9c_jobid+'"'+(S.job===j.crf9c_jobid?' selected':'')+'>'+esc(j.crf9c_jobnumber+' - '+(j.crf9c_jobname||''))+'</option>'}).join('');
+  var rows=S.reps.filter(pass);
+  if(S.tab==='items'){itemsView();return}var h='<div class="sw"><button class="btn pri" data-tab="rep">NDE Reports</button><button class="btn" data-tab="items">NDE items by weld</button></div><input type="text" id="q" placeholder="Search NDE reports: report number, PO, receiver, inspector, method, job or file name" value="'+esc(S.q)+'" style="width:100%;font-size:16px;padding:12px 16px;border-radius:24px;margin:0 0 14px">'+tiles(rows)+'<div class="tools">'+chips+'<select id="jf" style="margin-left:auto">'+jo+'</select></div>';
+  h+='<div class="card"><div class="scroll"><table><thead><tr><th>Report</th><th>Method</th><th>Stage</th><th>Date</th><th>Inspector / NDE company</th><th>Result</th><th>Job</th><th>PO</th><th>Receiver</th><th>Welds</th><th>Report PDF</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(x){var id=x.crf9c_ndereportid,res=x.crf9c_result;
+    h+='<tr><td class="hn">'+esc(x.crf9c_name)+'</td><td>'+esc(x.crf9c_method||'')+'</td><td>'+esc(x.crf9c_stage||'Pre-lift')+'</td><td>'+fd(x.crf9c_reportdate)+'</td><td>'+esc(x.crf9c_inspector||'')+'</td><td>'+(res?'<span class="pill '+(res==='Accept'?'ok':'bad')+'">'+esc(res)+'</span>':'<span style="color:var(--muted)">-</span>')+'</td><td>'+esc(FV(x,'_crf9c_job_value'))+'</td><td>'+(x._crf9c_purchase_value?esc(FV(x,'_crf9c_purchase_value')):'<span style="color:var(--muted)">none</span>')+'</td><td>'+(x._crf9c_receiver_value?esc(FV(x,'_crf9c_receiver_value')):'<span style="color:var(--muted)">none</span>')+'</td><td>'+x._n+'</td><td>'+(x.crf9c_reportfile_name?'<a class="lnk" data-dl="'+id+'">'+esc(x.crf9c_reportfile_name)+'</a>':'<span style="color:var(--muted)">none</span>')+' <button class="btn sm" data-up="'+id+'">'+(x.crf9c_reportfile_name?'Replace':'Upload')+'</button></td><td><button class="btn sm" data-ed="'+id+'">Edit / welds</button></td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="12" class="empty">No NDE reports yet. Use + Add NDE report.</td></tr>';
+  h+='</tbody></table></div></div>';
+  app.innerHTML=h;
+  if(keep){var q=document.getElementById('q');q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}
+}
+function dlg(h,w){var d=document.getElementById('dlg');d.className='dlg'+(w?' wide':'');d.innerHTML=h;document.getElementById('ov').className='ov show'}
+function closeD(){document.getElementById('ov').className='ov'}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dlFile(id,name){note('Downloading...');return fetch(API+'crf9c_ndereports('+id+')/crf9c_reportfile/$value',{headers:{Accept:'application/octet-stream'}}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name||'NDE report.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);note('')}).catch(function(e){note('Download failed: '+e.message,true)})}
+function putFile(id,file){return fetch(API+'crf9c_ndereports('+id+')/crf9c_reportfile',{method:'PATCH',headers:{'Content-Type':'application/octet-stream','x-ms-file-name':file.name},body:file}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t.slice(0,160))})})}
+function pickFile(cb){var i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
+function runPool(tasks,n){var i=0,fails=0;function nx(){if(i>=tasks.length)return Promise.resolve();var t=tasks[i++];return t().catch(function(){fails++}).then(nx)}var ps=[];for(var k=0;k<n;k++)ps.push(nx());return Promise.all(ps).then(function(){return fails})}
+var D={id:'',job:'',method:'vt',sel:{},wq:''};
+function jobOpts(sel){return '<option value="">Choose job</option>'+S.jobs.map(function(j){return '<option value="'+j.crf9c_jobid+'"'+(sel===j.crf9c_jobid?' selected':'')+'>'+esc(j.crf9c_jobnumber+' - '+(j.crf9c_jobname||''))+'</option>'}).join('')}
+function loadPOs(jobId,selPo,selRc){
+  if(!jobId){S.pos=[];fillPO(selPo);return Promise.resolve()}
+  return all('crf9c_purchases?$select=crf9c_purchaseid,crf9c_newcolumn,_crf9c_vendor_value&$filter=_crf9c_job_value eq '+jobId+'&$orderby=crf9c_newcolumn asc').then(function(p){S.pos=p;fillPO(selPo);return loadRc(selPo,selRc)})}
+function fillPO(sel){var el=document.getElementById('d_po');if(!el)return;el.innerHTML='<option value="">(none)</option>'+S.pos.map(function(p){return '<option value="'+p.crf9c_purchaseid+'"'+(sel===p.crf9c_purchaseid?' selected':'')+'>'+esc((p.crf9c_newcolumn||'')+' - '+FV(p,'_crf9c_vendor_value'))+'</option>'}).join('')}
+function loadRc(poId,sel){
+  var el=document.getElementById('d_rc');if(!poId){S.rcvs=[];if(el)el.innerHTML='<option value="">(none)</option>';return Promise.resolve()}
+  return all('crf9c_receiverses?$select=crf9c_receiversid,crf9c_newcolumn,crf9c_receiverdate&$filter=_crf9c_po_value eq '+poId+'&$orderby=crf9c_receiverdate desc').then(function(r){S.rcvs=r;var e=document.getElementById('d_rc');if(e)e.innerHTML='<option value="">(none)</option>'+r.map(function(x){return '<option value="'+x.crf9c_receiversid+'"'+(sel===x.crf9c_receiversid?' selected':'')+'>'+esc((x.crf9c_newcolumn||'')+(x.crf9c_receiverdate?' - '+fd(x.crf9c_receiverdate):''))+'</option>'}).join('')})}
+function itemsFor(w,k,stage){return S.idx[w.crf9c_weldid+'|'+k+'|'+stage]||[]}
+function poOf(i){var r=S.reqPO[i._crf9c_requisition_value];return r?r.po:''}
+function poName(i){var r=S.reqPO[i._crf9c_requisition_value];return r?r.poName:''}
+function poAuto(sw){
+  if(D.id)return;var po=(document.getElementById('d_po')||{}).value||'';if(!po)return;
+  var its=S.items.filter(function(i){var r=S.reqPO[i._crf9c_requisition_value];return r&&!r.cx&&poOf(i)===po&&!i.crf9c_reportreceived});if(!its.length)return;
+  var mt=function(i){return String(i.crf9c_method||'').toLowerCase()};
+  if(sw&&!its.some(function(i){return i.crf9c_stage===D.stage&&mt(i)===D.method})){D.stage=its[0].crf9c_stage;D.method=mt(its[0]);var se=document.getElementById('d_s');if(se)se.value=D.stage;var me=document.getElementById('d_m');if(me)me.value=D.method}
+  D.sel={};its.forEach(function(i){if(i.crf9c_stage===D.stage&&mt(i)===D.method)D.sel[i._crf9c_weld_value]=true});
+  var c=document.getElementById('d_cnt');if(c)c.textContent=Object.keys(D.sel).length+' selected'}
+function weldList(){
+  var el=document.getElementById('d_wl');if(!el)return;var k=D.method,st=D.stage;
+  if(!D.job){el.innerHTML='<label class="hd">Choose the job to list its welds.</label>';return}
+  var po=(document.getElementById('d_po')||{}).value||'';var q=D.wq.trim().toUpperCase();
+  var ws=S.welds.filter(function(w){return w._crf9c_job_value===D.job}).filter(function(w){
+    var its=itemsFor(w,k,st);
+    if(D.sel[w.crf9c_weldid]||(D.id&&(w['_crf9c_'+k+'ndereport_value']===D.id||its.some(function(i){return i._crf9c_ndereport_value===D.id}))))return true;
+    if(D.onlyPO&&po)return its.some(function(i){return poOf(i)===po});
+    if(D.all)return true;if(STG[st]&&grp(w.crf9c_drawing)!==STG[st])return false;
+    if(INIT[st])return methods(w).indexOf(k)>=0;
+    return its.some(function(i){return !i.crf9c_reportreceived})
+  }).filter(function(w){return !q||(w.crf9c_drawing+' '+w.crf9c_weldno).toUpperCase().indexOf(q)>=0});
+  ws.sort(function(a,b){return a.crf9c_drawing===b.crf9c_drawing?(parseFloat(a.crf9c_weldno)||0)-(parseFloat(b.crf9c_weldno)||0):(a.crf9c_drawing<b.crf9c_drawing?-1:1)});
+  var h='',cur='';
+  ws.forEach(function(w){if(w.crf9c_drawing!==cur){cur=w.crf9c_drawing;h+='<label class="hd">'+esc(cur)+'</label>'}
+    var its=itemsFor(w,k,st),other=w['_crf9c_'+k+'ndereport_value'],own=D.id&&other===D.id;var oth=(INIT[st]&&other&&!own)||its.some(function(i){return i._crf9c_ndereport_value&&i._crf9c_ndereport_value!==D.id})?(' <span class="pill mut">has a '+MN[k]+' report</span>'):'';
+    var pn='';its.forEach(function(i){var n=poName(i);if(n&&pn.indexOf(n)<0)pn+=' <span class="pill blue">PO '+esc(n)+'</span>'});
+    h+='<label><input type="checkbox" data-w="'+w.crf9c_weldid+'"'+(D.sel[w.crf9c_weldid]?' checked':'')+'> Weld '+esc(w.crf9c_weldno)+pn+oth+'</label>'});
+  if(!ws.length)h='<label class="hd">No welds listed. For '+st+' '+MN[k]+', welds appear here once they are requested. Use Show all welds on the job to pick others.</label>';
+  el.innerHTML=h;var n=Object.keys(D.sel).filter(function(i){return D.sel[i]}).length;var c=document.getElementById('d_cnt');if(c)c.textContent=n+' selected'}
+function openDlg(id){
+  var x=id?byId(id):null;D={id:id||'',job:x?x._crf9c_job_value:(S.job||''),method:x?String(x.crf9c_method||'vt').toLowerCase():'vt',sel:{},wq:'',stage:x?(x.crf9c_stage||'Pre-lift'):'Pre-lift',onlyPO:false,all:false};
+  if(x){S.welds.forEach(function(w){M.forEach(function(k){if(w['_crf9c_'+k+'ndereport_value']===id){D.method=k;D.sel[w.crf9c_weldid]=true}})});S.items.forEach(function(i){if(i._crf9c_ndereport_value===id){D.sel[i._crf9c_weld_value]=true;D.method=String(i.crf9c_method||'').toLowerCase()||D.method}})}
+  var mo=M.map(function(k){return '<option value="'+k+'"'+(D.method===k?' selected':'')+'>'+MN[k]+'</option>'}).join('');
+  dlg('<h2>'+(x?'Edit NDE report':'Add NDE report')+'</h2><div class="hint">One PDF per report. Link it to the PO written for the NDE work and the receipt it came in on, then tick the welds it covers.</div>'
+   +'<div class="row"><label>Job</label><select id="d_job">'+jobOpts(D.job)+'</select></div>'
+   +'<div class="row"><label>Method</label><select id="d_m">'+mo+'</select></div>'
+   +'<div class="row"><label>Stage</label><select id="d_s">'+STAGES.map(function(s){return '<option'+(D.stage===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'
+   +'<div class="row"><label>Report number</label><input type="text" id="d_n" value="'+esc(x?x.crf9c_name:'')+'"></div>'
+   +'<div class="row"><label>Report date</label><input type="date" id="d_d" value="'+(x&&x.crf9c_reportdate?String(x.crf9c_reportdate).slice(0,10):today())+'"></div>'
+   +'<div class="row"><label>PO</label><select id="d_po"><option value="">(none)</option></select></div>'
+   +'<div class="row"><label>Receiver</label><select id="d_rc"><option value="">(none)</option></select></div>'
+   +'<div class="row"><label>Inspector / company</label><input type="text" id="d_i" value="'+esc(x?x.crf9c_inspector:'')+'"></div>'
+   +'<div class="row"><label>Result</label><select id="d_r"><option value="">-</option><option'+(x&&x.crf9c_result==='Accept'?' selected':'')+'>Accept</option><option'+(x&&x.crf9c_result==='Reject'?' selected':'')+'>Reject</option></select></div>'
+   +(x?'':'<div class="row"><label>Report PDF</label><input type="file" id="d_f" accept=".pdf,application/pdf"></div>')
+   +'<div class="row"><label>Notes</label><textarea id="d_nt" rows="2">'+esc(x?x.crf9c_notes:'')+'</textarea></div>'
+   +'<div class="row full"><div><label>Welds covered by this report</label> <span class="hint" id="d_cnt"></span> <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0"><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="d_onlypo" style="width:auto;margin:0"> Only welds requested on the selected PO</label><label style="display:inline-flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="d_all" style="width:auto;margin:0"> Show all welds on the job</label></div><input type="text" id="d_wq" placeholder="Filter by drawing or weld number" style="width:100%;margin-top:4px"><div class="wl" id="d_wl"></div></div></div>'
+   +'<div class="msg err" id="d_e"></div><div class="acts"><button class="btn" data-x="1">Cancel</button><button class="btn pri" id="d_ok">'+(x?'Save changes':'Save report')+'</button></div>',true);
+  loadPOs(D.job,x?x._crf9c_purchase_value:'',x?x._crf9c_receiver_value:'').then(weldList);
+  weldList()}
+function saveDlg(btn){
+  var e=document.getElementById('d_e'),n=document.getElementById('d_n').value.trim(),job=document.getElementById('d_job').value;
+  if(!n){e.textContent='Enter the report number.';return}if(!job){e.textContent='Choose the job.';return}
+  var stage=document.getElementById('d_s').value,k=document.getElementById('d_m').value,po=document.getElementById('d_po').value,rc=document.getElementById('d_rc').value,dt=document.getElementById('d_d').value;
+  var body={crf9c_name:n,crf9c_method:MN[k],crf9c_stage:stage,crf9c_inspector:document.getElementById('d_i').value.trim(),crf9c_result:document.getElementById('d_r').value,crf9c_notes:document.getElementById('d_nt').value.trim(),crf9c_reportdate:dt||null,'crf9c_job@odata.bind':'/crf9c_jobs('+job+')'};
+  body['crf9c_purchase@odata.bind']=po?'/crf9c_purchases('+po+')':null;body['crf9c_receiver@odata.bind']=rc?'/crf9c_receiverses('+rc+')':null;
+  var ff=document.getElementById('d_f'),file=ff&&ff.files[0];
+  btn.disabled=true;note('Saving...');
+  var p=D.id?api('crf9c_ndereports('+D.id+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){return D.id}):api('crf9c_ndereports',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}).then(function(r){return r.crf9c_ndereportid});
+  p.then(function(id){
+    var step=file?putFile(id,file).catch(function(er){note('Report saved, but the PDF did not upload: '+er.message,true)}):Promise.resolve();
+    return step.then(function(){
+      var tasks=[],look='crf9c_'+k+'ndereport';
+      S.welds.forEach(function(w){
+        var cur=w['_'+look+'_value'],want=!!D.sel[w.crf9c_weldid],its=itemsFor(w,k,stage);
+        if(INIT[stage]){
+          if(want&&cur!==id)tasks.push(function(){var b={};b[look+'@odata.bind']='/crf9c_ndereports('+id+')';b['crf9c_'+k+'_done']=true;b['crf9c_'+k+'_report']=true;return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(b)})});
+          if(!want&&cur===id)tasks.push(function(){var b={};b['crf9c_'+k+'_report']=false;return api('crf9c_welds('+w.crf9c_weldid+')/'+look+'/$ref',{method:'DELETE'}).then(function(){return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(b)})})});
+        }
+        var linked=its.filter(function(i){return i._crf9c_ndereport_value===id})[0];
+        if(want&&!linked)tasks.push(function(){
+          var tg=its.filter(function(i){return !i.crf9c_reportreceived})[0];
+          if(tg){var b={crf9c_done:true,crf9c_reportreceived:true};b['crf9c_ndereport@odata.bind']='/crf9c_ndereports('+id+')';return api('crf9c_weldndeitems('+tg.crf9c_weldndeitemid+')',{method:'PATCH',body:JSON.stringify(b)})}
+          var nb={crf9c_name:(w.crf9c_drawing+' W'+w.crf9c_weldno+' '+MN[k]+' '+stage).slice(0,200),crf9c_method:MN[k],crf9c_stage:stage,crf9c_done:true,crf9c_reportreceived:true,'crf9c_weld@odata.bind':'/crf9c_welds('+w.crf9c_weldid+')','crf9c_job@odata.bind':'/crf9c_jobs('+job+')','crf9c_ndereport@odata.bind':'/crf9c_ndereports('+id+')'};
+          return api('crf9c_weldndeitems',{method:'POST',body:JSON.stringify(nb)})});
+        if(!want&&linked)tasks.push(function(){return api('crf9c_weldndeitems('+linked.crf9c_weldndeitemid+')',{method:'PATCH',body:JSON.stringify({crf9c_reportreceived:false})}).then(function(){return api('crf9c_weldndeitems('+linked.crf9c_weldndeitemid+')/crf9c_ndereport/$ref',{method:'DELETE'})})});
+      });
+      return runPool(tasks,5).then(function(f){if(f)note(f+' welds did not update',true);else note('Saved')})
+    })
+  }).then(function(){closeD();S.loaded=false;return load()}).catch(function(er){btn.disabled=false;e.textContent='Not saved: '+er.message})
+}
+document.getElementById('back').onclick=function(){if(history.length>1)history.back()};
+document.getElementById('reload').onclick=function(){S.loaded=false;document.getElementById('app').innerHTML='<div class="empty">Loading&hellip;</div>';load()};
+document.getElementById('add').onclick=function(){openDlg('')};
+document.addEventListener('click',function(ev){
+  var t=ev.target,el;
+  if(t.id==='ov'){closeD();return}
+  if(t.id==='d_ok'){saveDlg(t);return}
+  if(t.hasAttribute('data-x')){closeD();return}
+  if((el=t.closest('[data-f]'))){S.f=el.getAttribute('data-f');render();return}
+  if((el=t.closest('[data-dl]'))){var x=byId(el.getAttribute('data-dl'));if(x)dlFile(x.crf9c_ndereportid,x.crf9c_reportfile_name);return}
+  if((el=t.closest('[data-up]'))){var id=el.getAttribute('data-up');pickFile(function(f){note('Uploading...');putFile(id,f).then(function(){var r=byId(id);if(r)r.crf9c_reportfile_name=f.name;note('Uploaded');render()}).catch(function(e){note('Upload failed: '+e.message,true)})});return}
+  if((el=t.closest('[data-ed]'))){openDlg(el.getAttribute('data-ed'));return}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.id==='jf'){S.job=t.value;render();return}
+  if(t.id==='d_job'){D.job=t.value;D.sel={};loadPOs(D.job,'','').then(weldList);weldList();return}
+  if(t.id==='d_po'){loadRc(t.value,'');if(t.value){var any=S.items.some(function(i){return poOf(i)===t.value});D.onlyPO=any;var oc=document.getElementById('d_onlypo');if(oc)oc.checked=any;poAuto(true)}weldList();return}
+  if(t.id==='d_s'){D.stage=t.value;D.sel={};poAuto(false);weldList();return}
+  if(t.id==='d_onlypo'){D.onlyPO=t.checked;weldList();return}
+  if(t.id==='d_all'){D.all=t.checked;weldList();return}
+  if(t.id==='d_m'){D.method=t.value;D.sel={};poAuto(false);if(D.id){S.welds.forEach(function(w){if(w['_crf9c_'+D.method+'ndereport_value']===D.id)D.sel[w.crf9c_weldid]=true})}weldList();return}
+  if(t.hasAttribute('data-w')){D.sel[t.getAttribute('data-w')]=t.checked;var n=Object.keys(D.sel).filter(function(i){return D.sel[i]}).length;document.getElementById('d_cnt').textContent=n+' selected';var po0=document.getElementById('d_po');if(po0&&!po0.value&&t.checked){var w0=S.wm[t.getAttribute('data-w')];if(w0){var pos={};itemsFor(w0,D.method,D.stage).forEach(function(i){var p=poOf(i);if(p)pos[p]=1});var ks=Object.keys(pos);if(ks.length===1){po0.value=ks[0];loadRc(ks[0],'')}}}}
+});
+document.addEventListener('input',function(ev){
+  if(ev.target.id==='q'){S.q=ev.target.value;clearTimeout(S.qt);S.qt=setTimeout(render,250)}
+  if(ev.target.id==='d_wq'){D.wq=ev.target.value;weldList()}
+});
+
+/* ---- Request NDE PO (requisition) ---- */
+var R={job:'',m:'vt',sel:{vt:{},mp:{},ut:{},pt:{},rt:{}},wq:''};
+function rangeText(nums){var n=nums.filter(function(x){return /^\d+$/.test(x)}).map(Number).sort(function(a,b){return a-b}),o=nums.filter(function(x){return !/^\d+$/.test(x)}),out=[],i=0;while(i<n.length){var j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;out.push(j>i?n[i]+'-'+n[j]:String(n[i]));i=j+1}return out.concat(o).join(', ')}
+function grp(d){return /-STR-/i.test(d)?'Structure':/-PIP-/i.test(d)?'Pipe':/-TNK-/i.test(d)?'Tank':'Other'}
+function eligible(w,k){if(w._crf9c_job_value!==R.job)return false;if(R.grp&&!R.grp[grp(w.crf9c_drawing)])return false;var ex=(S.idx[w.crf9c_weldid+'|'+k+'|'+R.stage]||[]).filter(function(i){return !(i.crf9c_void||(i._crf9c_repair_value&&!i._crf9c_requisition_value))});
+ if(INIT[R.stage])return methods(w).indexOf(k)>=0&&!w['crf9c_'+k+'_done']&&!w['_crf9c_'+k+'ndereport_value']&&!ex.length;
+ if(R.stage==='Post-lift')return methods(w).indexOf(k)>=0&&!ex.length;
+ return !ex.some(function(i){return !i.crf9c_done})}
+function reqGroups(){var el=document.getElementById('r_g');if(!el)return;el.innerHTML=['Structure','Pipe','Tank'].map(function(g){return '<label style="display:inline-flex;gap:4px;margin-right:14px;align-items:center;color:var(--ink)"><input type="checkbox" data-rg="'+g+'"'+(R.grp[g]?' checked':'')+' style="width:auto;margin:0"> '+g+'</label>'}).join('')}
+function reqSum(){var parts=[],tot=0;M.forEach(function(k){var n=Object.keys(R.sel[k]).filter(function(i){return R.sel[k][i]}).length;if(n){parts.push(MN[k]+' '+n);tot+=n}});var e=document.getElementById('r_sum');if(e)e.textContent=tot?parts.join(' | ')+' welds selected':'No welds selected yet'}
+function reqWelds(){
+  var el=document.getElementById('r_wl');if(!el)return;var k=R.m;
+  if(!R.job){el.innerHTML='<label class="hd">Choose the job to list its welds.</label>';reqSum();return}
+  var q=R.wq.trim().toUpperCase();
+  var ws=S.welds.filter(function(w){return eligible(w,k)}).filter(function(w){return !q||(w.crf9c_drawing+' '+w.crf9c_weldno).toUpperCase().indexOf(q)>=0});
+  ws.sort(function(a,b){return a.crf9c_drawing===b.crf9c_drawing?(parseFloat(a.crf9c_weldno)||0)-(parseFloat(b.crf9c_weldno)||0):(a.crf9c_drawing<b.crf9c_drawing?-1:1)});
+  var h='',cur='';
+  ws.forEach(function(w){if(w.crf9c_drawing!==cur){cur=w.crf9c_drawing;h+='<label class="hd">'+esc(cur)+' <a class="lnk" data-rall="'+esc(cur)+'" style="margin-left:auto;font-weight:400">select all on this drawing</a></label>'}
+    h+='<label><input type="checkbox" data-rw="'+w.crf9c_weldid+'"'+(R.sel[k][w.crf9c_weldid]?' checked':'')+'> Weld '+esc(w.crf9c_weldno)+'</label>'});
+  if(!ws.length)h='<label class="hd">No welds available for '+MN[k]+' at this stage (already requested, done or covered).</label>';
+  el.innerHTML=h;reqSum()}
+function loadVendors(){if(S.vendors)return Promise.resolve();return all('crf9c_vendors?$select=crf9c_vendorid,crf9c_newcolumn&$orderby=crf9c_newcolumn asc').then(function(v){S.vendors=v})}
+function openReq(){
+  R={job:S.job||'',m:'vt',stage:'Pre-lift',grp:stageGrp('Pre-lift'),sel:{vt:{},mp:{},ut:{},pt:{},rt:{}},wq:''};
+  var mo=M.map(function(k){return '<option value="'+k+'">'+MN[k]+'</option>'}).join('');
+  dlg('<h2>Request NDE PO</h2><div class="hint">Sends a requisition to Purchasing, the same as a materials request. Purchasing drafts the PO. Pick the method, tick the welds that need it, and switch methods to add more to the same request.</div>'
+   +'<div class="row"><label>Job</label><select id="r_job">'+jobOpts(R.job)+'</select></div>'
+   +'<div class="row"><label>Preferred NDE company</label><select id="r_v"><option value="">(Purchasing to choose)</option></select></div>'
+   +'<div class="row"><label>Needed by</label><input type="date" id="r_d"></div>'
+   +'<div class="row"><label>Quote (optional)</label><input type="file" id="r_f"></div>'
+   +'<div class="row"><label>Notes</label><textarea id="r_nt" rows="2" placeholder="Access, location, anything the NDE company needs to know"></textarea></div>'
+   +'<div class="row"><label>Stage</label><select id="r_s"><option>Pre-lift</option><option>Post-lift</option><option>Pipe</option><option>Tank</option><option>Repair</option></select></div><div class="row"><label>Weld groups</label><div id="r_g"></div></div><div class="row"><label>Method</label><select id="r_m">'+mo+'</select></div>'
+   +'<div class="row full"><div><span class="hint" id="r_sum"></span> <input type="text" id="r_wq" placeholder="Filter by drawing or weld number" style="width:100%;margin-top:4px"><div class="wl" id="r_wl"></div></div></div>'
+   +'<div class="msg err" id="r_e"></div><div class="acts"><button class="btn" data-x="1">Cancel</button><button class="btn pri" id="r_ok">Send request to Purchasing</button></div>',true);
+  loadVendors().then(function(){var e=document.getElementById('r_v');if(e)e.innerHTML='<option value="">(Purchasing to choose)</option>'+S.vendors.map(function(v){return '<option value="'+v.crf9c_vendorid+'">'+esc(v.crf9c_newcolumn||'')+'</option>'}).join('')}).catch(function(){});
+  reqGroups();reqWelds()}
+function nextBatch(job){var num=(S.jobs.filter(function(j){return j.crf9c_jobid===job})[0]||{}).crf9c_jobnumber||'';return api('crf9c_purchaserequisitions?$select=crf9c_batch&$filter='+encodeURIComponent('_crf9c_job_value eq '+job+' and crf9c_batch ne null')+'&$top=2000').then(function(j){var mx=0,re=new RegExp('^REQ-'+String(num).replace(/[^\w]/g,'')+'-(\\d+)$');(j.value||[]).forEach(function(r){var m=re.exec(r.crf9c_batch||'');if(m)mx=Math.max(mx,+m[1])});return 'REQ-'+num+'-'+String(mx+1).padStart(3,'0')})}
+function grpDesc(l){var head='NDE '+MN[l.k]+' ('+R.stage+') - '+l.parts.length+' drawing'+(l.parts.length===1?'':'s')+', '+l.n.length+' weld'+(l.n.length===1?'':'s'),body=l.parts.map(function(p){return p.d+' - welds '+rangeText(p.n)+' ('+p.n.length+')'}),out=head+'\nDrawings / Welds:\n',i=0;for(;i<body.length;i++){if((out+body[i]).length>940)break;out+=body[i]+'\n'}if(i<body.length)out+='... and '+(body.length-i)+' more drawing(s), see the weld map';return out.slice(0,1000)}
+function submitReq(btn){
+  var e=document.getElementById('r_e');if(!R.job){e.textContent='Choose the job.';return}
+  if(R.stage==='Repair'&&!document.getElementById('r_nt').value.trim()){e.textContent='Enter the reason for the repair NDE in Notes.';return}var lines=[];
+  M.forEach(function(k){var by={};S.welds.forEach(function(w){if(R.sel[k][w.crf9c_weldid]&&eligible(w,k)){(by[w.crf9c_drawing]=by[w.crf9c_drawing]||[]).push(w)}});Object.keys(by).sort().forEach(function(d){lines.push({k:k,d:d,w:by[d],n:by[d].map(function(w){return String(w.crf9c_weldno)})})})});
+  lines=(function(ls){var out=[];M.forEach(function(k){var p=ls.filter(function(l){return l.k===k});if(!p.length)return;var all=[];p.forEach(function(l){l.w.forEach(function(w){all.push(w)})});out.push({k:k,d:'',parts:p,w:all,n:all.map(function(w){return String(w.crf9c_weldno)})})});return out})(lines);
+  if(!lines.length){e.textContent='Tick at least one weld.';return}
+  var file=document.getElementById('r_f').files[0];if(file&&file.size>25*1024*1024){e.textContent='That file is over 25 MB.';return}
+  var vend=document.getElementById('r_v').value,need=document.getElementById('r_d').value,notes=document.getElementById('r_nt').value.trim();
+  var rn=(need?'Needed by '+fd(need)+'. ':'')+notes;
+  btn.disabled=true;e.textContent='Creating the request...';var batch,made=[],me='',lf=0;
+  api('WhoAmI').then(function(w){me=w.UserId;return nextBatch(R.job)}).then(function(b){batch=b;var chain=Promise.resolve();
+    lines.forEach(function(l){chain=chain.then(function(){
+      var body={crf9c_newcolumn:batch+' - NDE '+MN[l.k]+' '+R.stage+' '+l.d,crf9c_batch:batch,crf9c_status:241490000,crf9c_requesteddate:today(),crf9c_partnumber:'NDE-'+MN[l.k],crf9c_description:grpDesc(l),crf9c_qty:1,crf9c_uom:241490007,crf9c_requestnotes:rn||null,'crf9c_Job@odata.bind':'/crf9c_jobs('+R.job+')','crf9c_RequestedBy@odata.bind':'/systemusers('+me+')'};
+      if(vend)body['crf9c_Vendor@odata.bind']='/crf9c_vendors('+vend+')';
+      return api('crf9c_purchaserequisitions',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}).then(function(r){made.push(r.crf9c_purchaserequisitionid);l.rid=r.crf9c_purchaserequisitionid;e.textContent='Created '+made.length+' of '+lines.length+'...'})})});return chain})
+  .then(function(){e.textContent='Linking welds to the request...';var tasks=[];lines.forEach(function(l){l.w.forEach(function(w){tasks.push(function(){var b={crf9c_name:(w.crf9c_drawing+' W'+w.crf9c_weldno+' '+MN[l.k]+' '+R.stage).slice(0,200),crf9c_method:MN[l.k],crf9c_stage:R.stage,crf9c_requesteddate:today(),crf9c_notes:notes||null,'crf9c_weld@odata.bind':'/crf9c_welds('+w.crf9c_weldid+')','crf9c_job@odata.bind':'/crf9c_jobs('+R.job+')','crf9c_requisition@odata.bind':'/crf9c_purchaserequisitions('+l.rid+')'};var pl=R.stage==='Repair'?(S.idx[w.crf9c_weldid+'|'+l.k+'|Repair']||[]).filter(function(i){return i._crf9c_repair_value&&!i._crf9c_requisition_value&&!i.crf9c_void})[0]:null;if(pl)return api('crf9c_weldndeitems('+pl.crf9c_weldndeitemid+')',{method:'PATCH',body:JSON.stringify({crf9c_requesteddate:today(),crf9c_notes:notes||pl.crf9c_notes||null,'crf9c_requisition@odata.bind':'/crf9c_purchaserequisitions('+l.rid+')'})});return api('crf9c_weldndeitems',{method:'POST',body:JSON.stringify(b)})})})});return runPool(tasks,5).then(function(f){lf=f})}).then(function(){if(!file)return 0;e.textContent='Attaching the quote...';return file.arrayBuffer().then(function(buf){var chain=Promise.resolve(),failed=0;made.forEach(function(id){chain=chain.then(function(){return fetch(API+'crf9c_purchaserequisitions('+id+')/crf9c_quotefile',{method:'PATCH',headers:{'Content-Type':'application/octet-stream','x-ms-file-name':file.name,'OData-Version':'4.0'},body:buf}).then(function(r){if(!r.ok)failed++}).catch(function(){failed++})})});return chain.then(function(){return failed})})})
+  .then(function(failed){e.textContent='Sending to Purchasing...';return Promise.all(made.map(function(id){return api('crf9c_purchaserequisitions('+id+')',{method:'PATCH',body:JSON.stringify({crf9c_status:241490007})})})).then(function(){return failed})})
+  .then(function(failed){closeD();load();note('Request '+batch+' sent to Purchasing ('+made.length+' line'+(made.length===1?'':'s')+').'+(failed?' The quote could not be attached.':'')+(lf?' '+lf+' welds were not linked to it, tell Annie.':''))})
+  .catch(function(er){btn.disabled=false;e.textContent='Not sent'+(made.length?' completely ('+made.length+' lines were created, tell Purchasing)':'')+': '+er.message})
+}
+document.getElementById('req').onclick=openReq;
+document.addEventListener('click',function(ev){var t=ev.target,el;if(t.id==='r_ok'){submitReq(t);return}if((el=t.closest('[data-rall]'))){var d=el.getAttribute('data-rall');S.welds.forEach(function(w){if(w.crf9c_drawing===d&&eligible(w,R.m))R.sel[R.m][w.crf9c_weldid]=true});reqWelds()}});
+document.addEventListener('change',function(ev){var t=ev.target;if(t.id==='r_job'){R.job=t.value;R.sel={vt:{},mp:{},ut:{},pt:{},rt:{}};reqWelds();return}if(t.id==='r_m'){R.m=t.value;reqWelds();return}if(t.hasAttribute('data-rw')){R.sel[R.m][t.getAttribute('data-rw')]=t.checked;reqSum()}});
+document.addEventListener('input',function(ev){if(ev.target.id==='r_wq'){R.wq=ev.target.value;reqWelds()}});
+
+/* ---- NDE items by weld ---- */
+function iDone(i){var w=S.wm[i._crf9c_weld_value]||{},k=String(i.crf9c_method||'').toLowerCase();return !!i.crf9c_done||(INIT[i.crf9c_stage]&&!!w['crf9c_'+k+'_done'])}
+function iRep(i){var w=S.wm[i._crf9c_weld_value]||{},k=String(i.crf9c_method||'').toLowerCase();return !!i.crf9c_reportreceived||(INIT[i.crf9c_stage]&&!!w['crf9c_'+k+'_report'])}
+function itemsView(){
+  var app=document.getElementById('app');if(!S.loaded)return;
+  var keep=document.activeElement&&document.activeElement.id==='qi',pos=keep?document.activeElement.selectionStart:0;
+  var q=S.iq.trim().toUpperCase(),f=S.itf;
+  var base=S.items.filter(function(i){return !S.job||i._crf9c_job_value===S.job});
+  var rows=base.filter(function(i){var w=S.wm[i._crf9c_weld_value]||{},rq=S.reqPO[i._crf9c_requisition_value]||{};
+    if(q&&[w.crf9c_drawing,w.crf9c_weldno,i.crf9c_method,i.crf9c_stage,rq.batch,rq.poName,FV(i,'_crf9c_ndereport_value'),i.crf9c_notes].join(' ').toUpperCase().indexOf(q)<0)return false;
+    if(f==='all')return true;if(f==='open')return !iDone(i);if(f==='done')return iDone(i)&&!iRep(i);if(f==='rep')return iRep(i);return i.crf9c_stage===f});
+  rows.sort(function(a,b){var wa=S.wm[a._crf9c_weld_value]||{},wb=S.wm[b._crf9c_weld_value]||{};return String(wa.crf9c_drawing)===String(wb.crf9c_drawing)?((parseFloat(wa.crf9c_weldno)||0)-(parseFloat(wb.crf9c_weldno)||0)||String(a.crf9c_method).localeCompare(b.crf9c_method)):(String(wa.crf9c_drawing)<String(wb.crf9c_drawing)?-1:1)});
+  var op=base.filter(function(i){return !iDone(i)}).length,dn=base.filter(function(i){return iDone(i)&&!iRep(i)}).length,rc=base.filter(iRep).length,pl=base.filter(function(i){return i.crf9c_stage==='Post-lift'}).length,rp=base.filter(function(i){return i.crf9c_stage==='Repair'}).length;
+  var tiles='<div class="tiles"><div class="tile '+(op?'warn':'good')+'"><div class="k">Requested, not done</div><div class="v">'+op+'</div><div class="s">waiting on the NDE company</div></div><div class="tile '+(dn?'warn':'good')+'"><div class="k">Done, report due</div><div class="v">'+dn+'</div><div class="s">NDE done, no report yet</div></div><div class="tile good"><div class="k">Report received</div><div class="v">'+rc+'</div><div class="s">linked to a report</div></div><div class="tile"><div class="k">Post-lift items</div><div class="v">'+pl+'</div><div class="s">second NDE after lift test</div></div><div class="tile"><div class="k">Repair items</div><div class="v">'+rp+'</div><div class="s">NDE after a weld repair</div></div></div>';
+  var chips=[['all','All'],['open','Requested, not done'],['done','Done, report due'],['rep','Report received'],['Pre-lift','Pre-lift'],['Post-lift','Post-lift'],['Pipe','Pipe'],['Tank','Tank'],['Repair','Repair']].map(function(x){return '<button class="chip'+(f===x[0]?' on':'')+'" data-if="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  var jo='<option value="">All jobs</option>'+S.jobs.map(function(j){return '<option value="'+j.crf9c_jobid+'"'+(S.job===j.crf9c_jobid?' selected':'')+'>'+esc(j.crf9c_jobnumber+' - '+(j.crf9c_jobname||''))+'</option>'}).join('');
+  var h='<div class="sw"><button class="btn" data-tab="rep">NDE Reports</button><button class="btn pri" data-tab="items">NDE items by weld</button></div><input type="text" id="qi" placeholder="Search by drawing, weld, method, stage, request number, PO or report" value="'+esc(S.iq)+'" style="width:100%;font-size:16px;padding:12px 16px;border-radius:24px;margin:0 0 14px">'+tiles+'<div class="tools">'+chips+'<select id="jf" style="margin-left:auto">'+jo+'</select></div>';
+  h+='<div class="card"><div class="scroll"><table><thead><tr><th>Drawing</th><th>Weld</th><th>Method</th><th>Stage</th><th>Status</th><th>Requested</th><th>Request</th><th>PO</th><th>Report</th><th>Notes</th><th>NDE done</th></tr></thead><tbody>';
+  rows.slice(0,800).forEach(function(i){var w=S.wm[i._crf9c_weld_value]||{},rq=S.reqPO[i._crf9c_requisition_value]||{},d=iDone(i),r=iRep(i);
+    var st=r?'<span class="pill ok">Report received</span>':(d?'<span class="pill warn">Done, report due</span>':'<span class="pill blue">Requested</span>');
+    var rn=FV(i,'_crf9c_ndereport_value');
+    h+='<tr><td>'+esc(w.crf9c_drawing||'')+'</td><td class="hn">'+esc(w.crf9c_weldno||'')+'</td><td>'+esc(i.crf9c_method||'')+'</td><td>'+esc(i.crf9c_stage||'')+'</td><td>'+st+'</td><td>'+fd(i.crf9c_requesteddate)+'</td><td>'+(rq.batch?esc(rq.batch):'<span style="color:var(--muted)">-</span>')+'</td><td>'+(rq.poName?esc(rq.poName):(rq.batch?'<span style="color:var(--muted)">not drafted yet</span>':'<span style="color:var(--muted)">-</span>'))+'</td><td>'+(rn?esc(rn):'<span style="color:var(--muted)">-</span>')+'</td><td>'+esc(i.crf9c_notes||'')+'</td><td><input type="checkbox" data-idone="'+i.crf9c_weldndeitemid+'"'+(d?' checked':'')+'></td></tr>'});
+  if(!rows.length)h+='<tr><td colspan="11" class="empty">No NDE items in this view. Use Request NDE PO to start one.</td></tr>';
+  if(rows.length>800)h+='<tr><td colspan="11" class="empty">Showing the first 800. Narrow the filter to see the rest.</td></tr>';
+  h+='</tbody></table></div></div>';
+  app.innerHTML=h;
+  if(keep){var qq=document.getElementById('qi');qq.focus();try{qq.setSelectionRange(pos,pos)}catch(e){}}
+}
+document.addEventListener('click',function(ev){var t=ev.target,el;
+  if((el=t.closest('[data-tab]'))){S.tab=el.getAttribute('data-tab');render();return}
+  if((el=t.closest('[data-if]'))){S.itf=el.getAttribute('data-if');render();return}
+});
+document.addEventListener('change',function(ev){var t=ev.target;
+  if(t.hasAttribute('data-rg')){R.grp[t.getAttribute('data-rg')]=t.checked;reqWelds();return}
+  if(t.id==='r_s'){R.stage=t.value;R.sel={vt:{},mp:{},ut:{},pt:{},rt:{}};R.grp=stageGrp(t.value);reqGroups();reqWelds();return}
+  if(t.hasAttribute('data-idone')){var id=t.getAttribute('data-idone'),on=t.checked,it=S.items.filter(function(i){return i.crf9c_weldndeitemid===id})[0];if(!it)return;
+    note('Saving...');var w=S.wm[it._crf9c_weld_value],k=String(it.crf9c_method||'').toLowerCase();
+    api('crf9c_weldndeitems('+id+')',{method:'PATCH',body:JSON.stringify({crf9c_done:on})}).then(function(){it.crf9c_done=on;if(INIT[it.crf9c_stage]&&w){var b={};b['crf9c_'+k+'_done']=on;return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(b)}).then(function(){w['crf9c_'+k+'_done']=on})}}).then(function(){note('Saved');render()}).catch(function(e){t.checked=!on;note('Not saved: '+e.message,true)});return}
+});
+document.addEventListener('input',function(ev){if(ev.target.id==='qi'){S.iq=ev.target.value;clearTimeout(S.qt2);S.qt2=setTimeout(render,250)}});
+var dp=decodeURIComponent((new URLSearchParams(location.search)).get('data')||'');
+function repReq(id){var its=S.items.filter(function(i){return i._crf9c_repair_value===id&&!i._crf9c_requisition_value&&!i.crf9c_void&&!i.crf9c_done});if(!its.length){note('Nothing is waiting to be requested for this repair.');return}openReq();R.stage='Repair';R.grp=stageGrp('Repair');R.job=its[0]._crf9c_job_value;R.sel={vt:{},mp:{},ut:{},pt:{},rt:{}};its.forEach(function(i){var k=String(i.crf9c_method||'').toLowerCase();if(R.sel[k])R.sel[k][i._crf9c_weld_value]=true});var ks=M.filter(function(k){return Object.keys(R.sel[k]).length});R.m=ks[0]||R.m;var g=function(x){return document.getElementById(x)};if(g('r_job'))g('r_job').value=R.job;if(g('r_s'))g('r_s').value='Repair';if(g('r_m'))g('r_m').value=R.m;if(g('r_nt'))g('r_nt').value=its[0].crf9c_notes||'';reqGroups();reqWelds()}
+function applyData(){if(!dp)return;if(String(dp).indexOf('rep:')===0){var rid=String(dp).slice(4);var it=S.items.filter(function(i){return i._crf9c_repair_value===rid})[0];if(it)S.job=it._crf9c_job_value;S.repId=rid;return}var j=S.jobs.filter(function(x){return x.crf9c_jobid===dp||String(x.crf9c_jobnumber)===dp})[0];if(j)S.job=j.crf9c_jobid;else S.q=dp}
+load().then(function(){if(dp){applyData();render();if(S.repId)repReq(S.repId)}}).catch(function(e){S.loaded=true;document.getElementById('app').innerHTML='<div class="empty">Could not load: '+esc(e.message)+'</div>'});
+})();
+</script><script id="repbtn">(function(){try{var band=document.querySelector(".band");if(!band||document.getElementById("repbtn-a"))return;var dp=new URLSearchParams(location.search).get("data")||"";var a=document.createElement("a");a.id="repbtn-a";a.href="#";a.textContent="Weld repairs";a.style.cssText="display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font:600 14px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;margin-right:8px;background:#FBB03B;color:#17264A;cursor:pointer";a.onclick=function(e){e.preventDefault();var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||""}catch(x){}var u="/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent("crf9c_/apexrepair.html")+(dp?"&data="+encodeURIComponent(dp):"");try{window.top.location.href=u}catch(x){location.href=u}};var rf=[].slice.call(band.querySelectorAll("button")).filter(function(b){return /Refresh/i.test(b.textContent)})[0];if(rf)band.insertBefore(a,rf);else band.appendChild(a)}catch(e){}})();</script></body></html><!--v1792432528322-->

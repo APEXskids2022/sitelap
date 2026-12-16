@@ -1,0 +1,119 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX SiteLap - Photo Inbox</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:15px}
+header{background:var(--navy);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px}
+header h1{font-size:19px;margin:0;font-weight:600}.sub{color:#B9C4D8}.sp{flex:1}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 60px}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+header .btn{background:#fff;border-color:#fff}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B18;font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:0 0 16px;overflow:hidden}
+.pcard h3{margin:0;padding:11px 16px;font-size:15px;font-weight:600;border-bottom:1px solid var(--hair);display:flex;gap:10px;align-items:center}
+.pbody{padding:14px 16px}
+.drop{border:2px dashed #C9C4B6;border-radius:10px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;background:#FBFAF6}
+.drop.on{border-color:var(--navy2);background:#F0F4FA}
+.mode{display:flex;gap:26px;margin:0 0 12px;flex-wrap:wrap}
+.msg{border-radius:8px;padding:10px 14px;margin:0 0 14px;line-height:1.4}
+.msg.bad{background:var(--redtint);border:1px solid #E8B9B5;color:var(--red)}.msg.good{background:var(--greentint);border:1px solid #BFE0CC;color:var(--green)}.msg.warn{background:var(--ochretint);border:1px solid #E8D3AE;color:var(--ochre)}.msg.info{background:#EEF2F8;border:1px solid #D2DBEA;color:var(--navy)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.th{display:flex;gap:4px;flex-wrap:wrap;max-width:420px}.th img{width:64px;height:64px;object-fit:cover;border:1px solid var(--border);border-radius:3px}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#ECE8DE;color:var(--ink);margin-right:6px}
+.tag.ok{background:var(--greentint);color:var(--green)}.tag.bad{background:var(--redtint);color:var(--red)}.tag.warn{background:var(--ochretint);color:var(--ochre)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.bar{height:8px;background:#E7E3D8;border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--navy2);width:0}
+</style>
+</head><body>
+<header><h1>Photo Inbox</h1><span class="sub">Drop shipping photos here. The label in each photo tells SiteLap which line it belongs to</span><span class="sp"></span><button class="btn" id="bShip">Shipping page</button></header>
+<main>
+<div class="pcard"><h3>1. Choose the photos</h3><div class="pbody">
+<div class="muted small" style="margin-bottom:10px">For each item, take a photo that shows the shipping label first, then the other photos of that item. Everything after a label goes with that label until the next one. Photos are read in file-name order, which is the order they were taken.</div>
+<div class="drop" id="drop">Drop the photos here, or click to choose them. You can add many at once.</div><input type="file" id="file" accept="image/*" multiple style="display:none">
+<div id="prog" class="small muted" style="margin-top:10px"></div><div class="bar" id="barw" style="display:none"><i id="bar"></i></div>
+</div></div>
+<div id="msg"></div><div id="out"></div>
+</main>
+<script>
+var API=location.origin+"/api/data/v9.2/",LIB="/WebResources/crf9c_/lib/";
+var HDR={"Accept":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0","Prefer":"odata.include-annotations=\"*\""};
+var S={items:[],groups:[],ctx:{},busy:false};
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function chk(r){if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,200));});return r;}
+function getOne(u){return fetch(API+u,{headers:HDR}).then(chk).then(function(r){return r.json();});}
+function loadJs(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Could not load "+src));};document.head.appendChild(s);});}
+var libsP=null;function libs(){if(!libsP)libsP=loadJs(LIB+"zxing_reader.js");return libsP;}
+function showMsg(t,k){$("msg").innerHTML=t?"<div class=\"msg "+(k||"info")+"\">"+t+"</div>":"";}
+function setProg(t,f){$("prog").textContent=t||"";$("barw").style.display=f==null?"none":"block";if(f!=null)$("bar").style.width=Math.round(f*100)+"%";}
+function dash(h){h=String(h).replace(/-/g,"").toLowerCase();return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
+function lineFrom(text){var m=String(text||"").match(/[?&#]pl=([0-9a-f-]{32,36})/i);if(m)return dash(m[1]);m=String(text||"").trim().match(/^[0-9a-f]{32}$/i);return m?dash(m[0]):null;}
+function toCanvas(bmp,max){var sc=Math.min(1,max/Math.max(bmp.width,bmp.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bmp.width*sc));cv.height=Math.max(1,Math.round(bmp.height*sc));var x=cv.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(bmp,0,0,cv.width,cv.height);return cv;}
+async function openBmp(file){try{return await createImageBitmap(file,{imageOrientation:"from-image"});}catch(e){return await createImageBitmap(file);}}
+async function readPhoto(file){var bmp=await openBmp(file),line=null,sizes=[2000,3000,1200];
+ for(var i=0;i<sizes.length&&!line;i++){var cv=toCanvas(bmp,sizes[i]);var txt=[];try{txt=await window.APXZX.read(cv);}catch(e){}for(var j=0;j<txt.length&&!line;j++)line=lineFrom(txt[j]);cv.width=1;cv.height=1;}
+ var tc=toCanvas(bmp,160);var th=tc.toDataURL("image/jpeg",0.6);if(bmp.close)bmp.close();return {line:line,thumb:th};}
+async function jpegB64(file){var bmp=await openBmp(file),cv=toCanvas(bmp,1600),d=cv.toDataURL("image/jpeg",0.82);if(bmp.close)bmp.close();return d.slice(d.indexOf(",")+1);}
+function natural(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"});}
+async function ctxFor(id){var c=S.ctx[id];if(c)return c;c={id:id};
+ try{var L=await getOne("crf9c_shippinglineitemses("+id+")?$select=crf9c_newcolumn,crf9c_partnumber,crf9c_description,_crf9c_shippingcontainer_value,statecode");
+  var C=await getOne("crf9c_shippingcontainerses("+L._crf9c_shippingcontainer_value+")?$select=_crf9c_shipping_value");
+  var Sh=await getOne("crf9c_shippings("+C._crf9c_shipping_value+")?$select=crf9c_newcolumn");
+  var cons=await getOne("crf9c_shippingcontainerses?$select=crf9c_shippingcontainersid&$filter=_crf9c_shipping_value eq "+C._crf9c_shipping_value+"&$orderby=crf9c_containersequence asc");
+  var ci=0;(cons.value||[]).forEach(function(x,i){if(x.crf9c_shippingcontainersid===L._crf9c_shippingcontainer_value)ci=i;});
+  var n=await getOne("annotations?$select=annotationid&$filter=_objectid_value eq "+id+" and isdocument eq true and startswith(mimetype,'image/')");
+  c.line=L.crf9c_newcolumn;c.pn=L.crf9c_partnumber||"";c.desc=String(L.crf9c_description||"").replace(/\s+/g," ").slice(0,90);c.pl=Sh.crf9c_newcolumn;c.letter=String.fromCharCode(65+ci);c.tag=c.letter+L.crf9c_newcolumn;c.existing=(n.value||[]).length;
+ }catch(e){c.err=/404/.test(e.message)?"This label does not match a shipping line.":("Could not look this label up: "+e.message);}
+ S.ctx[id]=c;return c;}
+async function loadLines(){if(S.lines)return S.lines;
+ var sh=(await getOne("crf9c_shippings?$select=crf9c_shippingid,crf9c_newcolumn&$orderby=createdon desc&$top=15")).value||[],out=[];
+ for(var i=0;i<sh.length;i++){var cs=(await getOne("crf9c_shippingcontainerses?$select=crf9c_shippingcontainersid&$filter=_crf9c_shipping_value eq "+sh[i].crf9c_shippingid+"&$orderby=crf9c_containersequence asc")).value||[];
+  for(var c=0;c<cs.length;c++){var ls=(await getOne("crf9c_shippinglineitemses?$select=crf9c_shippinglineitemsid,crf9c_newcolumn,crf9c_partnumber&$filter=_crf9c_shippingcontainer_value eq "+cs[c].crf9c_shippingcontainersid+" and statecode eq 0&$orderby=crf9c_newcolumn asc")).value||[];
+   ls.forEach(function(l){out.push({id:l.crf9c_shippinglineitemsid,text:sh[i].crf9c_newcolumn+"  -  Container "+String.fromCharCode(65+c)+" line "+l.crf9c_newcolumn+"  -  "+(l.crf9c_partnumber||"")});});}}
+ S.lines=out;return out;}
+function pickHtml(i,sel){var o="<option value=\"\">Choose the line these photos belong to...</option>";(S.lines||[]).forEach(function(l){o+="<option value=\""+l.id+"\""+(l.id===sel?" selected":"")+">"+esc(l.text)+"</option>";});return "<div style=\"margin-top:8px\"><select data-pick=\""+i+"\" style=\"max-width:100%;padding:6px;font:inherit\">"+o+"</select></div>";}
+function render(){var g=S.groups;if(!g.length){$("out").innerHTML="";return;}
+ var h="<div class=\"pcard\"><h3>2. Check what was found<span style=\"flex:1\"></span><span class=\"muted\" style=\"font-weight:400\">"+S.items.length+" photo"+(S.items.length===1?"":"s")+"</span></h3><div class=\"pbody\" style=\"padding:0\"><table><tr><th>Photos</th><th>Goes to</th><th>Add them</th></tr>";
+ g.forEach(function(x,i){var th="<div class=\"th\">"+x.photos.slice(0,10).map(function(p){return "<img src=\""+p.thumb+"\" title=\""+esc(p.name)+"\" alt=\"\">";}).join("")+(x.photos.length>10?"<span class=\"muted small\">+"+(x.photos.length-10)+" more</span>":"")+"</div><div class=\"muted small\" style=\"margin-top:4px\">"+x.photos.length+" photo"+(x.photos.length===1?"":"s")+"</div>";
+  var to="";if(x.orphan)to="<span class=\"tag warn\">No label found</span><span class=\"muted small\">No readable label before these photos. Pick the line yourself to add them.</span>"+pickHtml(i,"");
+  else if(x.t.err)to="<span class=\"tag bad\">Problem</span>"+esc(x.t.err);
+  else{to="<b>"+esc(x.t.pl)+"</b> &nbsp; Container "+esc(x.t.letter)+" &middot; Line "+esc(x.t.line)+"<div class=\"small\">"+esc(x.t.pn)+"</div><div class=\"muted small\">"+esc(x.t.desc)+"</div>"+(x.t.existing?"<span class=\"tag warn\">already has "+x.t.existing+" photo"+(x.t.existing>1?"s":"")+"</span>":"")+(x.result||"");}
+  if(x.manual&&!x.orphan)to+=pickHtml(i,x.line);var can=!x.orphan&&!x.t.err&&!x.done;
+  h+="<tr><td>"+th+"</td><td>"+to+"</td><td><input type=\"checkbox\" data-g=\""+i+"\" "+(x.include&&can?"checked":"")+(can&&!S.busy?"":" disabled")+"> "+(x.done?"<span class=\"tag ok\">Added</span>":"")+"</td></tr>";});
+ h+="</table></div></div>"+(S.bad.length?"<div class=\"msg warn\">"+S.bad.length+" file"+(S.bad.length===1?"":"s")+" could not be read as a picture: "+esc(S.bad.join(", "))+". iPhone photos may be saved as HEIC. On the phone choose Settings, Camera, Formats, Most Compatible, or share the photos as JPEG.</div>":"")+"<div style=\"display:flex;gap:12px;align-items:center\"><button class=\"btn primary\" id=\"bAdd\"></button></div>";
+ $("out").innerHTML=h;
+ Array.prototype.forEach.call($("out").querySelectorAll("input[data-g]"),function(e){e.onchange=function(){S.groups[+e.getAttribute("data-g")].include=e.checked;upd();};});
+ Array.prototype.forEach.call($("out").querySelectorAll("select[data-pick]"),function(e){e.onchange=async function(){var gi=+e.getAttribute("data-pick"),x=S.groups[gi];if(!e.value)return;x.line=e.value;x.t=await ctxFor(e.value);x.orphan=false;x.manual=true;x.include=!x.t.err;render();};});
+ $("bAdd").onclick=addAll;upd();}
+function upd(){var n=0;S.groups.forEach(function(x){if(x.include&&!x.done&&!x.orphan&&!x.t.err)n+=x.photos.length;});var b=$("bAdd");if(!b)return;b.textContent="Add "+n+" photo"+(n===1?"":"s");b.disabled=!n||S.busy;}
+async function addAll(){if(S.busy)return;S.busy=true;var todo=S.groups.filter(function(x){return x.include&&!x.done&&!x.orphan&&!x.t.err;}),total=0,k=0,ok=0,bad=0;todo.forEach(function(x){total+=x.photos.length;});showMsg("Adding "+total+" photo"+(total===1?"":"s")+"...","info");render();
+ for(var i=0;i<todo.length;i++){var x=todo[i],t=x.t,fail=0,done=0;
+  for(var j=0;j<x.photos.length;j++){k++;setProg("Adding photo "+k+" of "+total,k/total);
+   try{var b64=await jpegB64(x.photos[j].file);
+    await fetch(API+"annotations",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json","OData-Version":"4.0","OData-MaxVersion":"4.0"},body:JSON.stringify({subject:"Photo",notetext:"Line "+t.line+" - "+t.pn,filename:(t.tag+" "+String(t.pn).replace(/[^A-Za-z0-9.\- ]/g,"")+" "+Date.now()+"-"+j+".jpg"),mimetype:"image/jpeg",isdocument:true,documentbody:b64,"objectid_crf9c_shippinglineitems@odata.bind":"/crf9c_shippinglineitemses("+t.id+")"})}).then(chk);done++;ok++;}
+   catch(e){fail++;bad++;x.err1=e.message;}}
+  x.result=" <span class=\"tag "+(fail?"warn":"ok")+"\">"+done+" added"+(fail?", "+fail+" failed ("+esc(x.err1||"")+")":"")+"</span>";if(!fail){x.done=true;t.existing+=done;}}
+ S.busy=false;setProg("");showMsg(ok+" photo"+(ok===1?"":"s")+" added"+(bad?", "+bad+" failed (see the list)":"")+". Open the packing list on the Shipping page and press Photos to see them.",bad?"warn":"good");render();}
+async function handleFiles(list){var fl=Array.prototype.slice.call(list).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);});if(!fl.length){showMsg("Please choose some photos.","warn");return;}
+ fl.sort(natural);S.items=[];S.groups=[];S.ctx={};S.bad=[];showMsg("","");$("out").innerHTML="";
+ try{setProg("Loading...",0);await libs();var cur=null,byLine={};
+  for(var i=0;i<fl.length;i++){setProg("Reading photo "+(i+1)+" of "+fl.length+": "+fl[i].name,(i+1)/fl.length);var r;
+   try{r=await readPhoto(fl[i]);}catch(e){S.bad.push(fl[i].name);continue;}
+   var p={name:fl[i].name,file:fl[i],thumb:r.thumb,line:r.line};S.items.push(p);
+   if(r.line){cur=byLine[r.line];if(!cur){cur={line:r.line,photos:[],orphan:false,include:true};byLine[r.line]=cur;S.groups.push(cur);}cur.photos.push(p);}
+   else if(cur){cur.photos.push(p);}
+   else{if(!S.orph){S.orph={photos:[],orphan:true,include:false};S.groups.unshift(S.orph);}S.orph.photos.push(p);cur=null;}}
+  S.orph=null;
+  setProg("Looking up the labels...",1);
+  for(i=0;i<S.groups.length;i++){var x=S.groups[i];if(!x.orphan){x.t=await ctxFor(x.line);if(x.t.err)x.include=false;}}
+  setProg("");if(S.groups.some(function(x){return x.orphan;})){try{await loadLines();}catch(e){}}render();
+  var no=S.groups.filter(function(x){return x.orphan;}).length;
+  showMsg(no?"Some photos came before any readable label and will not be added. Pick the line for them in the list below, or retake the label photo.":"Found "+S.groups.filter(function(x){return !x.orphan;}).length+" label"+(S.groups.length===1?"":"s")+". Check the list, then add the photos.",no?"warn":"info");
+ }catch(e){setProg("");showMsg("Could not read the photos: "+esc(e.message),"bad");}}
+$("drop").onclick=function(){$("file").click();};$("file").onchange=function(){if(this.files.length)handleFiles(this.files);this.value="";};
+$("drop").ondragover=function(e){e.preventDefault();this.classList.add("on");};$("drop").ondragleave=function(){this.classList.remove("on");};
+$("drop").ondrop=function(e){e.preventDefault();this.classList.remove("on");if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);};
+$("bShip").onclick=function(){location.href="readytoship.html";};
+</script></body></html>

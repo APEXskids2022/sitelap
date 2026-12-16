@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX SiteLap - Bill of Materials</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4;--blue:#2F5597;--bluetint:#EAF0FA}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:15px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:20px;padding:14px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:22px;letter-spacing:.3px}
+.band .sub{color:var(--onnavy);font-size:14px}
+.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--navy);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+.btn:hover{background:#E9EEF6}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#2a1d00;font-weight:600}
+.btn.primary:hover{filter:brightness(.96)}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+.wrap{padding:18px 28px 80px;max-width:1700px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.lbl{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input.f,select.f,textarea.f{font:inherit;border:1px solid var(--border);border-radius:6px;padding:6px 9px;background:#fff;color:var(--ink);width:100%}
+input.f:focus,select.f:focus,textarea.f:focus{outline:2px solid var(--navy2);outline-offset:0}
+.jobbox{position:relative;width:420px;max-width:100%}
+.jobdd{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:30;max-height:340px;overflow:auto;color:var(--ink)}
+.jobdd div{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--hair)}
+.jobdd div:hover{background:var(--ochretint)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.tile .k{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.tile .v{font-size:26px;font-weight:600;color:var(--navy);margin-top:2px}
+.tile .s{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;user-select:none}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.type.on{background:var(--navy2);border-color:var(--navy2)}
+.chip .n{opacity:.7;margin-left:4px;font-size:12px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+table.tb{width:100%;border-collapse:collapse}
+table.tb th{position:sticky;top:0;background:#fff;text-align:left;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);padding:8px 8px;border-bottom:2px solid var(--border);z-index:2;white-space:nowrap}
+table.tb td{padding:9px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
+table.tb tr:hover td{background:#FCFAF4}
+table.tb tr.sel td{background:var(--ochretint)}
+table.tb tr.done td{color:#7a786f}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p-n{background:#EFEDE6;color:#55534C}.p-req{background:var(--bluetint);color:var(--blue)}.p-po{background:var(--ochretint);color:var(--ochre)}.p-ord{background:#E8F1E9;color:var(--green)}.p-rec{background:var(--green);color:#fff}.p-part{background:var(--ochretint);color:var(--ochre)}
+.small{font-size:12.5px;color:var(--muted)}
+.late{color:var(--red);font-weight:600}
+.mini{width:84px}
+.mini.date{width:140px}
+.actionbar{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;display:none;align-items:center;gap:14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(23,38,74,.35)}
+.actionbar.show{display:flex}
+.actionbar .cnt{font-weight:600}
+.actionbar .sp{flex:1}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.err{display:none;background:var(--redtint);border:1px solid #e3a5a5;color:#7a1f1f;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:8px;display:none;z-index:99;max-width:80vw}
+.ov{position:fixed;inset:0;background:rgba(15,25,50,.55);z-index:80;display:flex;align-items:center;justify-content:center}
+.dlg{background:#fff;border-radius:12px;width:min(980px,96vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 44px rgba(0,0,0,.4)}
+.dlg .hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.dlg .bd{padding:16px 20px;overflow:auto}
+.dlg .ft{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+details.sec>summary{cursor:pointer;font-weight:600;color:var(--navy);padding:2px 0}
+.dz{border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;color:var(--muted);cursor:pointer}
+.dz.has{border-color:var(--green);background:var(--greentint);color:var(--green)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.wrap{padding:12px}}
+.parts{margin:6px 0 2px;padding-left:10px;border-left:2px solid #c9d3e3}.prt{margin:1px 0}.pt{font-weight:600}.pt.rec{color:#14803c}.pt.ord{color:#1a5ab8}.pt.po{color:#b36b00}.mcb{font:inherit;font-size:11px;padding:1px 8px;margin-top:3px;border:1px solid #b8c3d6;border-radius:4px;background:#fff;color:#33415c;cursor:pointer}.tpc{margin-top:4px}.tpp{display:inline-block;padding:0 7px;border-radius:9px;font-size:11px;margin-right:4px}.tpp.o{background:#fff3d6;color:#8a5a00}.tpp.d{background:#e1f3e7;color:#14803c}</style></head>
+<body>
+<div class="band">
+  <button class="btn" id="bBack">&#8592; Back</button>
+  <div><h1>Bill of Materials</h1><div class="sub" id="sub">Search a job to see its bill of materials</div></div>
+  <div class="sp"></div>
+  <div class="jobbox"><input class="f" id="jq" placeholder="Search a job: number or name" autocomplete="off"><div class="jobdd" id="jdd" style="display:none"></div></div>
+</div>
+<div class="wrap">
+  <div class="err" id="err"></div>
+  <div id="empty" class="card empty"><div style="font-size:18px;color:var(--navy);margin-bottom:6px">Pick a job to get started</div>Type a job number or name in the box at the top right.</div>
+  <div id="main" style="display:none">
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="lbl">Which BOMs do you want to see</div>
+      <div class="chips" id="types" style="margin-bottom:10px"></div>
+      <div class="chips" id="boms"></div>
+    </div>
+    <div class="actionbar" id="abar"><span class="cnt" id="acnt"></span><span class="sp"></span><button class="btn" id="bClear">Clear</button><button class="btn" id="bTp">Outside processes</button><button class="btn primary" id="bReq">Request for Purchase</button></div>
+    <div class="card" style="padding-bottom:6px">
+      <div class="row" style="margin-bottom:12px">
+        <input class="f" id="q" placeholder="Search item, description, tag, model, manufacturer, PO" style="max-width:460px">
+        <select class="f" id="tpf" style="max-width:210px"><option value="">3rd party: all items</option><option value="any">Any outside process</option><option value="o241490000">PMI testing - open</option><option value="o241490001">Coating - open</option><option value="o241490002">Galvanizing - open</option><option value="o241490003">Machining - open</option></select><button class="btn" id="bSend" style="display:none">Send-out list PDF</button>
+        <select class="f" id="stg" style="max-width:240px"><option value="">All stages</option><option value="none">Not purchased</option><option value="req">Requested</option><option value="po">On a PO (not yet ordered)</option><option value="ord">Ordered</option><option value="rec">Received</option></select>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hideDone"> Hide fully purchased</label>
+        <button class="btn" id="bPdf">Delivery status PDF</button><span class="sp" style="flex:1"></span><span class="small" id="shown"></span>
+      </div>
+      <div style="overflow:auto;max-height:calc(100vh - 380px);min-height:260px"><table class="tb" id="tb"></table></div>
+    </div>
+    <div class="card"><details class="sec" id="reqsec"><summary>Requests for this job <span class="small" id="reqn"></span></summary><div id="reqs" style="margin-top:10px"></div></details></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+"use strict";
+var API="/api/data/v9.2/",OFF=241490000,TYPES={241490000:"Equipment & Instruments",241490001:"Structure",241490002:"Pipe",241490003:"Electrical",241490004:"Other"};
+var S={job:null,boms:[],lines:[],plis:[],pos:{},reqs:[],sel:{},types:{},bomsOn:{},q:"",stg:"",hide:false,seq:0};
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function H(extra){return Object.assign({Accept:"application/json","OData-MaxVersion":"4.0","OData-Version":"4.0","Content-Type":"application/json"},extra||{})}
+function J(url,opt){opt=opt||{};opt.headers=H(opt.headers);return fetch(API+url,opt).then(function(r){if(!r.ok)return r.text().then(function(t){var m=t;try{m=JSON.parse(t).error.message}catch(e){}throw new Error(m||("HTTP "+r.status))});if(r.status===204)return {id:(r.headers.get("OData-EntityId")||"").replace(/^.*\(|\).*$/g,"")};return r.text().then(function(t){return t?JSON.parse(t):null})})}
+function err(m){var e=$("err");e.textContent=m||"";e.style.display=m?"block":"none"}
+function toast(m,ms){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none"},ms||4500)}
+function p2(n){return n<10?"0"+n:""+n}
+function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function today(){return iso(new Date())}
+function addDays(s,n){var d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)}
+function fd(s){if(!s)return "";var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[2]+"/"+m[3]+"/"+m[1]:s}
+function num(v){return v==null?0:+v}
+function mainUrl(wr){var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||""}catch(e){}return location.origin+"/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent(wr)}
+function go(wr,extra){var u=mainUrl(wr)+(extra||"");try{window.top.location.href=u}catch(e){location.href=u}}
+
+/* ---------- job search ---------- */
+var jt=null;
+$("jq").addEventListener("input",function(){clearTimeout(jt);var v=this.value.trim();if(v.length<1){$("jdd").style.display="none";return}jt=setTimeout(function(){searchJobs(v)},250)});
+$("jq").addEventListener("focus",function(){if(this.value.trim())searchJobs(this.value.trim())});
+document.addEventListener("click",function(e){if(!e.target.closest(".jobbox"))$("jdd").style.display="none"});
+function searchJobs(v){var ev=v.replace(/'/g,"''");J("crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_poprojectname&$orderby=crf9c_jobnumber desc&$top=12&$filter="+encodeURIComponent("contains(crf9c_jobnumber,'"+ev+"') or contains(crf9c_poprojectname,'"+ev+"')")).then(function(j){var dd=$("jdd");var a=j.value||[];dd.innerHTML=a.length?a.map(function(x){return '<div data-id="'+x.crf9c_jobid+'" data-n="'+esc(x.crf9c_jobnumber)+'" data-t="'+esc(x.crf9c_poprojectname||"")+'"><b>'+esc(x.crf9c_jobnumber)+'</b> &nbsp;'+esc(x.crf9c_poprojectname||"")+'</div>'}).join(""):'<div style="cursor:default;color:#777">No jobs found</div>';dd.style.display="block"}).catch(function(e){err(e.message)})}
+$("jdd").addEventListener("click",function(e){var d=e.target.closest("div[data-id]");if(!d)return;$("jdd").style.display="none";pickJob({id:d.getAttribute("data-id"),num:d.getAttribute("data-n"),name:d.getAttribute("data-t")})});
+
+function pickJob(j){S.job=j;S.sel={};$("jq").value=j.num+" - "+j.name;$("sub").textContent="Job "+j.num+" - "+j.name;ls("apexbom.job",JSON.stringify(j));load()}
+
+/* ---------- load ---------- */
+function load(){err("");var jid=S.job.id,my=++S.seq;
+ return Promise.all([
+  J("crf9c_boms?$select=crf9c_bomid,crf9c_newcolumn,crf9c_skidtag,crf9c_skiddescription,crf9c_revision,crf9c_bomdate,crf9c_bomtype&$filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0")+"&$orderby=crf9c_newcolumn asc&$top=500"),
+  J("crf9c_bomlineitems?$select=crf9c_bomlineitemid,_crf9c_bom_value,crf9c_newcolumn,crf9c_item_number,crf9c_description,crf9c_modelnumber,crf9c_manufacturer,crf9c_qty,crf9c_purchased_qty,crf9c_purchase_status,crf9c_po_numbers,crf9c_tagnumbers,crf9c_est_lead_days,crf9c_forecast_date,crf9c_multicomponent,crf9c_thirdpartyprocesses,crf9c_tp_pmi_done,crf9c_tp_coating_done,crf9c_tp_galv_done,crf9c_tp_mach_done&$filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0")+"&$top=5000"),
+  J("crf9c_purchaselineitems?$select=_crf9c_bomlineitem_value,_crf9c_po_value,crf9c_qty,crf9c_qtyreceived,crf9c_status,crf9c_estdeliverydate,crf9c_promiseddate,crf9c_partnumber,crf9c_description&$filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and _crf9c_bomlineitem_value ne null and statecode eq 0")+"&$top=5000"),
+  J("crf9c_purchases?$select=crf9c_purchaseid,crf9c_newcolumn,crf9c_postage&$filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0")+"&$top=5000"),
+  J("crf9c_purchaserequisitions?$select=crf9c_purchaserequisitionid,_crf9c_bomlineitem_value,_crf9c_po_value,crf9c_status,crf9c_batch,crf9c_qty,crf9c_requesteddate,crf9c_quotefile_name,createdon,crf9c_leaddays&$filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0")+"&$orderby=createdon desc&$top=2000",{headers:{Prefer:'odata.include-annotations="*"'}})
+ ]).then(function(r){if(my!==S.seq)return;
+  S.boms=r[0].value||[];S.lines=r[1].value||[];S.plis=r[2].value||[];S.pos={};(r[3].value||[]).forEach(function(p){S.pos[p.crf9c_purchaseid]=p});S.reqs=r[4].value||[];
+  var bm={};S.boms.forEach(function(b){bm[b.crf9c_bomid]=b});S.bm=bm;
+  var saved=null;try{saved=JSON.parse(ls("apexbom.types")||"null")}catch(e){}
+  S.types={};var present={};S.boms.forEach(function(b){present[b.crf9c_bomtype==null?OFF:b.crf9c_bomtype]=1});
+  Object.keys(present).forEach(function(t){S.types[t]=saved?(saved[t]!==undefined?!!saved[t]:+t===OFF):(+t===OFF)});
+  if(!Object.keys(S.types).some(function(t){return S.types[t]})&&Object.keys(S.types).length)S.types[Object.keys(S.types)[0]]=true;
+  S.bomsOn={};S.boms.forEach(function(b){S.bomsOn[b.crf9c_bomid]=true});if(S.focusBom){var fb=S.boms.filter(function(x){return String(x.crf9c_newcolumn||"").toUpperCase()===S.focusBom})[0];if(fb){S.boms.forEach(function(x){S.bomsOn[x.crf9c_bomid]=(x===fb)});var ft=fb.crf9c_bomtype==null?OFF:fb.crf9c_bomtype;S.types[ft]=true;}S.focusBom=null;}
+  $("empty").style.display="none";$("main").style.display="block";derive();render()
+ }).catch(function(e){err("Could not load this job's BOM. "+e.message)})}
+
+var TPN=[[241490000,"PMI testing","crf9c_tp_pmi_done"],[241490001,"Coating","crf9c_tp_coating_done"],[241490002,"Galvanizing","crf9c_tp_galv_done"],[241490003,"Machining","crf9c_tp_mach_done"]];
+function tpReq(l){var v=l.crf9c_thirdpartyprocesses;if(v===null||v===undefined||v==="")return[];return String(v).split(",").map(function(x){return +x.trim()})}
+function tpList(l){var r=tpReq(l);return TPN.filter(function(t){return r.indexOf(t[0])>-1}).map(function(t){var d=l[t[2]];return{v:t[0],n:t[1],f:t[2],done:d?String(d).slice(0,10):""}})}
+function tpOpen(l,v){return tpList(l).some(function(t){return t.done===""&&(v===undefined||t.v===v)})}
+function tpHtml(l){var a=tpList(l),h="";if(a.length)h='<div class="small tpc"><b>3rd party:</b> '+a.map(function(t){return '<span class="tpp '+(t.done?"d":"o")+'">'+esc(t.n)+(t.done?" done "+esc(fd(t.done)):" - open")+'</span>'}).join(" ")+'</div>';return h+'<div><button class="mcb" data-tp="'+l.crf9c_bomlineitemid+'">'+(a.length?"Edit outside processes":"Outside processes")+'</button></div>'}
+function tpDlg(ids){var ls=ids.map(function(id){return S.lines.filter(function(l){return l.crf9c_bomlineitemid===id})[0]}).filter(Boolean);if(!ls.length)return;var one=ls.length===1,l0=ls[0];var cur=one?tpList(l0):[];
+ var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+ ov.innerHTML='<div style="background:#fff;border-radius:10px;max-width:520px;width:100%;padding:18px;font-family:inherit"><h3 style="margin:0 0 4px">Outside processes</h3><div class="small" style="margin-bottom:10px">'+(one?esc(l0.crf9c_newcolumn||"")+" - "+esc(l0.crf9c_description||""):ls.length+" items selected. Ticked processes are added to every item; completion dates are not changed.")+'</div>'+TPN.map(function(t,i){var c=cur.filter(function(x){return x.v===t[0]})[0];return '<div class="row" style="margin:6px 0;gap:10px"><label style="min-width:150px"><input type="checkbox" class="tpk" data-i="'+i+'"'+(c?" checked":"")+'> '+t[1]+'</label>'+(one?'<span class="small">Completed</span><input type="date" class="f tpd" data-i="'+i+'" style="max-width:160px" value="'+(c&&c.done?c.done:"")+'">':'')+'</div>'}).join("")+'<div class="small" id="tpErr" style="color:#b91c1c;min-height:16px"></div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn" id="tpX">Cancel</button><button class="btn primary" id="tpGo">Save</button></div></div>';
+ document.body.appendChild(ov);
+ ov.querySelector("#tpX").onclick=function(){ov.remove()};
+ ov.querySelector("#tpGo").onclick=function(){var chk=[].map.call(ov.querySelectorAll(".tpk"),function(c){return c.checked});
+  var jobs=ls.map(function(l){var set=tpReq(l);var patch={};
+   TPN.forEach(function(t,i){var on=chk[i];if(one){var d=ov.querySelector('.tpd[data-i="'+i+'"]').value;if(!on){set=set.filter(function(v){return v!==t[0]});patch[t[2]]=null}else{if(set.indexOf(t[0])<0)set.push(t[0]);patch[t[2]]=d||null}}else if(on&&set.indexOf(t[0])<0)set.push(t[0])});
+   patch.crf9c_thirdpartyprocesses=set.length?set.sort().join(","):null;
+   return J("crf9c_bomlineitems("+l.crf9c_bomlineitemid+")",{method:"PATCH",body:JSON.stringify(patch)}).then(function(){Object.keys(patch).forEach(function(k){l[k]=patch[k]})})});
+  Promise.all(jobs).then(function(){ov.remove();derive();render();toast("Saved",1500)}).catch(function(e){ov.querySelector("#tpErr").textContent="Could not save: "+e.message})}}
+function tpApply(items){var vs=[].map.call(document.querySelectorAll("#rqdlg .rq-tp:checked"),function(c){return +c.value});if(!vs.length)return "";
+ items.forEach(function(l){var set=tpReq(l);vs.forEach(function(v){if(set.indexOf(v)<0)set.push(v)});var val=set.sort().join(",");J("crf9c_bomlineitems("+l.crf9c_bomlineitemid+")",{method:"PATCH",body:JSON.stringify({crf9c_thirdpartyprocesses:val})}).then(function(){l.crf9c_thirdpartyprocesses=val}).catch(function(){})});
+ return "3rd party processes needed: "+TPN.filter(function(t){return vs.indexOf(t[0])>-1}).map(function(t){return t[1]}).join(", ")}
+async function pmiHeats(lines){var jid=S.job.crf9c_jobid||S.job.id;var Dl=String.fromCharCode(36);
+ var pl=((await J("crf9c_purchaselineitems?"+Dl+"select=crf9c_partnumber,_crf9c_bomlineitem_value,crf9c_status&"+Dl+"filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0")+"&"+Dl+"top=5000")).value||[]).filter(function(p){return p.crf9c_status===OFF||p.crf9c_status===241490001});
+ var nk=function(x){return String(x||"").replace(/\s+/g,"").toUpperCase()};var byPn={},tgt={};
+ function add(pid,bid,via){var a=tgt[pid]=tgt[pid]||[];if(!a.some(function(z){return z[0]===bid}))a.push([bid,via])}
+ pl.forEach(function(p){if(p._crf9c_bomlineitem_value)add(p.crf9c_purchaselineitemid,p._crf9c_bomlineitem_value,false);else if(nk(p.crf9c_partnumber))(byPn[nk(p.crf9c_partnumber)]=byPn[nk(p.crf9c_partnumber)]||[]).push(p)});
+ lines.forEach(function(l){var k=nk(l.crf9c_modelnumber);if(k&&byPn[k])byPn[k].forEach(function(p){add(p.crf9c_purchaselineitemid,l.crf9c_bomlineitemid,true)})});
+ var ids=Object.keys(tgt),out={};
+ for(var i=0;i<ids.length;i+=30){var ch=ids.slice(i,i+30);var f="statecode eq 0 and crf9c_numbertype eq 241490001 and ("+ch.map(function(x){return "_crf9c_polineitem_value eq "+x}).join(" or ")+")";
+  var r=await J("crf9c_receiverlineitemses?"+Dl+"select=crf9c_number,crf9c_qtyreceived,crf9c_line_status,_crf9c_polineitem_value&"+Dl+"filter="+encodeURIComponent(f)+"&"+Dl+"top=5000");
+  (r.value||[]).forEach(function(x){if(x.crf9c_line_status===241490001||x.crf9c_line_status===241490002)return;var h=String(x.crf9c_number||"").trim();if(!h)return;
+   (tgt[x._crf9c_polineitem_value]||[]).forEach(function(t){var o=out[t[0]]=out[t[0]]||{};var k=h.toUpperCase();var e=o[k]=o[k]||{h:h,q:0,via:t[1]};e.q+=num(x.crf9c_qtyreceived);if(!t[1])e.via=false})})}
+ return out}
+async function pmiPoRows(){var Dl=String.fromCharCode(36),jid=S.job.id;
+ var pl=((await J("crf9c_purchaselineitems?"+Dl+"select=crf9c_newcolumn,crf9c_partnumber,crf9c_description,crf9c_qty,crf9c_qtyreceived,crf9c_status&"+Dl+"filter="+encodeURIComponent("_crf9c_job_value eq "+jid+" and statecode eq 0 and crf9c_pmi_required eq true and _crf9c_bomlineitem_value eq null")+"&"+Dl+"top=5000")).value||[]).filter(function(p){return p.crf9c_status===OFF||p.crf9c_status===241490001});
+ var by={};for(var i=0;i<pl.length;i+=30){var ch=pl.slice(i,i+30);var f="statecode eq 0 and crf9c_numbertype eq 241490001 and ("+ch.map(function(x){return "_crf9c_polineitem_value eq "+x.crf9c_purchaselineitemid}).join(" or ")+")";
+  var r=await J("crf9c_receiverlineitemses?"+Dl+"select=crf9c_number,crf9c_qtyreceived,crf9c_line_status,_crf9c_polineitem_value&"+Dl+"filter="+encodeURIComponent(f)+"&"+Dl+"top=5000");
+  (r.value||[]).forEach(function(x){if(x.crf9c_line_status===241490001||x.crf9c_line_status===241490002)return;var h=String(x.crf9c_number||"").trim();if(!h)return;var o=by[x._crf9c_polineitem_value]=by[x._crf9c_polineitem_value]||{};var k=h.toUpperCase();var e=o[k]=o[k]||{h:h,q:0,via:false};e.q+=num(x.crf9c_qtyreceived)})}
+ return pl.map(function(p){return{item:p.crf9c_newcolumn||"",desc:String(p.crf9c_description||"").replace(/\s*Documents Required[\s\S]*$/i,"").replace(/\n\s*\n/g,"\n").trim(),sub:p.crf9c_partnumber||"",need:num(p.crf9c_qty),rcv:num(p.crf9c_qtyreceived),hm:by[p.crf9c_purchaselineitemid]||{}}})}
+async function pmiPdf(){await dsAssets();var P=window.PDFLib,rgb=P.rgb;var v=241490000;
+ var lines=dsAllLines().filter(function(l){return tpOpen(l,v)});var extra=await pmiPoRows();
+ if(!lines.length&&!extra.length)throw new Error("Nothing is waiting for PMI testing on the BOMs shown.");
+ var heats=await pmiHeats(lines);
+ var rowsA=lines.map(function(l){var mm=[l.crf9c_manufacturer,l.crf9c_modelnumber].filter(Boolean).join(" - ")+(l.crf9c_tagnumbers?"  "+l.crf9c_tagnumbers:"");return{item:l.crf9c_newcolumn||"",desc:String(l.crf9c_description||"").replace(/\s*Documents Required[\s\S]*$/i,"").replace(/\n\s*\n/g,"\n").trim(),sub:mm,need:l._need,rcv:l._recvd||0,hm:heats[l.crf9c_bomlineitemid]||{}}});
+ var doc=await P.PDFDocument.create();doc.registerFontkit(window.fontkit);
+ var F=await doc.embedFont(dsU8(window.APEXFonts["400"]),{subset:true}),B=await doc.embedFont(dsU8(window.APEXFonts["600"]),{subset:true});
+ var logo=null;try{var lr=await fetch("/WebResources/crf9c_/img/apex-po-logo.png");if(lr.ok)logo=await doc.embedPng(await lr.arrayBuffer())}catch(e){}
+ var INK=rgb(.11,.15,.2),MUT=rgb(.4,.45,.52),LN=rgb(.8,.83,.87),SH=rgb(.93,.95,.97),NAVY=rgb(.07,.13,.27),RED=rgb(.75,.12,.12),GRN=rgb(.08,.5,.24);
+ var W=792,Hh=612,M=36,CW=W-2*M,pages=[],pg,y;
+ var cols=[["Item",62],["Description",208],["Qty",32],["Received",46],["Heats",34],["Heat numbers received (qty)",224],["Shots / result",114]];
+ function tx(t,x,yy,size,font,color){pg.drawText(String(t==null?"":t).replace(/[\u0000-\u001f]/g," "),{x:x,y:Hh-yy-size,size:size,font:font,color:color||INK})}
+ var dstr=fd(today());
+ function headerRow(){var x=M;pg.drawRectangle({x:M,y:Hh-y-16,width:CW,height:16,color:SH});cols.forEach(function(c){tx(c[0],x+4,y+4,8,B,MUT);x+=c[1]});y+=16}
+ var all=rowsA.concat(extra),tH=0,noH=0;all.forEach(function(r){var h=Object.keys(r.hm).length;tH+=h;if(!h)noH++});
+ function newPage(first){pg=doc.addPage([W,Hh]);pages.push(pg);y=M;
+  pg.drawRectangle({x:0,y:Hh-62,width:W,height:62,color:NAVY});if(logo){var hh=30,ww=logo.width*hh/logo.height;pg.drawImage(logo,{x:M,y:Hh-M-hh+8,width:ww,height:hh})}
+  tx("PMI CALLOUT LIST",M+120,M-14,16,B,rgb(1,1,1));
+  tx("Job "+S.job.num+(S.job.name?" - "+S.job.name:""),M+120,M+8,10,F,rgb(1,1,1));
+  tx(dstr,W-M-F.widthOfTextAtSize(dstr,9),M-8,9,F,rgb(1,1,1));tx("PMI testing",W-M-B.widthOfTextAtSize("PMI testing",11),M+4,11,B,rgb(1,1,1));
+  y=M+36;if(first){tx(all.length+" item"+(all.length===1?"":"s")+" requiring PMI   -   "+tH+" heat number"+(tH===1?"":"s")+" received   -   "+noH+" item"+(noH===1?"":"s")+" with no heat received yet",M,y,10,B,INK);y+=14;tx("Sample size is set per project and is not calculated here. Heats are those recorded at receiving (rejected and replaced receipts excluded). * = matched by part number (PO line not linked to this BOM item).",M,y,7.5,F,MUT);y+=18}headerRow()}
+ function room(h){if(y+h>Hh-M-22){newPage(false)}}
+ function band(t){room(40);pg.drawRectangle({x:M,y:Hh-y-18,width:CW,height:18,color:rgb(.88,.91,.96)});tx(t,M+4,y+4,9,B,NAVY);y+=18}
+ function drawRow(r){var x=M;var hm=r.hm,hk=Object.keys(hm).sort();
+  var desc=dsWrap(r.desc,F,8,cols[1][1]-8);var sub=r.sub?dsWrap(r.sub,F,7,cols[1][1]-8):[];var itl=dsWrap(r.item,B,8,cols[0][1]-8);
+  var ht=hk.length?dsWrap(hk.map(function(k){return hm[k].h+(hm[k].via?"*":"")+" ("+hm[k].q+")"}).join(",  "),F,8,cols[5][1]-8):[];
+  var nl=Math.max(desc.length+sub.length*.85,itl.length,ht.length||1,2);var rh=nl*10.5+8;room(rh+2);var yy=y+4;
+  itl.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,B)});x+=cols[0][1];
+  desc.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F)});sub.forEach(function(q,i){tx(q,x+4,yy+desc.length*10.5+i*9,7,F,MUT)});x+=cols[1][1];
+  tx(String(r.need),x+4,yy,8,F);x+=cols[2][1];
+  tx(String(r.rcv),x+4,yy,8,F,r.rcv>=r.need?GRN:(r.rcv>0?INK:MUT));x+=cols[3][1];
+  tx(String(hk.length),x+4,yy,8,B,hk.length?INK:RED);x+=cols[4][1];
+  if(ht.length)ht.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F)});else tx(r.rcv>0?"No heat number recorded":"Nothing received yet",x+4,yy,8,F,r.rcv>0?RED:MUT);x+=cols[5][1];
+  pg.drawLine({start:{x:x+4,y:Hh-yy-14},end:{x:x+cols[6][1]-6,y:Hh-yy-14},thickness:.4,color:LN});
+  y+=rh;pg.drawLine({start:{x:M,y:Hh-y},end:{x:M+CW,y:Hh-y},thickness:.4,color:LN})}
+ newPage(true);
+ if(rowsA.length&&extra.length)band("BOM items requiring PMI");
+ rowsA.forEach(drawRow);
+ if(extra.length){band("PO lines marked PMI required that are not on a BOM");extra.forEach(drawRow)}
+ pages.forEach(function(p,i){p.drawText("Generated from SiteLap Blue on "+dstr+"      Page "+(i+1)+" of "+pages.length,{x:M,y:M-14,size:7,font:F,color:MUT})});
+ return await doc.save()}
+async function tpPdf(v){if(v===241490000)return pmiPdf();await dsAssets();var P=window.PDFLib,rgb=P.rgb;var nm=TPN.filter(function(t){return t[0]===v})[0][1];
+ var lines=dsAllLines().filter(function(l){return tpOpen(l,v)});if(!lines.length)throw new Error("Nothing is waiting for "+nm+" on the BOMs shown.");
+ var doc=await P.PDFDocument.create();doc.registerFontkit(window.fontkit);
+ var F=await doc.embedFont(dsU8(window.APEXFonts["400"]),{subset:true}),B=await doc.embedFont(dsU8(window.APEXFonts["600"]),{subset:true});
+ var logo=null;try{var lr=await fetch("/WebResources/crf9c_/img/apex-po-logo.png");if(lr.ok)logo=await doc.embedPng(await lr.arrayBuffer())}catch(e){}
+ var INK=rgb(.11,.15,.2),MUT=rgb(.4,.45,.52),LN=rgb(.8,.83,.87),SH=rgb(.93,.95,.97),NAVY=rgb(.07,.13,.27);
+ var W=792,Hh=612,M=36,CW=W-2*M,pages=[],pg,y;
+ var cols=[["Item",70],["Description",262],["Qty",36],["Tag / model",150],["Material status",96],["Sent / returned",106]];
+ function tx(t,x,yy,size,font,color){pg.drawText(String(t==null?"":t).replace(/[\u0000-\u001f]/g," "),{x:x,y:Hh-yy-size,size:size,font:font,color:color||INK})}
+ var dstr=fd(today());
+ function headerRow(){var x=M;pg.drawRectangle({x:M,y:Hh-y-16,width:CW,height:16,color:SH});cols.forEach(function(c){tx(c[0],x+4,y+4,8,B,MUT);x+=c[1]});y+=16}
+ function newPage(first){pg=doc.addPage([W,Hh]);pages.push(pg);y=M;
+  pg.drawRectangle({x:0,y:Hh-62,width:W,height:62,color:NAVY});if(logo){var hh=30,ww=logo.width*hh/logo.height;pg.drawImage(logo,{x:M,y:Hh-M-hh+8,width:ww,height:hh})}
+  tx("OUTSIDE PROCESS SEND-OUT LIST",M+120,M-14,16,B,rgb(1,1,1));
+  tx("Job "+S.job.num+(S.job.name?" - "+S.job.name:""),M+120,M+8,10,F,rgb(1,1,1));
+  tx(dstr,W-M-F.widthOfTextAtSize(dstr,9),M-8,9,F,rgb(1,1,1));tx(nm,W-M-B.widthOfTextAtSize(nm,11),M+4,11,B,rgb(1,1,1));
+  y=M+36;if(first){tx(lines.length+" item"+(lines.length===1?"":"s")+" waiting for "+nm,M,y,10,B,INK);y+=22}headerRow()}
+ function room(h){if(y+h>Hh-M-22){newPage(false)}}
+ newPage(true);
+ lines.forEach(function(l){var x=M;var b=S.bm[l._crf9c_bom_value]||{};
+  var desc=dsWrap(l.crf9c_description||"",F,8,cols[1][1]-8);var mm=[l.crf9c_manufacturer,l.crf9c_modelnumber].filter(Boolean).join(" - ");var tg=dsWrap((mm?mm+"  ":"")+(l.crf9c_tagnumbers||""),F,7.5,cols[3][1]-8);var itl=dsWrap(l.crf9c_newcolumn||"",B,8,cols[0][1]-8);
+  var oth=tpList(l).filter(function(t){return t.v!==v}).map(function(t){return t.n+(t.done?" (done)":"")});var ol=oth.length?dsWrap("Also: "+oth.join(", "),F,7,cols[1][1]-8):[];
+  var nl=Math.max(desc.length+ol.length*.9,tg.length,itl.length,2);var rh=nl*10.5+8;room(rh+2);var yy=y+4;
+  itl.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,B)});x+=cols[0][1];
+  desc.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F)});ol.forEach(function(q,i){tx(q,x+4,yy+desc.length*10.5+i*9,7,F,MUT)});x+=cols[1][1];
+  tx(String(l._need),x+4,yy,8,F);x+=cols[2][1];
+  tg.forEach(function(q,i){tx(q,x+4,yy+i*10,7.5,F)});x+=cols[3][1];
+  tx(stageInfo(l)[1],x+4,yy,8,F);x+=cols[4][1];
+  pg.drawLine({start:{x:x+4,y:Hh-yy-14},end:{x:x+cols[5][1]-6,y:Hh-yy-14},thickness:.4,color:LN});
+  y+=rh;pg.drawLine({start:{x:M,y:Hh-y},end:{x:M+CW,y:Hh-y},thickness:.4,color:LN})});
+ pages.forEach(function(p,i){p.drawText("Generated from SiteLap Blue on "+dstr+"      Page "+(i+1)+" of "+pages.length,{x:M,y:M-14,size:7,font:F,color:MUT})});
+ return await doc.save()}
+function tpSend(){var v=+String(S.tpf).slice(1);var bs=document.getElementById("bSend");bs.disabled=true;bs.textContent="Building...";
+ tpPdf(v).then(function(bytes){var nm=TPN.filter(function(t){return t[0]===v})[0][1];var url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));var el=document.createElement("a");el.href=url;el.download="Job "+S.job.num+" - "+nm+" send-out list - "+today()+".pdf";document.body.appendChild(el);el.click();setTimeout(function(){el.remove();URL.revokeObjectURL(url)},3000)}).catch(function(e){err(e.message)}).then(function(){bs.disabled=false;bs.textContent="Send-out list PDF"})}
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-tp]");if(b){tpDlg([b.getAttribute("data-tp")]);return}if(e.target.closest("#bTp")){tpDlg(Object.keys(S.sel));return}if(e.target.closest("#bSend"))tpSend()});
+document.addEventListener("change",function(e){if(e.target.id==="tpf"){S.tpf=e.target.value;var bs=document.getElementById("bSend");if(bs)bs.style.display=/^o/.test(S.tpf)?"":"none";render()}});
+function compStage(P){var r=5;P.forEach(function(x){var k=x.st==="rec"?5:x.st==="ord"?4:3;if(k<r)r=k});return r===5?"rec":r===4?"ord":"po"}
+function partsHtml(l){var p=l._parts||[],h="";var on=p.length>1||l.crf9c_multicomponent;if(on){h='<div class="parts"><div class="small"><b>'+(l.crf9c_multicomponent?"Set - complete when every line is received":"Bought on "+p.length+" PO lines")+'</b></div>'+p.map(function(x){var lab=x.st==="rec"?"Received":x.st==="ord"?"Ordered":"On PO (draft)";return '<div class="small prt"><b>'+esc(x.po)+'</b> - '+esc(x.qty)+' x '+esc((x.pn?x.pn+" ":"")+(x.desc||""))+' <span class="pt '+x.st+'">'+lab+(x.st!=="rec"&&x.rcv>0?" ("+esc(x.rcv)+" of "+esc(x.qty)+")":"")+'</span>'+(x.est&&x.st!=="rec"?" - due "+esc(fd(x.est)):"")+'</div>'}).join("")+'</div>'}
+ if(p.length>1)h+='<div><button class="mcb" data-mc="'+l.crf9c_bomlineitemid+'">'+(l.crf9c_multicomponent?"Not a set":"Treat as a set")+'</button></div>';return h}
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-mc]");if(!b)return;var id=b.getAttribute("data-mc");var l=S.lines.filter(function(x){return x.crf9c_bomlineitemid===id})[0];saveLine(id,{crf9c_multicomponent:!(l&&l.crf9c_multicomponent)})});
+function derive(){
+ var pl={};S.plis.forEach(function(p){var k=p._crf9c_bomlineitem_value;(pl[k]=pl[k]||[]).push(p)});
+ var rq={};S.reqs.forEach(function(r){if(r.crf9c_status===241490004||r.crf9c_status===241490006)return;var k=r._crf9c_bomlineitem_value;(rq[k]=rq[k]||[]).push(r)});
+ var t=today();
+ S.lines.forEach(function(l){
+  var id=l.crf9c_bomlineitemid,need=num(l.crf9c_qty),got=num(l.crf9c_purchased_qty),live=(pl[id]||[]).filter(function(p){return p.crf9c_status===OFF||p.crf9c_status===241490001});
+  var recvd=0,anyOrdered=false,anyDraft=false,est=null,pos={};
+  live.forEach(function(p){recvd+=num(p.crf9c_qtyreceived);var po=S.pos[p._crf9c_po_value];if(po){pos[po.crf9c_newcolumn]=1;if(po.crf9c_postage>=241490002&&po.crf9c_postage<=241490003)anyOrdered=true;else anyDraft=true}
+   if(num(p.crf9c_qtyreceived)<num(p.crf9c_qty)){var d=p.crf9c_promiseddate||p.crf9c_estdeliverydate;if(d&&(!est||d>est))est=d}});
+  var cq=0,cn={},cOrd=false,cDraft=false;S.reqs.forEach(function(r){if(r.crf9c_status===241490004&&r._crf9c_bomlineitem_value===id&&r._crf9c_po_value){var cpo=S.pos[r._crf9c_po_value];if(cpo){cq+=num(r.crf9c_qty);cn[cpo.crf9c_newcolumn]=1;if(cpo.crf9c_postage>=241490002&&cpo.crf9c_postage<=241490003)cOrd=true;else cDraft=true;}}});
+  l._covered=false;if(cq>0&&got<need){got=Math.min(need,got+cq);for(var cp in cn)pos[cp]=1;if(cOrd)anyOrdered=true;else if(cDraft)anyDraft=true;l._covered=true;}
+  l._need=need;l._got=got;l._left=Math.max(0,need-got);l._recvd=recvd;l._reqs=rq[id]||[];l._parts=live.map(function(p){var po=S.pos[p._crf9c_po_value]||{};var q=num(p.crf9c_qty),rv=num(p.crf9c_qtyreceived);var ord=po.crf9c_postage>=241490002&&po.crf9c_postage<=241490003;var dsc=String(p.crf9c_description||"").replace(/\s*Documents Required.*$/i,"").replace(/\s*BOM Reference.*$/i,"").trim();var pn0=p.crf9c_partnumber||"";return{po:po.crf9c_newcolumn||"",pn:(pn0&&dsc.indexOf(pn0)>-1)?"":pn0,desc:dsc,qty:q,rcv:rv,st:(q>0&&rv>=q)?"rec":(ord?"ord":"po"),est:(rv<q)?String(p.crf9c_promiseddate||p.crf9c_estdeliverydate||"").slice(0,10):""}});l._parts.forEach(function(x){if(!x.po)x.po=Object.keys(pos).join(", ")||l.crf9c_po_numbers||""});
+  var st="none";
+  if(got>0&&need>0&&recvd>=need)st="rec";
+  else if(got>0&&(anyOrdered&&got>=need))st="ord";
+  else if(got>0&&got>=need)st="po";
+  else if(got>0)st="part";
+  else if(l._reqs.length)st="req";
+  if(l.crf9c_multicomponent&&l._parts.length>1)st=compStage(l._parts);l._stage=st;l._posn=Object.keys(pos).join(", ")||l.crf9c_po_numbers||"";
+  /* forecast: manual wins, then PO date, then lead time from the request date (or today) */
+  var f=null,src="";
+  if(st==="rec"){f=null;src=""}
+  else if(l.crf9c_forecast_date){f=String(l.crf9c_forecast_date).slice(0,10);src="Manual"}
+  else if(est){f=String(est).slice(0,10);src="From PO "+(l._posn||"")}
+  else if(l.crf9c_est_lead_days!=null){var base=today(),rd=l._reqs[0]&&l._reqs[0].crf9c_requesteddate;if(rd)base=String(rd).slice(0,10);f=addDays(base,+l.crf9c_est_lead_days);src=rd?"Lead time from request "+fd(base):"Lead time from today"}
+  l._fc=f;l._fcsrc=src;l._late=!!(f&&f<t&&st!=="rec");
+  l._bom=S.bm[l._crf9c_bom_value]||{};
+ });
+}
+
+/* ---------- render ---------- */
+function stageInfo(l){var s=l._stage;
+ if(s==="rec")return ['p-rec','Received'];
+ if(s==="ord")return ['p-ord','Ordered'];
+ if(s==="po")return ['p-po','On a PO (draft)'];
+ if(s==="part")return ['p-part','Partly on PO'];
+ if(s==="req")return ['p-req','Requested'];
+ return ['p-n','Not purchased']}
+function dsLoad(u){return new Promise(function(res,rej){var e=document.createElement('script');e.src=u;e.onload=res;e.onerror=function(){rej(new Error(u.split('/').pop()+' did not load'))};document.head.appendChild(e)})}
+async function dsAssets(){var need=[];if(!window.PDFLib)need.push(dsLoad(LIBP+'pdf-lib.min.js'));if(!window.fontkit)need.push(dsLoad(LIBP+'fontkit.umd.min.js'));['400','600'].forEach(function(w){if(!(window.APEXFonts&&window.APEXFonts[w]))need.push(dsLoad(LIBP+'inter-'+w+'.js'))});await Promise.all(need)}
+function dsU8(b){var t=atob(b),u=new Uint8Array(t.length);for(var i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}
+function dsWrap(t,font,size,w){var out=[];String(t==null?'':t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').split(/\r?\n/).forEach(function(par){var line='';par.split(/\s+/).forEach(function(word){if(!word)return;while(font.widthOfTextAtSize(word,size)>w){var k=word.length-1;while(k>1&&font.widthOfTextAtSize(word.slice(0,k),size)>w)k--;if(line){out.push(line);line=''}out.push(word.slice(0,k));word=word.slice(k)}var tr=line?line+' '+word:word;if(font.widthOfTextAtSize(tr,size)<=w)line=tr;else{out.push(line);line=word}});out.push(line)});return out.length?out:['']}
+function dsAllLines(){return S.lines.filter(function(l){var b=S.bm[l._crf9c_bom_value]||{};var ty=b.crf9c_bomtype==null?OFF:b.crf9c_bomtype;return S.types[ty]&&S.bomsOn[l._crf9c_bom_value]})}
+function dsCust(st){return st==='rec'?'Received':st==='ord'||st==='po'||st==='part'?'On order':st==='req'?'In procurement':'Not yet ordered'}
+async function dsPdf(aud,scope){
+ await dsAssets();var P=window.PDFLib,rgb=P.rgb;var cust=aud==='customer';
+ var lines=scope==='all'?dsAllLines():visibleLines();if(!lines.length)throw new Error('There are no lines to report on with the current selection.');
+ var doc=await P.PDFDocument.create();doc.registerFontkit(window.fontkit);
+ var F=await doc.embedFont(dsU8(window.APEXFonts['400']),{subset:true}),B=await doc.embedFont(dsU8(window.APEXFonts['600']),{subset:true});
+ var logo=null;try{var lr=await fetch('/WebResources/crf9c_/img/apex-po-logo.png');if(lr.ok)logo=await doc.embedPng(await lr.arrayBuffer())}catch(e){}
+ var INK=rgb(.11,.15,.2),MUT=rgb(.4,.45,.52),LN=rgb(.8,.83,.87),SH=rgb(.93,.95,.97),NAVY=rgb(.07,.13,.27),RED=rgb(.75,.12,.12);
+ var COL={rec:rgb(.08,.5,.24),ord:rgb(.1,.35,.7),po:rgb(.7,.45,.05),part:rgb(.7,.45,.05),req:rgb(.45,.3,.7),none:rgb(.45,.48,.52)};
+ var W=792,Hh=612,M=36,CW=W-2*M;var pages=[],pg=null,y=0;
+ var cols=cust?[['Item',95],['Description',335],['Qty',55],['Status',115],['Expected',120]]:[['Item',82],['Description',232],['Qty',38],['On PO',40],['Recd',40],['Status',84],['PO #',100],['Expected',104]];
+ function tx(t,x,yy,size,font,color){pg.drawText(String(t==null?'':t).replace(/[\u0000-\u001f]/g,' '),{x:x,y:Hh-yy-size,size:size,font:font,color:color||INK})}
+ var dt=new Date();var dstr=fd(dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2));
+ function headerRow(){var x=M;pg.drawRectangle({x:M,y:Hh-y-16,width:CW,height:16,color:SH});cols.forEach(function(c){tx(c[0],x+4,y+4,8,B,MUT);x+=c[1]});y+=16}
+ function newPage(first){pg=doc.addPage([W,Hh]);pages.push(pg);y=M;
+  pg.drawRectangle({x:0,y:Hh-62,width:W,height:62,color:NAVY});if(logo){var hh=30,ww=logo.width*hh/logo.height;pg.drawImage(logo,{x:M,y:Hh-M-hh+8,width:ww,height:hh})}
+  tx('DELIVERY STATUS REPORT',M+120,M-14,16,B,rgb(1,1,1));
+  tx('Job '+S.job.num+(S.job.name?' - '+S.job.name:''),M+120,M+8,10,F,rgb(1,1,1));
+  var rt=dstr;tx(rt,W-M-F.widthOfTextAtSize(rt,9),M-8,9,F,rgb(1,1,1));var rt2=cust?'Customer copy':'Internal';tx(rt2,W-M-B.widthOfTextAtSize(rt2,9),M+5,9,B,rgb(1,1,1));
+  y=M+36;if(!first)headerRow()}
+ function room(h){if(y+h>Hh-M-22){newPage(false);return true}return false}
+ newPage(true);
+ var cnt={rec:0,ord:0,po:0,part:0,req:0,none:0},late=0;lines.forEach(function(l){cnt[l._stage]=(cnt[l._stage]||0)+1;if(l._late)late++});
+ var tot=lines.length;var done=cnt.rec;
+ var sum=cust?[['Received',cnt.rec,COL.rec],['On order',cnt.ord+cnt.po+cnt.part,COL.ord],['In procurement',cnt.req,COL.req],['Not yet ordered',cnt.none,COL.none]]:[['Received',cnt.rec,COL.rec],['Ordered',cnt.ord,COL.ord],['On a PO (draft)',cnt.po+cnt.part,COL.po],['Requested',cnt.req,COL.req],['Not purchased',cnt.none,COL.none]].concat(late?[['Past forecast',late,RED]]:[]);
+ var bw=CW/sum.length;sum.forEach(function(s2,i){var x=M+i*bw;pg.drawRectangle({x:x+2,y:Hh-y-46,width:bw-4,height:46,color:SH});tx(String(s2[1]),x+10,y+6,18,B,s2[2]);tx(s2[0],x+10,y+30,8,F,MUT)});
+ y+=54;var pct=tot?Math.round(done*100/tot):0;tx(done+' of '+tot+' items received ('+pct+'%)',M,y,10,B,INK);y+=22;
+ headerRow();
+ var groups=[],gi={};lines.forEach(function(l){var k=l._crf9c_bom_value;if(!(k in gi)){gi[k]=groups.length;groups.push({b:S.bm[k]||{},ls:[]})}groups[gi[k]].ls.push(l)});
+ groups.forEach(function(g){
+  room(40);var t=bomLabel(g.b)+(g.b.crf9c_skidtag||g.b.crf9c_skiddescription?'  -  '+(g.b.crf9c_skidtag||g.b.crf9c_skiddescription):'');
+  pg.drawRectangle({x:M,y:Hh-y-18,width:CW,height:18,color:rgb(.88,.91,.96)});tx(t,M+4,y+4,9,B,NAVY);y+=18;
+  g.ls.forEach(function(l){
+   var x=M;var sub=[l.crf9c_manufacturer,l.crf9c_modelnumber].filter(Boolean).join(' - ');var tpl=tpList(l);if(tpl.length)sub+=(sub?'  |  ':'')+'3rd party: '+tpl.map(function(t){return t.n+(t.done?' done':' open')}).join(', ');
+   var desc=dsWrap(l.crf9c_description||'',F,8,cols[1][1]-8);var subl=sub?dsWrap(sub,F,7,cols[1][1]-8):[];
+   var stl=cust?dsCust(l._stage):stageInfo(l)[1];
+   var fcTxt=l._stage==='rec'?'Received':(l._fc?fd(l._fc)+(l._late&&!cust?' (late)':''):'No forecast yet');
+   var fcl=dsWrap(fcTxt,F,8,cols[cols.length-1][1]-8),fcs=(!cust&&l._fcsrc&&l._stage!=='rec')?dsWrap(l._fcsrc,F,6.5,cols[cols.length-1][1]-8):[];
+   var posl=cust?[]:dsWrap(l._posn||'',F,8,cols[6][1]-8);
+   var itl=dsWrap(l.crf9c_newcolumn||'',B,8,cols[0][1]-8);
+   var nl=Math.max(desc.length+subl.length*.9,itl.length,fcl.length+fcs.length*.85,posl.length,1);var rh=nl*10.5+8;
+   room(rh+2);
+   var yy=y+4;
+   itl.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,B)});x+=cols[0][1];
+   desc.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F)});subl.forEach(function(q,i){tx(q,x+4,yy+(desc.length)*10.5+i*9.5,7,F,MUT)});x+=cols[1][1];
+   tx(String(l._need),x+4,yy,8,F);x+=cols[2][1];
+   if(!cust){tx(String(l._got||0),x+4,yy,8,F);x+=cols[3][1];tx(String(l._recvd||0),x+4,yy,8,F);x+=cols[4][1]}
+   tx(stl,x+4,yy,8,B,(cust&&(l._stage==='po'||l._stage==='part'))?COL.ord:(COL[l._stage]||MUT));x+=cols[cust?3:5][1];
+   if(!cust){posl.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F)});x+=cols[6][1]}
+   fcl.forEach(function(q,i){tx(q,x+4,yy+i*10.5,8,F,(l._late&&!cust&&l._stage!=='rec')?RED:INK)});fcs.forEach(function(q,i){tx(q,x+4,yy+fcl.length*10.5+i*8.5,6.5,F,MUT)});
+   y+=rh;pg.drawLine({start:{x:M,y:Hh-y},end:{x:M+CW,y:Hh-y},thickness:.4,color:LN});(l._parts||[]).length>1&&(function(){var hd=(l.crf9c_multicomponent?'Set - every component must arrive':'Delivered on '+l._parts.length+' lines');room(11);tx(hd,M+cols[0][1]+12,y+2,7,B,MUT);y+=11;l._parts.forEach(function(p){var d=dsWrap('- '+(p.pn?p.pn+'  ':'')+(p.desc||''),F,7.5,cols[1][1]-16);var h=Math.max(d.length,1)*9.5+3;room(h);var x2=M+cols[0][1],y2=y+2;d.forEach(function(q,i){tx(q,x2+12,y2+i*9.5,7.5,F,MUT)});x2+=cols[1][1];tx(String(p.qty),x2+4,y2,7.5,F,MUT);x2+=cols[2][1];if(!cust){tx(String(p.qty),x2+4,y2,7.5,F,MUT);x2+=cols[3][1];tx(String(p.rcv),x2+4,y2,7.5,F,MUT);x2+=cols[4][1]}var lab=p.st==='rec'?'Received':(cust?'On order':(p.st==='ord'?'Ordered':'On a PO (draft)'));tx(lab,x2+4,y2,7.5,F,p.st==='rec'?COL.rec:(cust?COL.ord:(COL[p.st]||MUT)));x2+=cols[cust?3:5][1];if(!cust){tx(p.po,x2+4,y2,7.5,F,MUT);x2+=cols[6][1]}tx(p.st==='rec'?'Received':(p.est?fd(p.est):''),x2+4,y2,7.5,F,MUT);y+=h});y+=2})();})});
+ pages.forEach(function(p,i){var t='Generated from SiteLap Blue on '+dstr+(cust?'':'  -  internal: forecasts may be estimates')+'      Page '+(i+1)+' of '+pages.length;p.drawText(t,{x:M,y:M-14,size:7,font:F,color:MUT})});
+ return await doc.save()}
+function dsDialog(){var vis=visibleLines().length,all=dsAllLines().length;
+ var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:#fff;border-radius:10px;max-width:520px;width:100%;padding:18px;font-family:inherit"><h3 style="margin:0 0 4px">Delivery status PDF</h3><div class="small" style="margin-bottom:12px">Job '+esc(S.job.num)+(S.job.name?' - '+esc(S.job.name):'')+'</div>'+
+ '<div class="lbl">Who is it for</div><label style="display:block;margin:4px 0"><input type="radio" name="dsA" value="internal" checked> Internal - PO numbers, quantities on PO and received, forecast source, late flags</label><label style="display:block;margin:4px 0"><input type="radio" name="dsA" value="customer"> Customer - item, quantity, simple status and expected date only</label>'+
+ '<div class="lbl" style="margin-top:12px">What to include</div><label style="display:block;margin:4px 0"><input type="radio" name="dsS" value="screen" checked> What is on screen now ('+vis+' line'+(vis===1?'':'s')+', follows your BOM, stage and search filters)</label><label style="display:block;margin:4px 0"><input type="radio" name="dsS" value="all"> Every line of the BOMs selected above ('+all+' lines)</label>'+
+ '<div id="dsErr" style="color:#b00020;font-size:13px;margin-top:8px"></div><div style="text-align:right;margin-top:12px"><button class="btn" id="dsX">Cancel</button> <button class="btn primary" id="dsGo">Create PDF</button></div></div>';
+ document.body.appendChild(ov);var q=function(i){return ov.querySelector('#'+i)};q('dsX').onclick=function(){ov.remove()};
+ q('dsGo').onclick=async function(){var a=ov.querySelector('input[name="dsA"]:checked').value,sc=ov.querySelector('input[name="dsS"]:checked').value;q('dsGo').disabled=true;q('dsGo').textContent='Building...';q('dsErr').textContent='';
+  try{var bytes=await dsPdf(a,sc);var d=new Date();var iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);var url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));var el=document.createElement('a');el.href=url;el.download='Job '+S.job.num+' - Delivery Status'+(a==='customer'?' (Customer)':'')+' - '+iso+'.pdf';document.body.appendChild(el);el.click();setTimeout(function(){el.remove();URL.revokeObjectURL(url)},3000);ov.remove()}catch(e){q('dsErr').textContent=e.message;q('dsGo').disabled=false;q('dsGo').textContent='Create PDF'}}}
+var LIBP="/WebResources/crf9c_/lib/";
+document.addEventListener("click",function(e){if(e.target.closest("#bPdf"))dsDialog()});
+function visibleLines(){var q=S.q.trim().toLowerCase();
+ return S.lines.filter(function(l){var b=S.bm[l._crf9c_bom_value]||{};var ty=b.crf9c_bomtype==null?OFF:b.crf9c_bomtype;if(!S.types[ty])return false;if(!S.bomsOn[l._crf9c_bom_value])return false;
+  if(S.stg){var s=l._stage;if(S.stg==="po"){if(s!=="po"&&s!=="part")return false}else if(S.stg!==s)return false}
+  if(S.hide&&(l._stage==="rec"||l._stage==="ord"||l._stage==="po"))return false;
+  if(S.tpf){if(S.tpf==="any"){if(!tpList(l).length)return false}else if(!tpOpen(l,+S.tpf.slice(1)))return false}if(!q)return true;return [l.crf9c_newcolumn,l.crf9c_description,l.crf9c_modelnumber,l.crf9c_manufacturer,l.crf9c_tagnumbers,l._posn,b.crf9c_newcolumn,b.crf9c_skiddescription,b.crf9c_skidtag].join(" ").toLowerCase().indexOf(q)>=0})}
+function bomLabel(b){return String(b.crf9c_newcolumn||"").replace(/^\d+-\d+-/,"")}
+function hdr(){try{if(!S.job)return;var base="Job "+S.job.num+" - "+S.job.name;var on=S.boms.filter(function(b){return S.bomsOn[b.crf9c_bomid]&&S.types[b.crf9c_bomtype==null?OFF:b.crf9c_bomtype]});
+if(on.length===1){var b=on[0];$("sub").innerHTML=esc(base)+' &nbsp;|&nbsp; <b>'+esc(b.crf9c_newcolumn||"")+'</b>'+(b.crf9c_skiddescription?' - '+esc(b.crf9c_skiddescription):'')+' &nbsp;|&nbsp; Rev <b>'+esc(b.crf9c_revision||"-")+'</b> &nbsp;|&nbsp; '+(b.crf9c_bomdate?fd(String(b.crf9c_bomdate).slice(0,10)):'no date');}
+else $("sub").textContent=base+(on.length?" - "+on.length+" BOMs shown":"");}catch(e){}}
+function render(){hdr();
+ var tk=Object.keys(S.types).sort();var cnt={};S.boms.forEach(function(b){var t=b.crf9c_bomtype==null?OFF:b.crf9c_bomtype;cnt[t]=(cnt[t]||0)+1});
+ $("types").innerHTML='<span class="small" style="align-self:center">Types:</span>'+tk.map(function(t){return '<span class="chip type'+(S.types[t]?' on':'')+'" data-t="'+t+'">'+esc(TYPES[t]||"Other")+'<span class="n">'+cnt[t]+'</span></span>'}).join("");
+ var shownB=S.boms.filter(function(b){return S.types[b.crf9c_bomtype==null?OFF:b.crf9c_bomtype]});
+ var lc={};S.lines.forEach(function(l){lc[l._crf9c_bom_value]=(lc[l._crf9c_bom_value]||0)+1});
+ $("boms").innerHTML=shownB.length?shownB.map(function(b){return '<span class="chip'+(S.bomsOn[b.crf9c_bomid]?' on':'')+'" data-b="'+b.crf9c_bomid+'" title="'+esc((b.crf9c_skiddescription||"")+" - Rev "+(b.crf9c_revision||""))+'">'+esc(bomLabel(b))+' &middot; '+esc(b.crf9c_skidtag||b.crf9c_skiddescription||"")+'<span class="n">'+(lc[b.crf9c_bomid]||0)+'</span></span>'}).join("")+'<span class="small" style="align-self:center;margin-left:6px"><a href="#" id="bAll">All</a> | <a href="#" id="bNone">None</a></span>':'<span class="small">No BOMs of the selected types on this job.</span>';
+ var base=S.lines.filter(function(l){var b=S.bm[l._crf9c_bom_value]||{};return S.types[b.crf9c_bomtype==null?OFF:b.crf9c_bomtype]&&S.bomsOn[l._crf9c_bom_value]});
+ var c={none:0,req:0,po:0,ord:0,rec:0};base.forEach(function(l){var s=l._stage==="part"?"po":l._stage;c[s]++});var tot=base.length,done=c.ord+c.rec,pct=tot?Math.round(100*done/tot):0;
+ var late=base.filter(function(l){return l._late}).length;
+ $("tiles").innerHTML=[["Lines",tot,"in the BOMs shown"],["Not purchased",c.none,"nothing requested yet"],["Requested",c.req,"waiting on Purchasing"],["On a PO",c.po,"drafted, not yet ordered"],["Ordered or received",done,pct+"% of lines"+(late?" - "+late+" late":"")],["Received",c.rec,"in the building"]].map(function(t){return '<div class="tile"><div class="k">'+t[0]+'</div><div class="v">'+t[1]+'</div><div class="s">'+t[2]+'</div></div>'}).join("");
+ var v=visibleLines();var sel=S.sel;
+ var rows=v.map(function(l){var id=l.crf9c_bomlineitemid,si=stageInfo(l),b=S.bm[l._crf9c_bom_value]||{};var can=l._stage==="none"||l._stage==="part";var dis=!can;
+  var reqtxt=l._reqs.length?'<div class="small">'+esc(l._reqs[0].crf9c_batch||"")+(l._reqs[0].crf9c_quotefile_name?" - quote attached":"")+'</div>':'';
+  var fc=l._fc?'<div'+(l._late?' class="late"':'')+'>'+fd(l._fc)+(l._late?' (late)':'')+'</div><div class="small">'+esc(l._fcsrc)+'</div>':(l._stage==="rec"?'<span class="small">Received</span>':'<span class="small">No forecast yet</span>');
+  return '<tr data-id="'+id+'" class="'+(sel[id]?'sel ':'')+(l._stage==="rec"?'done':'')+'"><td><input type="checkbox" class="ck" '+(sel[id]?'checked ':'')+(dis?'disabled title="'+(l._stage==="req"?'Already requested':'Already on a PO')+'"':'')+'></td>'+
+  '<td style="white-space:nowrap"><b>'+esc(l.crf9c_newcolumn||"")+'</b><div class="small">'+esc(bomLabel(b))+'</div></td>'+
+  '<td style="min-width:380px">'+esc(l.crf9c_description||"")+'<div class="small">'+[l.crf9c_manufacturer,l.crf9c_modelnumber].filter(Boolean).map(esc).join(" &middot; ")+(l.crf9c_tagnumbers?'<br>'+esc(l.crf9c_tagnumbers):'')+'</div>'+partsHtml(l)+tpHtml(l)+'</td>'+
+  '<td style="white-space:nowrap">'+esc(l._need)+(l._got>0?'<div class="small">'+esc(l._got)+' on PO</div>':'')+'</td>'+
+  '<td><span class="pill '+si[0]+'">'+si[1]+'</span>'+(l._posn?'<div class="small">PO '+esc(l._posn)+'</div>':'')+reqtxt+'</td>'+
+  leadCell(l)+
+  '<td style="min-width:170px">'+fc+'<input class="f mini date fdate" type="date" title="Type a forecast date to override the calculated one" value="'+esc(l.crf9c_forecast_date?String(l.crf9c_forecast_date).slice(0,10):"")+'" style="margin-top:4px"></td></tr>'}).join("");
+ $("tb").innerHTML='<thead><tr><th style="width:30px"><input type="checkbox" id="ckAll" title="Select all that can be requested"></th><th>Item</th><th>Description</th><th>Qty</th><th>Stage</th><th>Lead time</th><th>Forecast delivery</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7"><div class="empty">Nothing matches. Check the BOM chips and filters above.</div></td></tr>')+'</tbody>';
+ $("shown").textContent=v.length+" of "+S.lines.length+" lines shown";
+ var n=Object.keys(S.sel).length;$("abar").className="actionbar"+(n?" show":"");$("acnt").textContent=n+" item"+(n===1?"":"s")+" selected";
+ renderReqs()}
+
+function renderReqs(){var g={};S.reqs.forEach(function(r){var k=r.crf9c_batch||"(no number)";(g[k]=g[k]||[]).push(r)});var keys=Object.keys(g).sort().reverse();$("reqn").textContent=keys.length?"("+keys.length+")":"";
+ $("reqs").innerHTML=keys.length?'<table class="tb"><thead><tr><th>Request</th><th>Date</th><th>Items</th><th>Status</th><th>Quote</th><th></th></tr></thead><tbody>'+keys.map(function(k){var a=g[k],r0=a[0],st=r0["crf9c_status@OData.Community.Display.V1.FormattedValue"]||"";var q=a.filter(function(x){return x.crf9c_quotefile_name})[0];var open=a.every(function(x){return x.crf9c_status!==241490004&&x.crf9c_status!==241490006});
+  return '<tr data-batch="'+esc(k)+'"><td><b>'+esc(k)+'</b></td><td>'+fd(String(r0.crf9c_requesteddate||r0.createdon).slice(0,10))+'</td><td>'+a.length+'</td><td>'+esc(st)+'</td><td>'+(q?'<a href="#" class="dl" data-id="'+q.crf9c_purchaserequisitionid+'" data-n="'+esc(q.crf9c_quotefile_name)+'">'+esc(q.crf9c_quotefile_name)+'</a>':'<span class="small">none</span>')+'</td><td style="white-space:nowrap">'+(open?'<button class="btn small cancelreq">Cancel request</button>':'')+'</td></tr>'}).join("")+'</tbody></table>':'<div class="small">No requests yet. Tick items above and press Request for Purchase.</div>'}
+
+/* ---------- events ---------- */
+$("types").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;var t=c.getAttribute("data-t");S.types[t]=!S.types[t];var o={};Object.keys(S.types).forEach(function(k){o[k]=S.types[k]});ls("apexbom.types",JSON.stringify(o));S.sel={};render()});
+$("boms").addEventListener("click",function(e){var a=e.target.closest("a");if(a){e.preventDefault();var on=a.id==="bAll";S.boms.forEach(function(b){if(S.types[b.crf9c_bomtype==null?OFF:b.crf9c_bomtype])S.bomsOn[b.crf9c_bomid]=on});S.sel={};render();return}var c=e.target.closest(".chip");if(!c)return;var b=c.getAttribute("data-b");S.bomsOn[b]=!S.bomsOn[b];S.sel={};render()});
+$("q").addEventListener("input",function(){S.q=this.value;render();var q=$("q");q.focus();q.setSelectionRange(q.value.length,q.value.length)});
+$("stg").addEventListener("change",function(){S.stg=this.value;render()});
+$("hideDone").addEventListener("change",function(){S.hide=this.checked;render()});
+$("tb").addEventListener("change",function(e){var t=e.target;
+ if(t.id==="ckAll"){visibleLines().forEach(function(l){if(l._stage==="none"||l._stage==="part"){if(t.checked)S.sel[l.crf9c_bomlineitemid]=1;else delete S.sel[l.crf9c_bomlineitemid]}});render();return}
+ var tr=t.closest("tr[data-id]");if(!tr)return;var id=tr.getAttribute("data-id");
+ if(t.classList.contains("ck")){if(t.checked)S.sel[id]=1;else delete S.sel[id];render();return}
+ if(t.classList.contains("lead")||t.classList.contains("leadu")){var rw=t.closest("tr"),nv=rw.querySelector(".lead").value,u=rw.querySelector(".leadu").value;var l0=S.lines.filter(function(x){return x.crf9c_bomlineitemid===id})[0];if(l0)l0._lu=u;var v=nv===""?null:Math.max(0,Math.round(+nv*{d:1,w:7,m:30}[u]));saveLine(id,{crf9c_est_lead_days:v});return}
+ if(t.classList.contains("fdate")){saveLine(id,{crf9c_forecast_date:t.value||null});return}});
+function leadCell(l){var d=l.crf9c_est_lead_days,u=l._lu;if(!u)u=(d!=null&&d>0&&d%7===0)?"w":"d";var m={d:1,w:7,m:30}[u];var v=d==null?"":Math.round(d/m*10)/10;function o(k,n){return '<option value="'+k+'"'+(u===k?' selected':'')+'>'+n+'</option>'}return '<td style="white-space:nowrap"><input class="f lead" style="width:62px" type="number" min="0" step="0.5" placeholder="0" value="'+v+'"> <select class="f leadu" style="width:84px">'+o("d","days")+o("w","weeks")+o("m","months")+'</select></td>'}
+function saveLine(id,patch){J("crf9c_bomlineitems("+id+")",{method:"PATCH",body:JSON.stringify(patch)}).then(function(){var l=S.lines.filter(function(x){return x.crf9c_bomlineitemid===id})[0];Object.keys(patch).forEach(function(k){l[k]=patch[k]});derive();render();toast("Saved",1500)}).catch(function(e){err("Could not save: "+e.message)})}
+$("bClear").addEventListener("click",function(){S.sel={};render()});
+$("bReq").addEventListener("click",openRequest);
+$("bBack").addEventListener("click",function(){try{if(window.top.history.length>1){window.top.history.back();return}}catch(e){}go("crf9c_/apexpurchasing.html")});
+$("reqs").addEventListener("click",function(e){var a=e.target.closest("a.dl");if(a){e.preventDefault();dlQuote(a.getAttribute("data-id"),a.getAttribute("data-n"));return}
+ var b=e.target.closest(".cancelreq");if(b){var batch=b.closest("tr").getAttribute("data-batch");if(!confirm("Cancel request "+batch+"? Purchasing will no longer see it as open."))return;
+  var ids=S.reqs.filter(function(r){return (r.crf9c_batch||"(no number)")===batch}).map(function(r){return r.crf9c_purchaserequisitionid});
+  Promise.all(ids.map(function(id){return J("crf9c_purchaserequisitions("+id+")",{method:"PATCH",body:JSON.stringify({crf9c_status:241490006})})})).then(function(){toast("Request cancelled");load()}).catch(function(x){err(x.message)})}});
+function dlQuote(id,name){fetch(API+"crf9c_purchaserequisitions("+id+")/crf9c_quotefile/$value",{headers:H()}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json().catch(function(){return null})}).then(function(j){var v=j&&j.value;if(!v)throw new Error("No file");var bin=atob(v),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u]));a.download=name;document.body.appendChild(a);a.click();a.remove()}).catch(function(e){err("Could not download the quote: "+e.message)})}
+
+/* ---------- request for purchase ---------- */
+function openRequest(){var ids=Object.keys(S.sel);if(!ids.length)return;var items=ids.map(function(id){return S.lines.filter(function(l){return l.crf9c_bomlineitemid===id})[0]}).filter(Boolean);
+ var ov=document.createElement("div");ov.className="ov";ov.id="rqdlg";
+ ov.innerHTML='<div class="dlg"><div class="hd"><h2 style="font-size:19px">Request for Purchase</h2><span class="small">Job '+esc(S.job.num)+' &middot; '+items.length+' item'+(items.length===1?"":"s")+'</span><span style="flex:1"></span><button class="btn small" id="rqx">Close</button></div>'+
+ '<div class="bd"><div style="max-height:260px;overflow:auto;margin-bottom:14px"><table class="tb"><thead><tr><th>Item</th><th>Description</th><th style="width:110px">Qty to buy</th></tr></thead><tbody>'+items.map(function(l){return '<tr data-id="'+l.crf9c_bomlineitemid+'"><td style="white-space:nowrap"><b>'+esc(l.crf9c_newcolumn)+'</b><div class="small">'+esc(bomLabel(l._bom))+'</div></td><td>'+esc(l.crf9c_description||"")+'<div class="small">'+[l.crf9c_manufacturer,l.crf9c_modelnumber].filter(Boolean).map(esc).join(" &middot; ")+'</div></td><td><input class="f rq-qty" type="number" min="0" step="any" value="'+(l._left||l._need)+'"></td></tr>'}).join("")+'</tbody></table></div>'+
+ '<div class="lbl">Needs a 3rd party process (optional, applies to every item in this request)</div><div class="row" style="margin-bottom:12px;gap:14px">'+TPN.map(function(t){return '<label><input type="checkbox" class="rq-tp" value="'+t[0]+'"> '+t[1]+'</label>'}).join("")+'</div><div class="g2"><div><div class="lbl">Quote number (optional)</div><input class="f" id="rqQn" placeholder="Vendor quote number"><div class="lbl" style="margin-top:12px">Notes for Purchasing (optional)</div><textarea class="f" id="rqNotes" rows="4" placeholder="Preferred vendor, price expectations, deadline, anything Purchasing should know"></textarea></div>'+
+ '<div><div class="lbl">Attach a quote (optional)</div><div class="dz" id="rqDz">Click to choose a file<br><span class="small">PDF, Word, Excel or an email. One file, up to 25 MB. It goes with every item in this request.</span></div><input type="file" id="rqFile" style="display:none"></div></div></div>'+
+ '<div class="ft"><span class="small" id="rqMsg" style="flex:1"></span><button class="btn" id="rqCancel">Cancel</button><button class="btn primary" id="rqGo">Send request to Purchasing</button></div></div>';
+ document.body.appendChild(ov);
+ function close(){ov.remove()}
+ $("rqx").onclick=close;$("rqCancel").onclick=close;
+ $("rqDz").onclick=function(){$("rqFile").click()};(function(){var dz=$("rqDz");["dragenter","dragover"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();dz.style.borderColor="#FBB03B";dz.style.background="#FFF6E5"})});["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();dz.style.borderColor="";dz.style.background=""})});dz.addEventListener("drop",function(e){var fl=e.dataTransfer&&e.dataTransfer.files;if(!fl||!fl.length)return;try{var dt=new DataTransfer();dt.items.add(fl[0]);$("rqFile").files=dt.files;$("rqFile").dispatchEvent(new Event("change"))}catch(x){toast("Drag and drop did not work here. Click the box to choose the file instead.",5000)}})})();
+ $("rqFile").onchange=function(){var f=this.files[0];var dz=$("rqDz");if(f){if(f.size>25*1024*1024){this.value="";dz.className="dz";dz.textContent="That file is over 25 MB. Choose a smaller one.";return}dz.className="dz has";dz.innerHTML=esc(f.name)+'<br><span class="small">'+Math.round(f.size/1024)+' KB - click to change</span>'}};
+ $("rqGo").onclick=function(){submitRequest(items,close)}}
+
+function nextBatch(){return J("crf9c_purchaserequisitions?$select=crf9c_batch&$filter="+encodeURIComponent("_crf9c_job_value eq "+S.job.id+" and crf9c_batch ne null")+"&$top=2000").then(function(j){var mx=0,re=new RegExp("^REQ-"+S.job.num.replace(/[^\w]/g,"")+"-(\\d+)$");(j.value||[]).forEach(function(r){var m=re.exec(r.crf9c_batch||"");if(m)mx=Math.max(mx,+m[1])});return "REQ-"+S.job.num+"-"+String(mx+1).padStart(3,"0")})}
+function uid(){try{return Xrm.Utility.getGlobalContext().userSettings.userId.replace(/[{}]/g,"")}catch(e){try{return window.top.Xrm.Utility.getGlobalContext().userSettings.userId.replace(/[{}]/g,"")}catch(e2){return null}}}
+function submitRequest(items,close){var btn=$("rqGo"),msg=$("rqMsg");var rows={};[].forEach.call(document.querySelectorAll("#rqdlg tr[data-id]"),function(tr){rows[tr.getAttribute("data-id")]=+tr.querySelector(".rq-qty").value});
+ var bad=items.filter(function(l){return !(rows[l.crf9c_bomlineitemid]>0)});if(bad.length){msg.textContent="Every item needs a quantity above zero.";return}
+ var file=$("rqFile").files[0],qn=$("rqQn").value.trim(),notes=[$("rqNotes").value.trim(),tpApply(items)].filter(Boolean).join("\n"),me=uid();
+ btn.disabled=true;msg.textContent="Creating the request...";var batch,made=[];
+ nextBatch().then(function(b){batch=b;var chain=Promise.resolve();items.forEach(function(l,i){chain=chain.then(function(){var body={crf9c_newcolumn:batch+" - "+l.crf9c_newcolumn,crf9c_batch:batch,crf9c_status:241490000,crf9c_requesteddate:today(),crf9c_partnumber:l.crf9c_modelnumber||null,crf9c_description:l.crf9c_description||null,crf9c_qty:rows[l.crf9c_bomlineitemid],crf9c_quotenumber:qn||null,crf9c_requestnotes:notes||null,crf9c_leaddays:l.crf9c_est_lead_days==null?null:l.crf9c_est_lead_days,crf9c_leadtime:l.crf9c_est_lead_days==null?null:String(l.crf9c_est_lead_days)+" days","crf9c_Job@odata.bind":"/crf9c_jobs("+S.job.id+")","crf9c_BOMLineItem@odata.bind":"/crf9c_bomlineitems("+l.crf9c_bomlineitemid+")"};if(me)body["crf9c_RequestedBy@odata.bind"]="/systemusers("+me+")";
+  return J("crf9c_purchaserequisitions",{method:"POST",body:JSON.stringify(body)}).then(function(r){made.push(r.id);msg.textContent="Created "+made.length+" of "+items.length+"..."})})});return chain})
+ .then(function(){if(!file)return null;msg.textContent="Attaching the quote...";return file.arrayBuffer().then(function(buf){var chain=Promise.resolve(),failed=0;made.forEach(function(id){chain=chain.then(function(){return fetch(API+"crf9c_purchaserequisitions("+id+")/crf9c_quotefile",{method:"PATCH",headers:{"Content-Type":"application/octet-stream","x-ms-file-name":file.name,"OData-Version":"4.0"},body:buf}).then(function(r){if(!r.ok)failed++}).catch(function(){failed++})})});return chain.then(function(){return failed})})})
+ .then(function(failed){msg.textContent="Sending to Purchasing...";return Promise.all(made.map(function(id){return J("crf9c_purchaserequisitions("+id+")",{method:"PATCH",body:JSON.stringify({crf9c_status:241490007})})})).then(function(){return failed})})
+ .then(function(failed){close();S.sel={};toast("Request "+batch+" sent to Purchasing ("+items.length+" item"+(items.length===1?"":"s")+")."+(failed?" The quote could not be attached to "+failed+" item(s); attach it again from Requests below.":" Purchasing gets an email in a few minutes."),7000);return load()})
+ .catch(function(e){btn.disabled=false;msg.textContent="";err("The request did not finish: "+e.message+(made.length?" ("+made.length+" of "+items.length+" items were created. Check Requests below.)":""))})}
+
+/* ---------- start ---------- */
+var qs=new URLSearchParams(location.search),jp=qs.get("job")||qs.get("data");
+if(jp){jp=String(jp).replace(/^job=/i,"");var mb=jp.match(/^(\d+)-\d+-BOM-\d+/i);if(mb){S.focusBom=jp.toUpperCase();jp=mb[1];}var isG=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jp);J("crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_poprojectname&$filter="+encodeURIComponent(isG?"crf9c_jobid eq "+jp:"crf9c_jobnumber eq '"+jp.replace(/'/g,"''")+"'")).then(function(j){var x=(j.value||[])[0];if(x)pickJob({id:x.crf9c_jobid,num:x.crf9c_jobnumber,name:x.crf9c_poprojectname||""})})}
+else{var last=null;try{last=JSON.parse(ls("apexbom.job")||"null")}catch(e){}if(last&&last.id)pickJob(last)}
+})();
+</script>
+<script id="nodrop">["dragover","drop"].forEach(function(ev){window.addEventListener(ev,function(e){e.preventDefault()})})</script></body></html><!--v1792767158340--><!--v1792768251967-->

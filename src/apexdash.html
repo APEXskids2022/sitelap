@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX SiteLap — Overview</title>
+<style>
+:root{
+  --navy:#17264A; --navy2:#5B7CB5; --amber:#FBB03B;
+  --ground:#F5F4EF; --surface:#FFFFFF; --border:#E2DED4; --hair:#ECE8DE;
+  --ink:#1C1B18; --muted:#55534C; --onnavy:#B9C4D8;
+  --red:#B3261E; --redtint:#FDF3F2; --redline:#F0D6D3;
+  --ochre:#8A5209; --ochretint:#FBF2E4; --ochreline:#E9D6B6;
+  --navytint:#E9EEF6; --navyline:#C6D2E5; --green:#1F6F45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);
+  font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px}
+h1,h2,h3{margin:0;font-weight:600}
+a{color:var(--navy);text-decoration:none}
+a:hover{text-decoration:underline}
+.band{display:flex;align-items:center;gap:32px;padding:18px 32px;background:var(--navy);
+  border-bottom:4px solid var(--amber)}
+.band img{width:186px;height:76px;object-fit:contain;display:block}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.band h1{font-size:26px;color:#fff;letter-spacing:-.01em}
+.bandr{margin-left:auto;text-align:right;color:#fff}
+.bandr .sub{font-size:12px;color:var(--onnavy)}
+.wrap{padding:22px 32px 40px;display:flex;flex-direction:column;gap:20px}
+.rule{display:flex;align-items:baseline;gap:14px;border-bottom:3px solid var(--amber);padding-bottom:9px}
+.rule.quiet{border-bottom-color:#D5D0C2}
+.tick{width:6px;height:24px;background:var(--amber);border-radius:3px;display:inline-block;align-self:center}
+.tick.quiet{background:#CFCABC}
+.rule h2{font-size:21px;color:var(--navy)}
+.rule.quiet h2{color:var(--muted)}
+.note{font-size:12px;color:var(--muted)}
+.chip{font-size:11px;font-weight:600;color:var(--muted);background:#EFEBE0;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.grid{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.needs{background:var(--surface);border:1px solid #D5D0C2;border-top:5px solid var(--red);
+  border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:13px}
+.act{display:flex;flex-direction:column;gap:9px;padding:16px 18px;border-radius:10px;color:inherit}
+.act.r{background:var(--redtint);border:1px solid var(--redline)}
+.act.o{background:var(--ochretint);border:1px solid var(--ochreline)}
+.act.b{background:var(--navytint);border:1px solid var(--navyline)}
+.act:hover{text-decoration:none;filter:brightness(.985)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.actlab{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.acthead{font-size:27px;font-weight:700;line-height:1.12}
+.actbody{font-size:12.5px;color:var(--muted);line-height:1.45}
+.actgo{font-size:12.5px;font-weight:700;margin-top:auto}
+.kpi{display:flex;flex-direction:column;gap:5px;padding:16px 18px;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;color:inherit}
+.kpi:hover{text-decoration:none;border-color:#C9C4B6}
+.klab{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.knum{font-size:34px;font-weight:700;line-height:1}
+.ksub{font-size:12.5px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.row:last-child{border-bottom:0}
+.bar{flex-grow:1;height:8px;background:var(--hair);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:8px;border-radius:4px}
+.jn{width:46px;font-weight:700;font-size:12.5px}
+.rt{text-align:right;font-size:12.5px;font-weight:600}
+.jgroup:last-child>.row{border-bottom:0}
+.jchip{display:inline-block;font-weight:700;color:var(--navy);cursor:pointer;
+  border-bottom:1px dotted var(--navy2);padding:0 2px;margin:0 -2px;border-radius:3px}
+.jchip:hover{text-decoration:none;background:var(--navytint);border-bottom-color:var(--navy)}
+.jchip[aria-expanded="true"]{background:var(--navy);color:#fff;border-bottom-color:var(--navy)}
+.drill{display:none;margin:0 0 8px;padding:9px 11px;background:var(--ground);
+  border:1px solid var(--hair);border-radius:6px}
+.drill.open{display:block}
+.drill h4{margin:0 0 5px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.drow{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--hair)}
+.drow:first-of-type{border-top:0}
+.dnum{width:132px;flex:none;font-size:11.5px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.dttl{flex-grow:1;min-width:0;font-size:11.5px;color:var(--muted);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.dmeta{flex:none;font-size:11.5px;font-weight:600;white-space:nowrap}
+.small{font-size:12px;color:var(--muted)}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;
+  border-radius:4px;white-space:nowrap}
+.tag.o{color:var(--ochre);background:var(--ochretint)}
+.tag.b{color:var(--navy);background:var(--navytint)}
+.tag.r{color:var(--red);background:var(--redtint)}
+.err{padding:14px 18px;background:var(--redtint);border:1px solid var(--redline);border-radius:8px;
+  color:var(--red);font-size:13px}
+.load{padding:40px;text-align:center;color:var(--muted)}
+.foot{font-size:11px;color:var(--muted);text-align:right}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <img src="/WebResources/crf9c_/img/apex-logo-white.png" alt="APEX Manufactured Solutions">
+  <div>
+    <div class="eyebrow">SiteLap</div>
+    <h1 id="greeting">Overview</h1>
+  </div>
+  <div class="bandr">
+    <div style="font-size:13px;font-weight:600" id="today"></div>
+    <div class="sub" id="scope">loading…</div>
+  </div>
+</div>
+
+<div class="wrap" id="root">
+  <div class="load">Reading SiteLap…</div>
+</div>
+
+<script>
+"use strict";
+(function () {
+
+var API = "/api/data/v9.2/";
+var APPID = "64a277e0-6e9e-f111-b8dc-6045bd0192d6";
+
+var JOB_INPROGRESS = 241490000, JOB_CUSTOMER = 241490000;
+var DOC_NOTSUBMITTED = 241490001, DOC_SUBMITTED = 241490002;
+var PLI_OPEN = 241490000;
+var PO_PENDING = 241490000, PO_APPROVED = 241490001, PO_PARTIAL = 241490002,
+    PO_FULL = 241490003, PO_CANCELLED = 241490004, PO_CONFIRMED = 241490005, PO_MISSINGDOCS = 241490006;
+var CODE2 = "Revise and Resubmit (Code 2)", CODE3 = "Stop Work / Rejected (Code 3)";
+
+var F = "@OData.Community.Display.V1.FormattedValue";
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+/* ---------- helpers ---------- */
+
+function get(url) {
+  return fetch(API + url, {
+    headers: { Accept: "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0",
+               Prefer: 'odata.include-annotations="*"' }
+  }).then(function (r) {
+    if (!r.ok) return r.json().then(function (j) {
+      throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+    });
+    return r.json();
+  }).then(function (j) { return j.value || j; });
+}
+
+/* Dataverse pages at 5,000; follow @odata.nextLink so a count is never quietly short. */
+function getAll(url) {
+  var out = [];
+  function step(u, isFull) {
+    return fetch(isFull ? u : API + u, {
+      headers: { Accept: "application/json", Prefer: 'odata.include-annotations="*",odata.maxpagesize=5000' }
+    }).then(function (r) {
+      if (!r.ok) return r.json().then(function (j) {
+        throw new Error((j.error && j.error.message) || ("HTTP " + r.status));
+      });
+      return r.json();
+    }).then(function (j) {
+      out = out.concat(j.value || []);
+      if (j["@odata.nextLink"]) return step(j["@odata.nextLink"], true);
+      return out;
+    });
+  }
+  return step(url, false);
+}
+
+function today() { var d = new Date(); d.setHours(0,0,0,0); return d; }
+function LD(v){v=String(v==null?"":v);var m=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|\+00:00)$/.exec(v);if(!m||v.slice(11,19)==="00:00:00")return v;var d=new Date(v);if(isNaN(d))return v;var p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function dOnly(s) { return s ? LD(s).slice(0,10) : null; }
+function parseD(s) { if (!s) return null; var p = String(s).slice(0,10).split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+function fmtD(d) { return d ? d.getDate() + " " + MONTHS[d.getMonth()] : ""; }
+function money(n) { return n==null?"—":"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function moneyK(v) { if (v == null) return "—"; v=Number(v); var s=v<0?"-":"";v=Math.abs(v);return v>=1e6?s+"$"+(v/1e6).toFixed(1)+"mil":v>=1e3?s+"$"+Math.round(v/1e3).toLocaleString("en-US")+"k":s+"$"+Math.round(v); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function recUrl(etn, id) {
+  return "/main.aspx?appid=" + APPID + "&pagetype=entityrecord&etn=" + etn + "&id=" + id;
+}
+function listUrl(etn) {
+  return "/main.aspx?appid=" + APPID + "&pagetype=entitylist&etn=" + etn;
+}
+function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d; }
+
+/* ---------- load ---------- */
+
+function load() {
+  var t = today();
+  var iso = t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0");
+
+  return Promise.all([
+    /* 0: active customer jobs */
+    getAll("crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_jobname,crf9c_contractvalue," +
+        "crf9c_milestonestotal,crf9c_milestonesearned,crf9c_shipdate,crf9c_jobtype,crf9c_status" +
+        "&$filter=crf9c_status eq " + JOB_INPROGRESS),
+
+    /* 1: milestones, unpaid, forward-looking */
+    getAll("crf9c_jobmilestones?$select=crf9c_amount,crf9c_forecastdate,crf9c_status,_crf9c_job_value" +
+        "&$filter=statecode eq 0 and crf9c_forecastdate ne null"),
+
+    /* 2: purchases on active jobs */
+    getAll("crf9c_purchases?$select=crf9c_purchaseid,crf9c_newcolumn,crf9c_status,crf9c_postage," +
+        "crf9c_pototalcalc,crf9c_podate,_crf9c_job_value,_crf9c_vendor_value" +
+        "&$filter=crf9c_Job/crf9c_status eq " + JOB_INPROGRESS),
+
+    /* 3: open PO lines past est delivery, on active jobs */
+    getAll("crf9c_purchaselineitems?$select=crf9c_purchaselineitemid,crf9c_estdeliverydate," +
+        "crf9c_extpricecalc,_crf9c_po_value,_crf9c_job_value" +
+        "&$filter=crf9c_status eq " + PLI_OPEN + " and crf9c_estdeliverydate lt " + iso +
+        " and crf9c_Job/crf9c_status eq " + JOB_INPROGRESS),
+
+    /* 4: unsubmitted documents on active jobs */
+    getAll("crf9c_projectdocuments?$select=crf9c_projectdocumentid,crf9c_newcolumn,crf9c_description," +
+        "crf9c_forecastdate,_crf9c_project_value" +
+        "&$filter=statecode eq 0 and crf9c_status eq " + DOC_NOTSUBMITTED +
+        " and crf9c_Project/crf9c_status eq " + JOB_INPROGRESS),
+
+    /* 5: every transmittal line, with the date the document went OUT */
+    getAll("crf9c_transmittallineitems?$select=crf9c_incomingcustcode,crf9c_incomingdate," +
+        "crf9c_revattransmittal,_crf9c_projectdocument_value" +
+        "&$expand=crf9c_Transmittal($select=crf9c_transmitdate)"),
+
+    /* 6: documents that have ever been returned — status and submitted date */
+    getAll("crf9c_projectdocuments?$select=crf9c_projectdocumentid,crf9c_newcolumn,crf9c_description," +
+        "crf9c_status,crf9c_submitteddate,crf9c_latestapexrev,_crf9c_project_value" +
+        "&$filter=statecode eq 0 and crf9c_Project/crf9c_status eq " + JOB_INPROGRESS),
+
+    /* 7: BOM lines on active jobs, for the purchased-against-BOM card */
+    getAll("crf9c_bomlineitems?$select=crf9c_bomlineitemid,crf9c_purchase_status,_crf9c_job_value" +
+        "&$filter=statecode eq 0 and crf9c_Job/crf9c_status eq " + JOB_INPROGRESS)
+  ]);
+}
+
+/* ---------- shape ---------- */
+
+function build(data) {
+  var t = today();
+  var jobsAll = data[0], milestones = data[1], pos = data[2], overdueLines = data[3],
+      unsubmitted = data[4], returns = data[5], activeDocs = data[6], bomLines = data[7];
+
+  var jobById = {};
+  jobsAll.forEach(function (j) { jobById[j.crf9c_jobid] = j; });
+  var customerJobs = jobsAll.filter(function (j) { return j.crf9c_jobtype === JOB_CUSTOMER; });
+  var overheadCount = jobsAll.length - customerJobs.length;
+
+  /* ---- milestones: monthly buckets, unpaid only, from this month forward ---- */
+  var PAID = 241490004;
+  var buckets = {};
+  milestones.forEach(function (m) {
+    if (m.crf9c_status === PAID) return;
+    var d = parseD(m.crf9c_forecastdate);
+    if (!d || d < new Date(t.getFullYear(), t.getMonth(), 1)) return;
+    if (!jobById[m._crf9c_job_value]) return;           /* active jobs only */
+    var k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+    buckets[k] = (buckets[k] || 0) + (m.crf9c_amount || 0);
+  });
+  var months = Object.keys(buckets).sort().slice(0, 9);
+  var mSeries = months.map(function (k) {
+    var p = k.split("-");
+    return { key:k, label: MONTHS[+p[1]-1], year: p[0], value: buckets[k] };
+  });
+  var mTotal = mSeries.reduce(function (a,b) { return a + b.value; }, 0);
+  var ninety = mSeries.slice(0,3).reduce(function (a,b) { return a + b.value; }, 0);
+
+  /* ---- purchases ---- */
+  var poStat = {};
+  pos.forEach(function (p) {
+    var j = jobById[p._crf9c_job_value];
+    if (!j || j.crf9c_jobtype !== JOB_CUSTOMER) return;
+    var s = p.crf9c_status;
+    if (!poStat[s]) poStat[s] = { n:0, v:0, rows:[] };
+    poStat[s].n++; poStat[s].v += (p.crf9c_pototalcalc || 0);
+    poStat[s].rows.push(p);
+  });
+  function stat(s) { return poStat[s] || { n:0, v:0, rows:[] }; }
+  var committed = Object.keys(poStat).reduce(function (a,k) {
+    return k == PO_CANCELLED ? a : a + poStat[k].v; }, 0);
+  var stillOpen = committed - stat(PO_FULL).v;
+
+  /* POs awaiting Tiago specifically: the new stage says so; fall back to status */
+  var STAGE_ISSUED = 241490001;
+  var awaitingMe = pos.filter(function (p) { return p.crf9c_postage === STAGE_ISSUED; });
+
+  /* oldest pending-approval PO */
+  var pending = stat(PO_PENDING).rows.slice().sort(function (a,b) {
+    return (a.crf9c_podate||"") < (b.crf9c_podate||"") ? -1 : 1; });
+  var oldestPendingDays = pending.length && pending[0].crf9c_podate
+    ? daysBetween(parseD(pending[0].crf9c_podate), t) : null;
+
+  /* approved but never confirmed */
+  var unconfirmed = stat(PO_APPROVED).rows.slice().sort(function (a,b) {
+    return (a.crf9c_podate||"") < (b.crf9c_podate||"") ? -1 : 1; });
+
+  /* ---- overdue PO lines, by job ---- */
+  var odByJob = {};
+  overdueLines.forEach(function (l) {
+    var j = jobById[l._crf9c_job_value];
+    if (!j || j.crf9c_jobtype !== JOB_CUSTOMER) return;
+    var k = j.crf9c_jobnumber;
+    if (!odByJob[k]) odByJob[k] = { n:0, v:0, id:j.crf9c_jobid };
+    odByJob[k].n++; odByJob[k].v += (l.crf9c_extpricecalc || 0);
+  });
+  var odRows = Object.keys(odByJob).map(function (k) {
+    return { job:k, id:odByJob[k].id, n:odByJob[k].n, v:odByJob[k].v };
+  }).sort(function (a,b) { return b.n - a.n; });
+  var odLines = odRows.reduce(function (a,b) { return a + b.n; }, 0);
+  var odValue = odRows.reduce(function (a,b) { return a + b.v; }, 0);
+
+  /* ---- documents due & late ---- */
+  var late = [], dueSoon = [];
+  unsubmitted.forEach(function (d) {
+    var f = parseD(d.crf9c_forecastdate);
+    if (!f) return;
+    var j = jobById[d._crf9c_project_value];
+    if (!j) return;
+    var rec = { doc:d, job:j, date:f, days: daysBetween(f, t) };
+    if (f < t) late.push(rec); else if (daysBetween(t, f) <= 14) dueSoon.push(rec);
+  });
+  late.sort(function (a,b) { return b.days - a.days; });
+  dueSoon.sort(function (a,b) { return a.date - b.date; });
+
+  var lateByJob = {}, lateDocsByJob = {};
+  late.forEach(function (r) {
+    var k = r.job.crf9c_jobnumber;
+    lateByJob[k] = (lateByJob[k]||0) + 1;
+    (lateDocsByJob[k] = lateDocsByJob[k] || []).push(r);
+  });
+
+  /* group due-soon by date */
+  var dueGroups = [];
+  dueSoon.forEach(function (r) {
+    var k = r.date.getTime();
+    var g = dueGroups.filter(function (x) { return x.k === k; })[0];
+    if (!g) { g = { k:k, date:r.date, n:0, jobs:{}, sample:[], rows:[] }; dueGroups.push(g); }
+    g.n++; g.jobs[r.job.crf9c_jobnumber] = 1; g.rows.push(r);
+    if (g.sample.length < 3) g.sample.push(r.doc.crf9c_description || r.doc.crf9c_newcolumn);
+  });
+
+  /* ---- to resubmit: latest return per document, nothing sent since ---- *
+   * This is the test a Dataverse view cannot express, so it is done here. */
+  var docById = {};
+  activeDocs.forEach(function (d) { docById[d.crf9c_projectdocumentid] = d; });
+
+  var byDoc = {};
+  returns.forEach(function (r) {
+    var id = r._crf9c_projectdocument_value;
+    if (!id || !docById[id]) return;                 /* active jobs only */
+    (byDoc[id] = byDoc[id] || []).push({
+      out: (r.crf9c_Transmittal && r.crf9c_Transmittal.crf9c_transmitdate) || "",
+      code: r.crf9c_incomingcustcode || "",
+      date: r.crf9c_incomingdate || "",
+      rev: r.crf9c_revattransmittal || ""
+    });
+  });
+
+  /* The LAST time it went out is what counts. No return yet: out for review.
+     Code 2 or 3 on that last outing: needs resubmitting. Code 1 or 4: cleared.
+     Sorting on an earlier return instead is what makes a resolved rejection
+     look live, so the ordering is on the transmit date, not the return date. */
+  var openResubmits = [], outForReview = 0, noTransmitDate = 0;
+  Object.keys(byDoc).forEach(function (id) {
+    var rows = byDoc[id].slice().sort(function (a,b) { return (a.out||"") < (b.out||"") ? -1 : 1; });
+    var last = rows[rows.length-1], d = docById[id];
+    if (!last.out) noTransmitDate++;
+    if (d.crf9c_status !== DOC_SUBMITTED) return;    /* superseded / voided / cancelled drop out */
+    if (!last.code) { outForReview++; return; }      /* sent, not yet answered */
+    if (!/Code 2|Code 3/.test(last.code)) return;    /* approved or information only */
+    openResubmits.push({
+      doc: d, ret: last, job: jobById[d._crf9c_project_value],
+      code: /Code 3/.test(last.code) ? 3 : 2,
+      date: parseD(last.date)
+    });
+  });
+  openResubmits = openResubmits.filter(function (x) { return x.job; });
+  openResubmits.sort(function (a,b) { return (b.date||0) - (a.date||0); });
+
+  var code3 = openResubmits.filter(function (x) { return x.code === 3; });
+  var code2 = openResubmits.filter(function (x) { return x.code === 2; });
+  var resubByJob = {}, resubDocsByJob = {};
+  openResubmits.forEach(function (x) {
+    var k = x.job.crf9c_jobnumber;
+    resubByJob[k] = (resubByJob[k]||0) + 1;
+    (resubDocsByJob[k] = resubDocsByJob[k] || []).push(x);
+  });
+
+  var code3recent = code3;
+
+  /* ----- BOM purchased, by job, counted in lines -----
+   * A line counts as bought once it is Purchased or Over Purchased. Partially
+   * Purchased is held back and reported separately rather than folded in at a
+   * fraction: half a pump on order is not half a pump bought, and rounding it
+   * into the percentage would quietly flatter the number Tiago plans against. */
+  var BOM_PART = 241490001, BOM_FULL = 241490002, BOM_OVER = 241490003;
+  var bomByJob = {};
+  (bomLines || []).forEach(function (b) {
+    var k = b._crf9c_job_value;
+    if (!k) return;
+    var g = bomByJob[k] || (bomByJob[k] = { total: 0, bought: 0, partial: 0 });
+    g.total++;
+    if (b.crf9c_purchase_status === BOM_FULL || b.crf9c_purchase_status === BOM_OVER) g.bought++;
+    else if (b.crf9c_purchase_status === BOM_PART) g.partial++;
+  });
+  var bomRows = customerJobs.filter(function (j) { return bomByJob[j.crf9c_jobid]; })
+    .map(function (j) {
+      var g = bomByJob[j.crf9c_jobid];
+      return { id: j.crf9c_jobid, job: j.crf9c_jobnumber, name: j.crf9c_jobname || "",
+               total: g.total, bought: g.bought, partial: g.partial,
+               pct: g.total > 0 ? Math.round(100 * g.bought / g.total) : 0 };
+    }).sort(function (a, b) { return a.pct - b.pct || a.job.localeCompare(b.job); });
+  var bomTotal = bomRows.reduce(function (a, r) { return a + r.total; }, 0);
+  var bomBought = bomRows.reduce(function (a, r) { return a + r.bought; }, 0);
+  var bomPct = bomTotal > 0 ? Math.round(100 * bomBought / bomTotal) : 0;
+  var jobsWithoutBom = customerJobs.length - bomRows.length;
+
+  return {
+    t:t, customerJobs:customerJobs, overheadCount:overheadCount,
+    bomRows:bomRows, bomTotal:bomTotal, bomBought:bomBought, bomPct:bomPct,
+    jobsWithoutBom:jobsWithoutBom,
+    mSeries:mSeries, mTotal:mTotal, ninety:ninety,
+    stat:stat, committed:committed, stillOpen:stillOpen, awaitingMe:awaitingMe,
+    pending:pending, oldestPendingDays:oldestPendingDays, unconfirmed:unconfirmed,
+    odRows:odRows, odLines:odLines, odValue:odValue,
+    late:late, lateByJob:lateByJob, lateDocsByJob:lateDocsByJob,
+    dueSoon:dueSoon, dueGroups:dueGroups,
+    openResubmits:openResubmits, code2:code2, code3:code3, code3recent:code3recent,
+    resubByJob:resubByJob, resubDocsByJob:resubDocsByJob,
+    outForReview:outForReview, noTransmitDate:noTransmitDate
+  };
+}
+
+/* ---------- render ---------- */
+
+/* ---------- drill-downs ----------
+ * Every count on this page can be opened to see the documents behind it. The
+ * rows are rendered with the card and simply revealed on the click, so nothing
+ * is fetched again and the list can never disagree with the number above it.
+ * Each row links to the document record, which is where the forecast date and
+ * the submission live. */
+
+function drillId(kind, key) { return "d-" + kind + "-" + String(key).replace(/[^\w-]/g, ""); }
+
+function jchip(kind, key, label) {
+  return '<a class="jchip" href="#" role="button" aria-expanded="false" data-drill="' +
+    drillId(kind, key) + '">' + esc(label) + '</a>';
+}
+
+function drillPanel(kind, key, heading, rows) {
+  return '<div class="drill" id="' + drillId(kind, key) + '">' +
+    '<h4>' + esc(heading) + '</h4>' +
+    (rows.length ? rows.join("") : '<div class="small">Nothing to show.</div>') + '</div>';
+}
+
+function drillRow(doc, sub, meta, metaColor) {
+  return '<div class="drow">' +
+    '<div class="dnum"><a href="' + recUrl("crf9c_projectdocument", doc.crf9c_projectdocumentid) +
+      '" target="_parent">' + esc(doc.crf9c_newcolumn) + '</a></div>' +
+    '<div class="dttl">' + esc(sub) + '</div>' +
+    '<div class="dmeta"' + (metaColor ? ' style="color:' + metaColor + '"' : "") + '>' +
+      esc(meta) + '</div></div>';
+}
+
+function docTitle(doc) { return (doc.crf9c_description || "").split("\n")[0]; }
+
+function chart(series, max) {
+  if (!series.length) return '<div class="small">No forecast milestones on active jobs.</div>';
+  var W = 760, H = 250, L = 46, B = 34, top = 16;
+  var plot = H - B - top, bw = Math.min(56, (W - L) / series.length - 24);
+  var step = (W - L) / series.length;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Forecast milestone value by month">';
+  for (var g = 0; g <= 4; g++) {
+    var y = top + plot * g / 4;
+    s += '<line x1="' + L + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="' + (g===4?"#CFCABC":"#ECE8DE") + '"/>';
+    s += '<text x="' + (L-6) + '" y="' + (y+4) + '" text-anchor="end" font-size="10.5" fill="#55534C">' +
+         moneyK(max * (4-g) / 4) + '</text>';
+  }
+  series.forEach(function (m, i) {
+    var h = max > 0 ? Math.max(2, plot * m.value / max) : 2;
+    var x = L + i * step + (step - bw) / 2, y = top + plot - h;
+    s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' +
+         (i < 3 ? "#17264A" : "#5B7CB5") + '"/>';
+    s += '<text x="' + (x + bw/2) + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1C1B18">' +
+         moneyK(m.value).replace("$","") + '</text>';
+    s += '<text x="' + (x + bw/2) + '" y="' + (top + plot + 15) + '" text-anchor="middle" font-size="11" fill="#1C1B18">' + m.label + '</text>';
+    if (i === 0 || m.label === "Jan") {
+      s += '<text x="' + (x + bw/2) + '" y="' + (top + plot + 28) + '" text-anchor="middle" font-size="10" fill="#55534C">' + m.year + '</text>';
+    }
+  });
+  return s + '</svg>';
+}
+
+function render(m) {
+  var t = m.t, out = [];
+  var dnum = document.getElementById("today");
+  dnum.textContent = DAYS[t.getDay()] + ", " + t.getDate() + " " + MONTHS[t.getMonth()] + " " + t.getFullYear();
+  document.getElementById("scope").textContent =
+    m.customerJobs.length + " active customer jobs · " + m.overheadCount + " overhead · On Hold excluded";
+
+  /* ----- needs you ----- */
+  var acts = [];
+
+  if (m.code3recent.length) {
+    var d3 = m.code3recent[0];
+    var jobs3 = {}; m.code3recent.forEach(function (x) { jobs3[x.job.crf9c_jobnumber] = 1; });
+    acts.push('<a class="act r" href="#stopwork">' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--red)"></span>' +
+      '<span class="actlab" style="color:var(--red)">Stop work</span></div>' +
+      '<div class="acthead">' + m.code3recent.length + ' document' + (m.code3recent.length===1?"":"s") + '<br>rejected</div>' +
+      '<div class="actbody">Jobs ' + esc(Object.keys(jobs3).join(", ")) + '. Latest Code 3 ' + fmtD(d3.date) +
+      ' — <strong style="color:var(--red)">' + daysBetween(d3.date, t) + ' days</strong>, nothing resubmitted.</div>' +
+      '<div class="actgo" style="color:var(--red)">Fabrication should not proceed →</div></a>');
+  }
+
+  if (m.dueGroups.length) {
+    var soon = m.dueGroups.slice(0, 2);
+    var n = soon.reduce(function (a,b) { return a + b.n; }, 0);
+    var jobsS = {}; soon.forEach(function (g) { Object.keys(g.jobs).forEach(function (k) { jobsS[k] = 1; }); });
+    var span = soon.length > 1 ? fmtD(soon[0].date) + "–" + fmtD(soon[soon.length-1].date) : fmtD(soon[0].date);
+    acts.push('<a class="act o" href="#due">' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--ochre)"></span>' +
+      '<span class="actlab" style="color:var(--ochre)">Next up</span></div>' +
+      '<div class="acthead">' + n + ' document' + (n===1?"":"s") + '<br>due ' + esc(span) + '</div>' +
+      '<div class="actbody">' + esc(soon[0].sample.slice(0,2).join("; ")) + '. Jobs ' + esc(Object.keys(jobsS).join(", ")) + '.</div>' +
+      '<div class="actgo" style="color:var(--ochre)">' + m.late.length + ' more already late →</div></a>');
+  }
+
+  if (m.awaitingMe.length) {
+    var po = m.awaitingMe[0];
+    var tot = m.awaitingMe.reduce(function (a,b) { return a + (b.crf9c_pototalcalc||0); }, 0);
+    acts.push('<a class="act b" href="' + recUrl("crf9c_purchase", po.crf9c_purchaseid) + '" target="_parent">' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--navy)"></span>' +
+      '<span class="actlab" style="color:var(--navy)">Your approval</span></div>' +
+      '<div class="acthead">' + (m.awaitingMe.length === 1
+          ? "PO " + esc(po.crf9c_newcolumn) + "<br>" + money(po.crf9c_pototalcalc)
+          : m.awaitingMe.length + " POs<br>" + money(tot)) + '</div>' +
+      '<div class="actbody">' + esc(po["_crf9c_vendor_value" + F] || "") + ' · job ' +
+      esc(po["_crf9c_job_value" + F] || "") + ' · issued ' + fmtD(parseD(po.crf9c_podate)) + '.</div>' +
+      '<div class="actgo" style="color:var(--navy)">Review and approve →</div></a>');
+  }
+
+  /* One notice per batch of returns. It names only the documents that came back
+     on the newest return date, and clears itself once clicked. A later batch with
+     a newer date brings it back; the standing backlog lives in the To resubmit
+     KPI and the section below, which is where a running count belongs. */
+  if (m.code2.length && m.code2[0].date) {
+    var latest = m.code2[0].date, seenKey = "" + latest.getTime(), seen = "";
+    try { seen = localStorage.getItem("APEX_SEEN_RETURNS") || ""; } catch (e1) {}
+    if (seen !== seenKey) {
+      var batch = m.code2.filter(function (x) { return x.date && x.date.getTime() === latest.getTime(); });
+      var jobsB = {}; batch.forEach(function (x) { jobsB[x.job.crf9c_jobnumber] = 1; });
+      var jk = Object.keys(jobsB);
+      var names = batch.slice(0, 3).map(function (x) { return x.doc.crf9c_newcolumn; }).join(", ");
+      acts.push('<a class="act o" data-seen="' + seenKey + '" href="#resubmit">' +
+        '<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--ochre)"></span>' +
+        '<span class="actlab" style="color:var(--ochre)">Came back marked up</span></div>' +
+        '<div class="acthead">' + batch.length + ' document' + (batch.length===1?"":"s") + '<br>returned ' + fmtD(latest) + '</div>' +
+        '<div class="actbody">Job' + (jk.length===1?"":"s") + ' ' + esc(jk.join(", ")) + '. ' + esc(names) +
+        (batch.length > 3 ? ', and ' + (batch.length - 3) + ' more' : '') + '.</div>' +
+        '<div class="actgo" style="color:var(--ochre)">Open the list \u2014 this card then clears \u2192</div></a>');
+      if (!window.__apexSeenWired) {
+        window.__apexSeenWired = 1;
+        document.addEventListener("click", function (ev) {
+          var a = ev.target && ev.target.closest ? ev.target.closest("[data-seen]") : null;
+          if (!a) return;
+          try { localStorage.setItem("APEX_SEEN_RETURNS", a.getAttribute("data-seen")); } catch (e2) {}
+          a.style.display = "none";
+        });
+      }
+    }
+  }
+
+  if (m.late.length) {
+    var lj = Object.keys(m.lateByJob).sort(function (a,b) { return m.lateByJob[b] - m.lateByJob[a]; });
+    acts.push('<a class="act r" href="#due">' +
+      '<div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--red)"></span>' +
+      '<span class="actlab" style="color:var(--red)">Overdue</span></div>' +
+      '<div class="acthead">' + m.late.length + ' documents<br>past forecast</div>' +
+      '<div class="actbody">' + lj.slice(0,5).map(function (k) { return esc(k) + " · " + m.lateByJob[k]; }).join("&nbsp;&nbsp;") +
+      '. Each needs a new forecast date or a submission.</div>' +
+      '<div class="actgo" style="color:var(--red)">Re-forecast or submit →</div></a>');
+  }
+
+  out.push('<div class="needs"><div style="display:flex;align-items:center;gap:12px">' +
+    '<span class="tick"></span><h2 style="font-size:21px;color:var(--navy)">Needs you</h2>' +
+    '<span class="note">' + (acts.length ? acts.length + " things will not move without a decision from you"
+                                         : "Nothing is waiting on you right now") + '</span></div>' +
+    (acts.length ? '<div class="grid g4">' + acts.join("") + '</div>' : "") + '</div>');
+
+  /* ----- KPI row ----- */
+  var kp = [];
+  kp.push(kpi(listUrl("crf9c_purchase"), "Awaiting my approval", m.awaitingMe.length,
+    m.awaitingMe.length ? money(m.awaitingMe.reduce(function (a,b) { return a + (b.crf9c_pototalcalc||0); }, 0)) : "Nothing queued", "var(--navy)"));
+  kp.push(kpi("#stopwork", "Stop work · Code 3", m.code3.length,
+    m.code3.length ? "latest " + fmtD(m.code3[0].date) : "Nothing rejected outstanding",
+    m.code3.length ? "var(--red)" : "var(--green)", m.code3.length ? "var(--red)" : null));
+  kp.push(kpi("#resubmit", "To resubmit", m.openResubmits.length,
+    m.code2.length + " Code 2 · " + m.code3.length + " Code 3", "var(--ochre)"));
+  kp.push(kpi("#due", "Documents late", m.late.length,
+    "across " + Object.keys(m.lateByJob).length + " active jobs", "var(--red)", m.late.length ? "var(--red)" : null));
+  kp.push(kpi("#due", "Due in 14 days", m.dueSoon.length,
+    m.dueGroups.length ? m.dueGroups[0].n + " on " + fmtD(m.dueGroups[0].date) : "Nothing imminent", "var(--ochre)"));
+  out.push('<div class="grid g5">' + kp.join("") + '</div>');
+
+  /* ----- document panels ----- */
+  var p1 = '<div class="card" id="stopwork" style="border-top:4px solid var(--red)">' +
+    '<h3 style="font-size:17px;margin-bottom:6px">Stop work — Code 3</h3>' +
+    '<p class="small" style="margin:0 0 10px">Rejected by the customer and not resubmitted. Fabrication should not proceed.</p>';
+  if (!m.code3.length) p1 += '<div class="small"><strong>Nothing is on stop work.</strong> ' + m.outForReview +
+    ' document' + (m.outForReview===1?" is":"s are") + ' out for review, awaiting the customer.</div>';
+  else p1 += m.code3.slice(0,7).map(function (x) {
+    return '<div class="row"><div style="flex-grow:1;min-width:0">' +
+      '<div style="font-size:12.5px;font-weight:600"><a href="' + recUrl("crf9c_projectdocument", x.doc.crf9c_projectdocumentid) + '" target="_parent">' + esc(x.doc.crf9c_newcolumn) + '</a></div>' +
+      '<div class="small">' + esc((x.doc.crf9c_description||"").split("\n")[0]).slice(0,58) +
+      (x.ret.rev ? ' · rev ' + esc(x.ret.rev) : "") + '</div></div>' +
+      '<div style="font-size:12px;color:var(--red);font-weight:600;white-space:nowrap">' + fmtD(x.date) + '</div></div>';
+  }).join("");
+  p1 += '</div>';
+
+  var rj = Object.keys(m.resubByJob).sort(function (a,b) { return m.resubByJob[b] - m.resubByJob[a]; });
+  var rmax = rj.length ? m.resubByJob[rj[0]] : 1;
+  var p2 = '<div class="card" id="resubmit" style="border-top:4px solid var(--ochre)">' +
+    '<div style="display:flex;align-items:baseline;justify-content:space-between">' +
+    '<h3 style="font-size:17px">To resubmit</h3><span style="font-size:12.5px;font-weight:600;color:var(--ochre)">' +
+    m.openResubmits.length + ' open</span></div>' +
+    '<p class="small" style="margin:6px 0 10px">Latest return was Code 2 or 3 and nothing has gone back out since. Active jobs only; superseded documents excluded.</p>' +
+    '<div class="small" style="margin:-4px 0 8px;padding:6px 9px;background:#F5F4EF;border-radius:5px">' +
+    m.outForReview + ' further documents are <strong>out for review</strong> — sent and awaiting the customer. Those are not yours to action.</div>' +
+    (rj.length ? rj.slice(0,8).map(function (k) {
+      var rows = (m.resubDocsByJob[k]||[]).map(function (x) {
+        return drillRow(x.doc,
+          docTitle(x.doc) + (x.ret.rev ? " · rev " + x.ret.rev : ""),
+          "Code " + x.code + " · " + fmtD(x.date),
+          x.code === 3 ? "var(--red)" : "var(--ochre)");
+      });
+      return '<div class="jgroup"><div class="row"><div class="jn">' + jchip("resub", k, k) + '</div>' +
+        '<div class="bar"><i style="width:' + Math.round(100*m.resubByJob[k]/rmax) + '%;background:var(--ochre)"></i></div>' +
+        '<div class="rt" style="width:24px">' + m.resubByJob[k] + '</div></div>' +
+        drillPanel("resub", k, "Job " + k + " — " + rows.length + " to resubmit", rows) + '</div>';
+    }).join("") : '<div class="small">Nothing outstanding.</div>') + '</div>';
+
+  var p3 = '<div class="card" id="due" style="border-top:4px solid var(--navy)">' +
+    '<div style="display:flex;align-items:baseline;justify-content:space-between">' +
+    '<h3 style="font-size:17px">Due &amp; late</h3><span style="font-size:12.5px;font-weight:600;color:var(--red)">' +
+    m.late.length + ' late</span></div>' +
+    '<p class="small" style="margin:6px 0 10px">Not yet submitted, by forecast date. On Hold jobs excluded — those are pickled until they come back live.</p>';
+  m.dueGroups.slice(0,4).forEach(function (g, i) {
+    var isTomorrow = daysBetween(t, g.date) <= 1;
+    var rows = g.rows.map(function (r) {
+      return drillRow(r.doc, docTitle(r.doc), "Job " + r.job.crf9c_jobnumber, "var(--navy)");
+    });
+    p3 += '<div class="jgroup"><div class="row"' + (isTomorrow ? ' style="background:var(--redtint);border-radius:4px;padding-left:8px;padding-right:8px;margin:0 -8px"' : '') + '>' +
+      '<div style="flex-grow:1"><div style="font-size:12.5px;font-weight:' + (isTomorrow?700:600) + ';color:' + (isTomorrow?"var(--red)":"inherit") + '">' +
+      jchip("soon", g.k, (daysBetween(t, g.date) === 1 ? "Tomorrow — " : "") + fmtD(g.date)) + '</div>' +
+      '<div class="small">' + esc(g.sample[0] || "").slice(0,54) + ' · ' + esc(Object.keys(g.jobs).join(", ")) + '</div></div>' +
+      '<div style="font-size:21px;font-weight:700;' + (isTomorrow?"color:var(--red)":"") + '">' + g.n + '</div></div>' +
+      drillPanel("soon", g.k, fmtD(g.date) + " — " + rows.length + " due", rows) + '</div>';
+  });
+  if (m.late.length) {
+    var lj2 = Object.keys(m.lateByJob).sort(function (a,b) { return m.lateByJob[b] - m.lateByJob[a]; });
+    p3 += '<div class="jgroup"><div class="row"><div style="flex-grow:1">' +
+      '<div style="font-size:12.5px;font-weight:700;color:var(--red)">Already late</div>' +
+      '<div class="small">' + lj2.map(function (k) { return jchip("late", k, k + " · " + m.lateByJob[k]); }).join("&nbsp;&nbsp;") + '</div></div>' +
+      '<div style="font-size:21px;font-weight:700;color:var(--red)">' + m.late.length + '</div></div>';
+    lj2.forEach(function (k) {
+      var rows = (m.lateDocsByJob[k]||[]).map(function (r) {
+        return drillRow(r.doc, docTitle(r.doc),
+          r.days + " day" + (r.days === 1 ? "" : "s") + " late · " + fmtD(r.date), "var(--red)");
+      });
+      p3 += drillPanel("late", k, "Job " + k + " — " + rows.length + " past forecast", rows);
+    });
+    p3 += '</div>';
+  }
+  p3 += '</div>';
+  out.push('<div class="grid g3">' + p1 + p2 + p3 + '</div>');
+
+  /* ----- purchasing ----- */
+  out.push('<div class="rule"><span class="tick"></span><h2>Purchasing</h2>' +
+    '<span class="chip">For visibility — purchasing owns these</span>' +
+    '<span class="note" style="margin-left:auto">' + m.customerJobs.length + ' active customer jobs · ' +
+    money(m.committed) + ' committed · ' + money(m.stillOpen) + ' still open</span></div>');
+
+  var pk = [];
+  pk.push(kpi(listUrl("crf9c_purchase"), "Awaiting approval", m.stat(PO_PENDING).n, money(m.stat(PO_PENDING).v), "var(--navy)",
+    null, m.oldestPendingDays != null ? "Oldest " + m.oldestPendingDays + " days" : null,
+    m.oldestPendingDays > 60 ? "var(--red)" : "var(--muted)"));
+  pk.push(kpi(listUrl("crf9c_purchase"), "Not confirmed", m.stat(PO_APPROVED).n, money(m.stat(PO_APPROVED).v), "var(--ochre)",
+    null, "Vendor has not acknowledged", "var(--ochre)"));
+  pk.push(kpi("#overdue", "Overdue deliveries", m.odLines, "open lines · " + money(m.odValue), "var(--red)",
+    m.odLines ? "var(--red)" : null, "Across " + m.odRows.length + " jobs", "var(--red)"));
+  pk.push(kpi(listUrl("crf9c_purchase"), "Partially received", m.stat(PO_PARTIAL).n, money(m.stat(PO_PARTIAL).v), "var(--navy2)",
+    null, "Balance still outstanding", "var(--muted)"));
+  pk.push(kpi(listUrl("crf9c_purchase"), "Missing documents", m.stat(PO_MISSINGDOCS).n, money(m.stat(PO_MISSINGDOCS).v), "var(--red)",
+    m.stat(PO_MISSINGDOCS).n ? "var(--red)" : null, "Received without MTRs", "var(--red)"));
+  out.push('<div class="grid g5">' + pk.join("") + '</div>');
+
+  var odmax = m.odRows.length ? m.odRows[0].n : 1;
+  var o1 = '<div class="card" id="overdue"><div style="display:flex;align-items:baseline;justify-content:space-between">' +
+    '<h3 style="font-size:17px">Overdue by job</h3><span class="small">Open lines past est. delivery</span></div>' +
+    '<div style="margin-top:8px">' +
+    (m.odRows.length ? m.odRows.map(function (r) {
+      return '<div class="row"><div class="jn"><a href="' + recUrl("crf9c_job", r.id) +
+        '" target="_parent">' + esc(r.job) + '</a></div>' +
+        '<div class="bar"><i style="width:' + Math.round(100*r.n/odmax) + '%;background:' +
+        (r.n/odmax > 0.5 ? "var(--red)" : "var(--ochre)") + '"></i></div>' +
+        '<div class="rt" style="width:28px">' + r.n + '</div>' +
+        '<div class="rt" style="width:70px;font-weight:' + (r.v > 20000 ? 700 : 400) + ';color:' +
+        (r.v > 20000 ? "var(--ink)" : "var(--muted)") + '">' + money(r.v) + '</div></div>';
+    }).join("") : '<div class="small">Nothing overdue.</div>') + '</div>' +
+    '<p class="small" style="margin:10px 0 0;border-top:1px solid var(--hair);padding-top:9px">' +
+    'Line count and value diverge: some jobs are many small consumable lines, others a few large ones.</p></div>';
+
+  var waits = [];
+  m.unconfirmed.slice(0,4).forEach(function (p) {
+    var d = parseD(p.crf9c_podate);
+    waits.push(waitRow("o", "Not confirmed", "crf9c_purchase", p.crf9c_purchaseid,
+      esc(p.crf9c_newcolumn) + " · " + esc(p["_crf9c_vendor_value" + F] || ""),
+      "Approved " + fmtD(d) + (d ? " — " + daysBetween(d, t) + " days without acknowledgement" : ""),
+      money(p.crf9c_pototalcalc), false));
+  });
+  m.pending.slice(0,2).forEach(function (p) {
+    var d = parseD(p.crf9c_podate), age = d ? daysBetween(d, t) : null;
+    waits.push(waitRow("b", "Approval", "crf9c_purchase", p.crf9c_purchaseid,
+      esc(p.crf9c_newcolumn) + " · " + esc(p["_crf9c_vendor_value" + F] || ""),
+      "Raised " + fmtD(d) + (age != null ? " — " + age + " days pending approval" : ""),
+      money(p.crf9c_pototalcalc), age != null && age > 60));
+  });
+  m.stat(PO_MISSINGDOCS).rows.slice(0,1).forEach(function (p) {
+    waits.push(waitRow("r", "Docs", "crf9c_purchase", p.crf9c_purchaseid,
+      esc(p.crf9c_newcolumn) + " · received without its MTRs",
+      "Material is in the shop but cannot go in the data book", money(p.crf9c_pototalcalc), true));
+  });
+  var o2 = '<div class="card"><h3 style="font-size:17px;margin-bottom:8px">Oldest waiting</h3>' +
+    (waits.length ? waits.join("") : '<div class="small">Nothing waiting.</div>') + '</div>';
+
+  out.push('<div class="grid" style="grid-template-columns:480px minmax(0,1fr)">' + o1 + o2 + '</div>');
+
+  /* ----- recent replies: purchasing only, filled in after render ----- */
+  out.push('<div id="recentReplies" class="grid" style="grid-template-columns:minmax(0,1fr)"></div>');
+
+  /* ----- context ----- */
+  out.push('<div class="rule quiet"><span class="tick quiet"></span><h2>Where things stand</h2>' +
+    '<span class="note">Nothing here needs a decision today</span></div>');
+
+  var mmax = m.mSeries.reduce(function (a,b) { return Math.max(a, b.value); }, 0);
+  var c1 = '<div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between">' +
+    '<h3 style="font-size:19px">Milestone cash flow</h3>' +
+    '<div class="small">Forecast, unpaid · <strong style="color:var(--ink)">' + money(m.mTotal) + '</strong> over ' +
+    m.mSeries.length + ' months</div></div>' + chart(m.mSeries, mmax) +
+    '<div class="small" style="display:flex;gap:18px;border-top:1px solid var(--hair);padding-top:10px;margin-top:4px">' +
+    '<span><span style="display:inline-block;width:11px;height:11px;background:var(--navy);border-radius:2px;vertical-align:-1px"></span> Next 3 months — ' + money(m.ninety) + '</span>' +
+    '<span><span style="display:inline-block;width:11px;height:11px;background:var(--navy2);border-radius:2px;vertical-align:-1px"></span> Beyond</span></div></div>';
+
+  var jobs = m.customerJobs.slice().sort(function (a,b) {
+    return (b.crf9c_milestonestotal || b.crf9c_contractvalue || 0) - (a.crf9c_milestonestotal || a.crf9c_contractvalue || 0); });
+  var c2 = '<div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between">' +
+    '<h3 style="font-size:19px">Active jobs</h3><a href="' + listUrl("crf9c_job") + '" target="_parent" style="font-size:12.5px;font-weight:600">All ' + m.customerJobs.length + ' →</a></div>' +
+    '<div style="margin-top:8px">' + jobs.slice(0,8).map(function (j) {
+      var val = j.crf9c_milestonestotal || j.crf9c_contractvalue || 0;
+      var earned = j.crf9c_milestonesearned || 0;
+      var pct = val > 0 ? Math.round(100 * earned / val) : null;
+      var ship = parseD(j.crf9c_shipdate);
+      var lateShip = ship && ship < t;
+      var sub;
+      if (lateShip) sub = '<div class="small" style="color:var(--red);font-weight:600">Ship date ' + fmtD(ship) + ' ' + ship.getFullYear() + ' — passed</div>';
+      else if (pct != null && j.crf9c_milestonestotal) sub = '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">' +
+        '<div class="bar" style="height:5px"><i style="width:' + pct + '%;height:5px;background:var(--green)"></i></div>' +
+        '<span style="font-size:10.5px;color:var(--muted)">' + pct + '% earned</span></div>';
+      else if (!j.crf9c_contractvalue) sub = '<div class="small" style="color:var(--ochre);font-weight:600">No contract value set</div>';
+      else sub = '<div class="small">' + (ship ? "Ships " + fmtD(ship) : "No ship date set") + '</div>';
+      return '<div class="row"><div class="jn" style="width:50px"><a href="' + recUrl("crf9c_job", j.crf9c_jobid) + '" target="_parent">' + esc(j.crf9c_jobnumber) + '</a></div>' +
+        '<div style="flex-grow:1;min-width:0"><div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+        esc(j.crf9c_jobname || "") + '</div>' + sub + '</div>' +
+        '<div class="rt">' + moneyK(val) + '</div></div>';
+    }).join("") + '</div></div>';
+
+  out.push('<div class="grid" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">' + c1 + c2 + '</div>');
+
+  /* ----- BOM purchased, by job ----- */
+  if (m.bomRows.length) {
+    var c3 = '<div class="card"><div style="display:flex;align-items:baseline;justify-content:space-between">' +
+      '<h3 style="font-size:19px">BOM purchased</h3>' +
+      '<div class="small">' + m.bomBought + ' of ' + m.bomTotal + ' lines \u00b7 <strong style="color:var(--ink)">' +
+      m.bomPct + '%</strong></div></div>' +
+      '<div style="margin-top:8px">' + m.bomRows.map(function (r) {
+        var col = r.pct >= 90 ? "var(--green)" : (r.pct >= 50 ? "var(--navy)" : "var(--ochre)");
+        var sub = r.bought + " of " + r.total + " lines" +
+          (r.partial ? " \u00b7 " + r.partial + " part-ordered" : "");
+        return '<div class="row"><div class="jn" style="width:50px"><a href="' +
+          recUrl("crf9c_job", r.id) + '" target="_parent">' + esc(r.job) + '</a></div>' +
+          '<div style="flex-grow:1;min-width:0">' +
+          '<div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+          esc(r.name) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">' +
+          '<div class="bar" style="height:5px"><i style="width:' + r.pct + '%;height:5px;background:' + col + '"></i></div>' +
+          '<span style="font-size:10.5px;color:var(--muted)">' + esc(sub) + '</span></div></div>' +
+          '<div class="rt">' + r.pct + '%</div></div>';
+      }).join("") + '</div>' +
+      '<div class="small" style="border-top:1px solid var(--hair);padding-top:9px;margin-top:6px">' +
+      'Counted in lines. A line counts once its purchase lines cover the BOM quantity; part-ordered lines are listed but not counted.' +
+      (m.jobsWithoutBom ? ' ' + m.jobsWithoutBom + ' active job' + (m.jobsWithoutBom === 1 ? " has" : "s have") + ' no BOM loaded yet.' : "") +
+      '</div></div>';
+    out.push('<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + c3 + '</div>');
+  }
+
+  if (m.noTransmitDate) out.push('<div class="foot" style="color:var(--ochre)">' + m.noTransmitDate +
+    ' transmittal line' + (m.noTransmitDate===1?"":"s") + ' have no transmit date, so they cannot be ordered — those documents may be misclassified.</div>');
+  out.push('<div class="foot">Read live from SiteLap · ' + new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) +
+    ' · active (In Progress) customer jobs only</div>');
+
+  document.getElementById("root").innerHTML = out.join("");
+  recentReplies(); rentalChip(); } function rentalChip(){try{var D=String.fromCharCode(36),d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fetch('/api/data/v9.2/crf9c_purchaserequisitions?'+D+'select=crf9c_rental_expected_off_rent&'+D+'filter='+encodeURIComponent('crf9c_is_rental eq true and crf9c_rental_returned_on eq null and crf9c_status ne 241490006 and crf9c_rental_expected_off_rent lt '+t+'T00:00:00Z')+'&'+D+'top=100',{headers:{'Accept':'application/json','OData-Version':'4.0'}}).then(function(r){return r.ok?r.json():{value:[]}}).then(function(j){var v=j.value||[];if(!v.length||document.getElementById('rentchip'))return;var old=v.map(function(x){return String(x.crf9c_rental_expected_off_rent).slice(0,10)}).sort()[0];var days=Math.round((new Date(t+'T12:00:00')-new Date(old+'T12:00:00'))/864e5);var nd=document.querySelector('.needs');if(!nd)return;var g=nd.querySelector('.grid');if(!g){g=document.createElement('div');g.className='grid g4';nd.appendChild(g)}
+g.insertAdjacentHTML('afterbegin','<a class="act r" id="rentchip" href="#" onclick="window.top.__x=1;var x=\'\';try{x=new URLSearchParams(window.top.location.search).get(\'appid\')||\'\'}catch(e){}var u=\'/main.aspx?\'+(x?\'appid=\'+x+\'&\':\'\')+\'pagetype=webresource&webresourceName=\'+encodeURIComponent(\'crf9c_/apexrentals.html\')+\'&data=dash\';try{window.top.location.href=u}catch(e){location.href=u}return false"><div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:var(--red)"></span><span class="actlab" style="color:var(--red)">Rentals</span></div><div class="acthead">'+v.length+' rental'+(v.length===1?'':'s')+'<br>past off-rent date</div><div class="actbody">Oldest is '+days+' day'+(days===1?'':'s')+' over. Each one needs to go back to the vendor or get a new date.</div><div class="actgo" style="color:var(--red)">Open rentals →</div></a>');
+var nt=nd.querySelector('.note');if(nt){var c=g.querySelectorAll('.act').length;nt.textContent=c+(c===1?' thing will':' things will')+' not move without a decision from you'}}).catch(function(){})}catch(e){}} function kpi(href, label, num, sub, accent, numColor, sub2, sub2Color) {
+  return '<a class="kpi" href="' + href + '"' + (href.charAt(0) === "/" ? ' target="_parent"' : "") +
+    ' style="border-left:4px solid ' + accent + '">' +
+    '<div class="klab">' + esc(label) + '</div>' +
+    '<div class="knum"' + (numColor ? ' style="color:' + numColor + '"' : "") + '>' + num + '</div>' +
+    '<div class="ksub">' + esc(sub) + '</div>' +
+    (sub2 ? '<div class="ksub" style="color:' + (sub2Color||"var(--muted)") + ';font-weight:600">' + esc(sub2) + '</div>' : "") +
+    '</a>';
+}
+
+function waitRow(kind, tag, etn, id, title, detail, amount, urgent) {
+  return '<div class="row" style="gap:13px">' +
+    '<span class="tag ' + kind + '">' + esc(tag) + '</span>' +
+    '<div style="flex-grow:1;min-width:0">' +
+    '<div style="font-size:12.5px;font-weight:600"><a href="' + recUrl(etn, id) + '" target="_parent">' + title + '</a></div>' +
+    '<div class="small"' + (urgent ? ' style="color:var(--red);font-weight:600"' : "") + '>' + esc(detail) + '</div></div>' +
+    '<div style="font-size:13px;font-weight:700;white-space:nowrap">' + amount + '</div></div>';
+}
+
+/* ---------- navigation ----------
+ * The tile lives several frames down inside the app shell, so target="_parent"
+ * lands on an inner UCI frame and the click appears to do nothing. The shell's
+ * own Xrm is reachable from here, so records and lists are opened through it.
+ * In-page anchors are scrolled by hand too: the dashboard frame swallows the
+ * browser's own #fragment jump, and CSS smooth scrolling is a no-op inside it,
+ * so the jump is animated here instead. */
+
+/* The jump is instant on purpose: neither CSS smooth scrolling nor
+ * requestAnimationFrame runs inside this frame, so an animated scroll would
+ * simply never start. scrollIntoView is the fallback if the maths is off. */
+function each(nodes, fn) { Array.prototype.forEach.call(nodes, fn); }
+
+function jumpTo(el) {
+  var doc = document.documentElement;
+  var max = doc.scrollHeight - doc.clientHeight;
+  var to = Math.max(0, Math.min(max, window.scrollY + el.getBoundingClientRect().top - 12));
+  window.scrollTo(0, to);
+  if (Math.abs(window.scrollY - to) > 4 && el.scrollIntoView) el.scrollIntoView(true);
+}
+
+function xrm() {
+  try { if (parent && parent.Xrm && parent.Xrm.Navigation) return parent.Xrm; } catch (e) {}
+  try { if (top && top.Xrm && top.Xrm.Navigation) return top.Xrm; } catch (e) {}
+  return null;
+}
+
+document.addEventListener("click", function (ev) {
+  var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
+  if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  var href = a.getAttribute("href") || "";
+
+  /* a job number or a due date: open the documents behind it, in place */
+  var want = a.getAttribute("data-drill");
+  if (want) {
+    ev.preventDefault();
+    var panel = document.getElementById(want);
+    if (!panel) return;
+    var wasOpen = panel.className.indexOf("open") > -1;
+    var card = a.closest(".card") || document;
+    each(card.querySelectorAll(".drill"), function (p) { p.className = "drill"; });
+    each(card.querySelectorAll("[data-drill]"), function (c) { c.setAttribute("aria-expanded", "false"); });
+    if (!wasOpen) {
+      panel.className = "drill open";
+      a.setAttribute("aria-expanded", "true");
+      if (panel.getBoundingClientRect().bottom > document.documentElement.clientHeight) jumpTo(a);
+    }
+    return;
+  }
+
+  if (href.charAt(0) === "#") {
+    ev.preventDefault();
+    var el = href.length > 1 ? document.getElementById(href.slice(1)) : null;
+    if (el) jumpTo(el);
+    return;
+  }
+
+  if (a.getAttribute("target") !== "_parent") return;
+  var X = xrm();
+  if (!X) return;                                   /* no shell: let the browser try */
+  var etn  = (href.match(/[?&]etn=([^&]+)/) || [])[1];
+  var id   = (href.match(/[?&]id=([^&]+)/) || [])[1];
+  var page = (href.match(/[?&]pagetype=([^&]+)/) || [])[1];
+  if (!etn) return;
+  ev.preventDefault();
+  try {
+    if (page === "entitylist") X.Navigation.navigateTo({ pageType: "entitylist", entityName: etn });
+    else X.Navigation.openForm({ entityName: etn, entityId: id });
+  } catch (e) {
+    if (window.console) console.error("navigation failed", e);
+  }
+});
+
+/* ---------- recent replies (purchasing only) ----------
+ * Shows inbound email filed against a PO in the last 14 days. Gated on the same rule as the
+ * PO Email Activity menu item: Purchasing Admin (or System Administrator). If the roles or the
+ * emails cannot be read, the card is removed rather than shown empty. */
+
+function openEmailFeed() {
+  var X = xrm();
+  if (X) { try { X.Navigation.navigateTo({ pageType: "entitylist", entityName: "email", viewId: "2e04c60e-07c1-f111-aaaf-6045bd0192d6" }); } catch (e) {} }
+  return false;
+}
+
+function recentReplies() {
+  var box = document.getElementById("recentReplies");
+  if (!box) return;
+  var drop = function () { if (box.parentNode) box.parentNode.removeChild(box); };
+  var LN = "@Microsoft.Dynamics.CRM.lookuplogicalname", FV = "@OData.Community.Display.V1.FormattedValue";
+  var since = new Date(Date.now() - 14 * 86400000).toISOString();
+
+  get("WhoAmI").then(function (w) {
+    return Promise.all([
+      get("systemusers(" + w.UserId + ")/systemuserroles_association?$select=name"),
+      get("emails?$select=subject,createdon,sender,attachmentcount,_regardingobjectid_value" +
+          "&$filter=directioncode eq false and createdon ge " + since + " and _regardingobjectid_value ne null" +
+          "&$orderby=createdon desc&$top=60")
+    ]);
+  }).then(function (res) {
+    var ok = res[0].some(function (r) { return r.name === "Purchasing Admin" || r.name === "System Administrator"; });
+    if (!ok) return drop();
+    var rows = res[1].filter(function (e) { return e["_regardingobjectid_value" + LN] === "crf9c_purchase"; });
+    var total = rows.length;
+    rows = rows.slice(0, 8);
+    var now = Date.now();
+    var ago = function (iso) {
+      var m = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
+      if (m < 60) return m + " min ago";
+      if (m < 1440) return Math.round(m / 60) + " h ago";
+      return Math.round(m / 1440) + " d ago";
+    };
+    var body = rows.length ? rows.map(function (e) {
+      var po = e["_regardingobjectid_value" + FV] || "PO";
+      var subj = String(e.subject || "").replace(/\s*CRM:\d+\s*$/, "");
+      return '<div style="display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(23,38,74,.12)">' +
+        '<a href="' + recUrl("crf9c_purchase", e["_regardingobjectid_value"]) + '" target="_parent" style="font-weight:700;min-width:76px">' + esc(po) + '</a>' +
+        '<span style="flex:1;min-width:0">' + esc(subj) + '<div class="small">' + esc(e.sender || "") +
+        (e.attachmentcount ? " · " + e.attachmentcount + " attachment" + (e.attachmentcount === 1 ? "" : "s") : "") + '</div></span>' +
+        '<span class="small" style="white-space:nowrap">' + ago(e.createdon) + '</span></div>';
+    }).join("") : '<div class="small">No replies filed in the last 14 days.</div>';
+    box.innerHTML = '<div class="card"><h3 style="font-size:17px;margin-bottom:2px">Recent replies</h3>' +
+      '<div class="small" style="margin-bottom:6px">Inbound email filed against a PO, last 14 days — ' + total + ' in all. ' +
+      '<a href="#" onclick="return openEmailFeed()">Open the full PO Email Activity</a></div>' + body + '</div>';
+  }).catch(drop);
+}
+
+/* ---------- go ---------- */
+
+load()
+  .then(build)
+  .then(render)
+  .catch(function (e) {
+    document.getElementById("root").innerHTML =
+      '<div class="err"><strong>The dashboard could not load.</strong><br>' +
+      esc((e && e.message) || e) + '<br><span class="small">Nothing was changed. Refresh to retry.</span></div>';
+    if (window.console) console.error(e);
+  });
+
+})();
+</script>
+<script>/*lapbtn*/(function(){function go(e){e.preventDefault();var wr="crf9c_/apexlap.html";try{var x=window.parent&&window.parent.Xrm;if(x&&x.Navigation&&x.Navigation.navigateTo){x.Navigation.navigateTo({pageType:"webresource",webresourceName:wr},{target:1});return;}}catch(er){}var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||"";}catch(er){}var u="/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent(wr);try{window.top.location.href=u;}catch(er){location.href=u;}}var a=document.createElement("a");a.id="lapbtn";a.href="#";a.innerHTML="&#8962;&nbsp;The Lap";a.onclick=go;var host=document.querySelector(".band")||document.querySelector(".top")||document.querySelector("header");var dark=!!document.querySelector(".band");a.style.cssText="display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font:600 15px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;margin-right:14px;cursor:pointer;"+(dark?"color:#fff;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08)":"color:#1F2A44;border:1px solid #b9c2d6;background:#fff");if(host)host.insertBefore(a,host.firstChild);else{a.style.cssText+=";position:fixed;top:8px;left:8px;z-index:50";document.body.appendChild(a);}})();</script><script>/*ico-js*/(function(){var S='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px">';var H=S+'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>',B=S+'<path d="M15 5l-7 7 7 7"/></svg>';function go(){var l=document.getElementById("lapbtn");if(!l||l.getAttribute("data-ico"))return;l.setAttribute("data-ico","1");l.innerHTML=H+"The Lap";l.style.fontSize="15px";[].forEach.call(document.querySelectorAll(".band>a"),function(a){if(a!==l&&/Back/.test(a.textContent)&&!a.getAttribute("data-ico")){a.setAttribute("data-ico","1");a.innerHTML=B+"Back";a.style.fontSize="15px"}})}go();setTimeout(go,300);setTimeout(go,1500)})();</script>
+</body>
+</html>
+<!--v1792286460746-->

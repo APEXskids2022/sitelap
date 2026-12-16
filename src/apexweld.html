@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX SiteLap - Weld Map</title>
+<style>
+:root{--navy:#17264A;--navy2:#5B7CB5;--amber:#FBB03B;--ground:#F5F4EF;--surface:#FFFFFF;--border:#E2DED4;--hair:#ECE8DE;--ink:#1C1B18;--muted:#55534C;--onnavy:#B9C4D8;--red:#B3261E;--redtint:#FDF3F2;--green:#1F6F45;--greentint:#EAF5EE;--ochre:#8A5209;--ochretint:#FBF2E4;--blue:#2F5597;--bluetint:#EAF0FA}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--ground);color:var(--ink);font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:14px}
+h1,h2,h3{margin:0;font-weight:600}
+.band{display:flex;align-items:center;gap:16px;padding:14px 28px;background:var(--navy);color:#fff;flex-wrap:wrap}
+.band h1{font-size:22px;letter-spacing:.3px}.band .sub{color:var(--onnavy);font-size:14px}.band .sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--navy2)}.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.band .btn{background:transparent;color:#fff;border-color:#4a5d86}.band .btn:hover{background:#243659}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 28px 90px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs .btn{border-radius:18px;padding:6px 18px}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}
+input[data-f="crf9c_heat1"],input[data-f="crf9c_heat2"],input[data-f="crf9c_fillerheat"],#bdh1,#bdh2,#bdhf,.hedit{text-transform:uppercase}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0}
+.tile .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-size:22px;font-weight:600;margin-top:2px;white-space:nowrap}.tile .v small{font-size:12px;color:var(--muted);font-weight:400}
+.tile .s{font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.bad{border-left:5px solid var(--red)}.tile.warn{border-left:5px solid var(--amber)}.tile.good{border-left:5px solid var(--green)}
+.bar{height:6px;background:var(--hair);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=text],select{font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;background:#fff;color:var(--ink)}
+input[type=text]:focus,select:focus{outline:2px solid var(--navy2);outline-offset:-1px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.ch{display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;flex-wrap:wrap}
+.ch:hover{background:#FAF9F5}.ch .nm{font-weight:600;font-size:15px;min-width:150px}.ch .grp{font-size:11.5px;color:var(--muted);background:var(--hair);padding:2px 8px;border-radius:10px}
+.ch .meta{font-size:12.5px;color:var(--muted)}.ch .prog{flex:1;min-width:140px;max-width:260px}.ch .caret{color:var(--muted);width:14px}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pill.ok{background:var(--greentint);color:var(--green)}.pill.warn{background:var(--ochretint);color:var(--ochre)}.pill.bad{background:var(--redtint);color:var(--red)}.pill.mut{background:var(--hair);color:var(--muted)}
+.scroll{overflow-x:auto;border-top:1px solid var(--hair)}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);text-align:left;padding:7px 6px;background:#FAF9F5;white-space:nowrap;position:sticky;top:0}
+td{padding:4px 6px;border-top:1px solid var(--hair);vertical-align:top;font-size:13px}
+tr.done td.wn{border-left:4px solid var(--green)}tr.todo td.wn{border-left:4px solid var(--border)}
+td.wn{font-weight:600;white-space:nowrap}
+td input[type=text]{width:100%;min-width:60px;padding:4px 6px}td select{width:100%;min-width:120px;max-width:190px;padding:4px 4px;font-size:12px}
+.st{width:64px}.wps{min-width:130px}.hin{min-width:92px}
+.hb{display:block;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.hb.ok{color:var(--green)}.hb.warn{color:var(--ochre)}.hb.bad{color:var(--red)}.hb.none{color:var(--muted)}
+.hin.ok input{border-color:#9FD0B3}.hin.warn input{border-color:#E5C48A}.hin.bad input{border-color:#E3A29D}
+.nde{display:flex;gap:3px;align-items:center;white-space:nowrap}.nde button{border:1px solid var(--border);background:#fff;border-radius:5px;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--muted);font-family:inherit}
+.nde button.y{background:var(--greentint);border-color:#9FD0B3;color:var(--green);font-weight:600}.nde button.rq{border-style:dashed}
+.na{color:#B5B2A8;text-align:center}
+.mt{display:inline-block;font-size:11px;background:var(--bluetint);color:var(--blue);padding:1px 6px;border-radius:8px;margin-right:3px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.save{font-size:13px;color:var(--onnavy);min-width:90px;text-align:right}.save.err{color:#FFB4AB}
+.bulk{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;padding:10px 28px;display:none;gap:10px;align-items:center;flex-wrap:wrap;z-index:5;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+.bulk.show{display:flex}.bulk label{font-size:12px;color:var(--onnavy)}.bulk input,.bulk select{width:120px;padding:4px 6px}.bulk select{width:170px}
+.bulk .btn{background:var(--amber);color:#1C1B18;border-color:var(--amber);font-weight:600}.bulk .btn.sec{background:transparent;color:#fff;border-color:#4a5d86;font-weight:400}
+.sec h3{font-size:15px;margin:16px 0 8px}
+.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.jobbtn{display:block;width:100%;text-align:left;padding:12px 16px;margin-bottom:8px;background:#fff;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:inherit;font-size:14px}.jobbtn:hover{border-color:var(--navy2)}
+.mat input{min-width:80px}
+@media(max-width:900px){.tiles{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style></head><body>
+<div class="band"><button class="btn" id="back">&larr; Back</button><h1>Weld Map</h1><span class="sub" id="sub"></span><span class="sp"></span><span class="save" id="save"></span><button class="btn" id="reload">Refresh</button></div>
+<div class="wrap" id="app"><div class="empty">Loading weld map&hellip;</div></div>
+<div class="bulk" id="bulk">
+<b id="bn">0 selected</b>
+<label>Stamp</label><input type="text" id="b_stamp">
+<label>Material 1 item</label><select id="b_m1"></select>
+<label>Heat 1</label><input type="text" id="b_h1">
+<label>Material 2 item</label><select id="b_m2"></select>
+<label>Heat 2</label><input type="text" id="b_h2">
+<label>Filler heat</label><input type="text" id="b_hf">
+<label>WPS</label><input type="text" id="b_wps">
+<button class="btn" id="b_apply">Apply to selected</button><button class="btn sec" id="b_clear">Clear selection</button>
+</div>
+<script>
+(function(){
+var API=location.origin+"/api/data/v9.2/";
+var FV="@OData.Community.Display.V1.FormattedValue";
+var M=['vt','mp','ut','pt','rt'],MN={vt:'VT',mp:'MP',ut:'UT',pt:'PT',rt:'RT'};
+var S={job:null,jobName:'',maps:[],welds:[],mats:[],rec:{},tab:'welds',grp:'All',stat:'all',q:'',open:{},sel:{},hf:'all',loaded:false};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function H(extra){var h={Accept:'application/json','OData-MaxVersion':'4.0','OData-Version':'4.0'};for(var k in extra)h[k]=extra[k];return h}
+function api(u,o){o=o||{};if(o.body&&typeof o.body==='string'&&/crf9c_(heat1|heat2|fillerheat)/.test(o.body)){try{var jb=JSON.parse(o.body);['crf9c_heat1','crf9c_heat2','crf9c_fillerheat'].forEach(function(k){if(typeof jb[k]==='string')jb[k]=jb[k].toUpperCase()});o.body=JSON.stringify(jb)}catch(e){}}var hd=H(o.headers||{});if(o.body)hd['Content-Type']='application/json';return fetch(u.indexOf('http')===0?u:API+u,{method:o.method||'GET',headers:hd,body:o.body}).then(function(r){if(r.status===204)return {};return r.text().then(function(t){var j={};try{j=t?JSON.parse(t):{}}catch(e){}if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j})})}
+function all(u){var out=[];function go(x){return api(x,{headers:{Prefer:'odata.maxpagesize=5000,odata.include-annotations="*"'}}).then(function(j){out=out.concat(j.value||[]);return j['@odata.nextLink']?go(j['@odata.nextLink']):out})}return go(u)}
+function note(t,err){var e=document.getElementById('save');e.textContent=t;e.className='save'+(err?' err':'');if(!err&&t)setTimeout(function(){if(e.textContent===t)e.textContent=''},2500)}
+function norm(h){return String(h||'').toUpperCase().replace(/\s+/g,'')}
+function methods(w){return String(w.crf9c_nde||'').toUpperCase().split(/[^A-Z]+/).filter(function(x){return MN[x.toLowerCase()]}).map(function(x){return x.toLowerCase()})}
+function welded(w){return !!String(w.crf9c_welderstamp||'').trim()}
+function ndeOpen(w){return methods(w).filter(function(k){return !w['crf9c_'+k+'_done']}).length}
+function repOpen(w){return methods(w).filter(function(k){return w['crf9c_'+k+'_done']&&!w['crf9c_'+k+'_report']}).length}
+function itemOf(id){for(var i=0;i<S.mats.length;i++)if(S.mats[i].crf9c_weldmaterialid===id)return S.mats[i];return null}
+function gradeTokens(g){var t=String(g||'').toUpperCase().match(/A\d{2,4}|316L?|304L?|API 2H|VITON|NEOPRENE|TPE|4140/g)||[];return t.map(function(x){return x.replace(/L$/,'')})}
+function lev1(a,b){if(a===b)return true;var la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;var i=0;while(i<la&&i<lb&&a[i]===b[i])i++;if(la===lb){if(a.slice(i+1)===b.slice(i+1))return true;if(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))return true;return false}if(la>lb)return a.slice(i+1)===b.slice(i);return b.slice(i+1)===a.slice(i)}
+function nearKey(p){if(p.length<5)return '';var ks=Object.keys(S.rec);for(var i=0;i<ks.length;i++){var k=ks[i];if(k!==p&&lev1(p,k))return k}return ''}
+function loadSubs(){S.subs={};S.canRec=false;var jid=S.job;
+  return Promise.all([all('crf9c_materialsubstitutions?$select=crf9c_materialsubstitutionid,crf9c_name,crf9c_actualmaterial,crf9c_reason,crf9c_approvedbyname,crf9c_approveddate,_crf9c_weldmaterial_value&$filter=_crf9c_job_value eq '+jid+' and statecode eq 0').catch(function(){return []}),
+   api('WhoAmI').then(function(w){return api('systemusers('+w.UserId+')?$select=fullname&$expand=systemuserroles_association($select=name)')}).then(function(u){S.uname=u.fullname||'';S.canRec=(u.systemuserroles_association||[]).some(function(r){return /Quality Admin|Production Admin|System Administrator/.test(r.name)})}).catch(function(){})
+  ]).then(function(a){(a[0]||[]).forEach(function(x){S.subs[x._crf9c_weldmaterial_value+'|'+norm(x.crf9c_name)]=x});if(S.loaded)render()})}
+function recAttr(st,w,f,itf){if(!S.canRec||!itf||!w[itf])return '';var k=w.crf9c_weldid+'|'+f+'|'+itf;if(st.t==='Check material')return ' data-rc="'+k+'" style="cursor:pointer;text-decoration:underline"';if(st.t==='Accepted substitute')return ' data-rcu="'+k+'" style="cursor:pointer"';return ''}
+function recSfx(st){return S.canRec&&st.t==='Check material'?' - click to reconcile':''}
+function weldById(id){for(var i=0;i<S.welds.length;i++)if(S.welds[i].crf9c_weldid===id)return S.welds[i];return null}
+function recParts(w,f){return String(w[f]||'').split(/[,;\/]+/).map(function(x){return x.trim()}).filter(Boolean)}
+function closeRec(){var o=document.getElementById('rc_ov');if(o)o.remove()}
+function recShell(inner){closeRec();var o=document.createElement('div');o.id='rc_ov';o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center';o.innerHTML='<div style="background:#fff;border-radius:10px;padding:20px 22px;width:min(520px,92vw);max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+inner+'</div>';document.body.appendChild(o)}
+var RCB='padding:7px 14px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;font:inherit',RCP='padding:7px 14px;border-radius:6px;border:1px solid #1f3a5f;background:#1f3a5f;color:#fff;cursor:pointer;font:inherit';
+function openRec(spec){var p=spec.split('|'),w=weldById(p[0]);if(!w)return;var it=itemOf(w[p[2]]);var st=heatStatus(w[p[1]],w[p[2]]);S.rc={f:p[1],itemId:w[p[2]],parts:recParts(w,p[1])};
+  recShell('<h3 style="margin:0 0 6px">Reconcile material</h3><div style="color:#555;margin-bottom:10px">'+esc(w.crf9c_drawing)+' weld '+esc(w.crf9c_weldno)+'</div><div><b>Drawing calls for:</b> '+esc(it?(it.crf9c_description||it.crf9c_grade||''):'')+(it&&it.crf9c_grade?' ('+esc(it.crf9c_grade)+')':'')+'</div><div><b>Heat:</b> '+esc(S.rc.parts.join(', '))+'</div><div style="margin-bottom:10px"><b>Receiving shows:</b> '+esc(String(st.tip||'').replace(/^.*Received as: /,''))+'</div><label style="display:block;font-weight:600">Material actually used</label><input id="rc_m" type="text" style="width:100%;box-sizing:border-box;padding:7px;margin:4px 0 10px" placeholder="e.g. 1in x 2in flat bar, 316L"><label style="display:block;font-weight:600">Reason</label><textarea id="rc_r" rows="3" style="width:100%;box-sizing:border-box;padding:7px;margin:4px 0 10px" placeholder="e.g. Same 1in thickness, stocked flat bar used for all lugs of this type"></textarea><div style="color:#555;font-size:12.5px;margin-bottom:12px">This accepts the heat for this material on this drawing, so every weld using the same material and heat clears. It is recorded with your name and the date.</div><div id="rc_e" style="color:#b00020;margin-bottom:8px"></div><div style="text-align:right"><button id="rc_x" style="'+RCB+'">Cancel</button> <button id="rc_ok" style="'+RCP+'">Accept substitute</button></div>')}
+function saveRec(){var c=S.rc;if(!c)return;var m=document.getElementById('rc_m').value.trim(),r=document.getElementById('rc_r').value.trim(),er=document.getElementById('rc_e');if(!r){er.textContent='Enter a reason.';return}
+  var b=document.getElementById('rc_ok');b.disabled=true;var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  Promise.all(c.parts.map(function(h){var body={crf9c_name:h,crf9c_actualmaterial:m,crf9c_reason:r,crf9c_approvedbyname:S.uname||'',crf9c_approveddate:ds,'crf9c_WeldMaterial@odata.bind':'/crf9c_weldmaterials('+c.itemId+')','crf9c_Job@odata.bind':'/crf9c_jobs('+S.job+')'};return api('crf9c_materialsubstitutions',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}).then(function(x){S.subs[c.itemId+'|'+norm(h)]=x})})).then(function(){closeRec();render();note('Accepted as a substitute')}).catch(function(e){b.disabled=false;er.textContent='Not saved: '+e.message})}
+function openRecU(spec){var p=spec.split('|'),w=weldById(p[0]);if(!w)return;var itemId=w[p[2]],parts=recParts(w,p[1]);S.rcu={itemId:itemId,parts:parts};var sb=S.subs[itemId+'|'+norm(parts[0])]||{};
+  recShell('<h3 style="margin:0 0 6px">Accepted substitute</h3><div><b>Heat:</b> '+esc(parts.join(', '))+'</div><div><b>Material actually used:</b> '+esc(sb.crf9c_actualmaterial||'-')+'</div><div><b>Reason:</b> '+esc(sb.crf9c_reason||'-')+'</div><div style="color:#555;margin:8px 0 14px">Accepted by '+esc(sb.crf9c_approvedbyname||'')+' '+esc(String(sb.crf9c_approveddate||'').slice(0,10))+'</div><div id="rc_e" style="color:#b00020;margin-bottom:8px"></div><div style="text-align:right"><button id="rc_x" style="'+RCB+'">Close</button> <button id="rc_un" style="'+RCB+'">Remove acceptance</button></div>')}
+function unRec(){var c=S.rcu;if(!c)return;var b=document.getElementById('rc_un');b.disabled=true;
+  Promise.all(c.parts.map(function(h){var k=c.itemId+'|'+norm(h),x=S.subs[k];if(!x||!x.crf9c_materialsubstitutionid)return;return api('crf9c_materialsubstitutions('+x.crf9c_materialsubstitutionid+')',{method:'PATCH',body:JSON.stringify({statecode:1,statuscode:2})}).then(function(){delete S.subs[k]})})).then(function(){closeRec();render();note('Acceptance removed')}).catch(function(e){b.disabled=false;document.getElementById('rc_e').textContent='Not removed: '+e.message})}
+function heatStatus(heat,itemId){
+  var parts=String(heat||'').split(/[,;\/]+/).map(norm).filter(Boolean);
+  if(!parts.length)return {c:'none',t:'',lines:[]};
+  var lines=[],miss=[],stock=[],nomtr=0,unappr=0;
+  parts.forEach(function(p){var l=S.rec[p],lb=(S.lib||{})[p];var tr=lb&&lb.crf9c_source==='Manual'&&lb._toJob;if((!l||!l.length)&&!tr){if(lb&&lb.crf9c_source==='Manual')stock.push(p);else miss.push(p);return}if(l&&l.length)lines=lines.concat(l);var hasF=(lb&&lb.crf9c_mtrfile_name)||(l&&l.some(function(x){return x.crf9c_receiveddocuments_name}));if(!hasF)nomtr++;else if(!(lb&&lb.crf9c_approved))unappr++});
+  if(!miss.length&&stock.length)return {c:'warn',t:'In MTR library',lines:[],tip:'Heat '+stock.join(', ')+' is in the MTR library as stock - complete a Transfer to Job to use it on this job.'};
+  if(miss.length){var nk=nearKey(miss[0]);if(nk)return {c:'warn',t:'Typo? close to '+nk,lines:[],tip:'No receiving record for '+miss.join(', ')+' - but heat '+nk+' was received. Check the heat number.'};return {c:'bad',t:'Not received',lines:lines,tip:'No receiving record for heat '+miss.join(', ')}}
+  var it=itemId?itemOf(itemId):null,warn='';
+  if(it){var tk=gradeTokens(it.crf9c_grade);if(tk.length){var txt=lines.map(function(x){return String(x.crf9c_item_description||'')+' '+String(x.crf9c_part_number||'')}).join(' ').toUpperCase();if(!tk.some(function(t){return txt.indexOf(t)>=0}))warn='Receipt does not mention '+it.crf9c_grade}}
+  if(warn&&itemId){var allSub=parts.length>0&&parts.every(function(p){return S.subs&&S.subs[itemId+'|'+p]});if(allSub){var sb=S.subs[itemId+'|'+parts[0]];return {c:'ok',t:'Accepted substitute',lines:lines,tip:'Accepted in place of '+it.crf9c_grade+(sb.crf9c_actualmaterial?': used '+sb.crf9c_actualmaterial:'')+(sb.crf9c_reason?' - '+sb.crf9c_reason:'')+' ('+(sb.crf9c_approvedbyname||'')+' '+String(sb.crf9c_approveddate||'').slice(0,10)+')'}}}
+  if(warn)return {c:'warn',t:'Check material',lines:lines,tip:warn+'. Received as: '+lines.map(function(x){return String(x.crf9c_item_description||'').split('\n')[0]}).join(' | ')};
+  var l0=lines[0]||{},tip=lines[0]?'Received: '+String(l0.crf9c_item_description||'').split('\n')[0]+(l0._rcv?' ('+l0._rcv+')':''):'Transferred to this job from stock';
+  if(nomtr)return {c:'warn',t:'Received, no MTR',lines:lines,tip:tip+' - no MTR file attached yet'};
+  if(unappr)return {c:'warn',t:'MTR awaiting approval',lines:lines,tip:tip+' - MTR is on file but not approved'};
+  return {c:'ok',t:'MTR approved',lines:lines,tip:tip}
+}
+function ldJob(){
+  var dp=(new URLSearchParams(location.search)).get('data')||'';dp=decodeURIComponent(dp).replace(/^job=/i,'').trim();
+  if(!dp)return pickJob();
+  var isG=/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(dp);
+  var f=isG?'crf9c_jobid eq '+dp:"crf9c_jobnumber eq '"+dp.replace(/'/g,"''")+"'";
+  return api('crf9c_jobs?$select=crf9c_jobid,crf9c_jobnumber,crf9c_jobname&$filter='+f+'&$top=1').then(function(j){var r=(j.value||[])[0];if(!r){S.err='Job '+dp+' not found.';return pickJob()}S.job=r.crf9c_jobid;S.jobName=r.crf9c_jobnumber+' - '+(r.crf9c_jobname||'');return ldData()})
+}
+function pickJob(){return api('crf9c_weldmaps?$select=_crf9c_job_value',{headers:{Prefer:'odata.include-annotations="*"'}}).then(function(j){var seen={},out=[];(j.value||[]).forEach(function(r){var id=r._crf9c_job_value;if(id&&!seen[id]){seen[id]=1;out.push({id:id,n:r['_crf9c_job_value@OData.Community.Display.V1.FormattedValue']||id})}});if(out.length===1){S.job=out[0].id;S.jobName=out[0].n;return ldData()}S.pick=out;S.loaded=true;render()})}
+function ldData(){
+  var jf='_crf9c_job_value eq '+S.job;
+  var wsel=M.map(function(k){return '_crf9c_'+k+'ndereport_value'}).join(',')+',crf9c_weldid,crf9c_name,crf9c_drawing,crf9c_weldno,crf9c_welderstamp,crf9c_nde,crf9c_heat1,crf9c_heat2,crf9c_fillerheat,crf9c_wps,crf9c_notes,_crf9c_weldmap_value,_crf9c_mat1item_value,_crf9c_mat2item_value,'+M.map(function(k){return 'crf9c_'+k+'_done,crf9c_'+k+'_report'}).join(',');
+  return Promise.all([
+    all('crf9c_weldmaps?$select=crf9c_weldmapid,crf9c_name,crf9c_revision,crf9c_mapdate,crf9c_mapgroup&$filter='+jf),
+    all('crf9c_welds?$select='+wsel+'&$filter='+jf+'&$orderby=crf9c_drawing asc,crf9c_weldno asc'),
+    all('crf9c_weldmaterials?$select=crf9c_weldmaterialid,crf9c_name,crf9c_drawing,crf9c_grade,crf9c_qty,crf9c_reference,crf9c_notes&$filter='+jf+'&$orderby=crf9c_drawing asc,crf9c_name asc'),
+    all('crf9c_receiverlineitemses?$select=crf9c_receiverlineitemsid,crf9c_number,crf9c_item_description,crf9c_part_number,crf9c_qtyreceived,crf9c_receiveddocuments_name,_crf9c_receiver_value&$filter=crf9c_number ne null').catch(function(e){S.recErr=e.message;return []}),
+    all('crf9c_mtrs?$select=crf9c_mtrid,crf9c_name,crf9c_source,crf9c_approved,crf9c_mtrfile_name,crf9c_material,crf9c_grade').catch(function(){return []}),
+    all('crf9c_mtrtransfers?$select=_crf9c_mtr_value&$filter=_crf9c_tojob_value eq '+S.job).catch(function(){return []}),
+    all('crf9c_weldndeitems?$select=crf9c_weldndeitemid,crf9c_method,crf9c_stage,crf9c_done,crf9c_reportreceived,_crf9c_weld_value,_crf9c_ndereport_value,_crf9c_requisition_value,_crf9c_repair_value,crf9c_role,crf9c_round,crf9c_void&$filter=_crf9c_job_value eq '+S.job).catch(function(){return []}),
+    all('crf9c_purchaserequisitions?$select=crf9c_purchaserequisitionid,crf9c_status,_crf9c_po_value&$filter='+encodeURIComponent("_crf9c_job_value eq "+S.job+" and startswith(crf9c_partnumber,'NDE-')")).catch(function(){return []}),
+    all('crf9c_ndereports?$select=crf9c_ndereportid,crf9c_result').catch(function(){return []})
+  ]).then(function(a){S.rnd={};S.rres={};(a[8]||[]).forEach(function(x){S.rres[x.crf9c_ndereportid]=x['crf9c_result@OData.Community.Display.V1.FormattedValue']||''});S.rqx={};(a[7]||[]).forEach(function(q){S.rqx[q.crf9c_purchaserequisitionid]={cx:q.crf9c_status===241490006,po:q['_crf9c_po_value@OData.Community.Display.V1.FormattedValue']||''}});(a[6]||[]).forEach(function(i){var rq=S.rqx[i._crf9c_requisition_value]||{};if(rq.cx)return;if(i._crf9c_repair_value&&i.crf9c_void)return;i._res=S.rres[i._crf9c_ndereport_value]||'';if(i.crf9c_stage!=='Post-lift'&&i.crf9c_stage!=='Repair'&&i.crf9c_done&&i.crf9c_reportreceived)return;i._po=rq.po||'';var key=i._crf9c_weld_value+'|'+String(i.crf9c_method||'').toLowerCase();(S.rnd[key]=S.rnd[key]||[]).push(i)});
+    S.maps=a[0];S.welds=a[1];S.mats=a[2];S.rec={};var tj={};a[5].forEach(function(x){tj[x._crf9c_mtr_value]=1});S.lib={};a[4].forEach(function(m){m._toJob=!!tj[m.crf9c_mtrid];var k=norm(m.crf9c_name);S.lib[k]=m;var b=k.split('-')[0];if(b!==k&&b.length>=4&&!S.lib[b])S.lib[b]=m});
+    a[3].forEach(function(r){r._rcv=r['_crf9c_receiver_value@OData.Community.Display.V1.FormattedValue']||'';var k=norm(r.crf9c_number);if(!k)return;(S.rec[k]=S.rec[k]||[]).push(r);var bs=k.split('-')[0];if(bs!==k&&bs.length>=4)(S.rec[bs]=S.rec[bs]||[]).push(r)});loadSubs();
+    S.loaded=true;render();setTimeout(autoFillAll,400)
+  })
+}
+function grpOf(w){var m=null;for(var i=0;i<S.maps.length;i++)if(S.maps[i].crf9c_weldmapid===w._crf9c_weldmap_value){m=S.maps[i];break}return m?m.crf9c_mapgroup:''}
+function wstat(w){var hs1=heatStatus(w.crf9c_heat1,w._crf9c_mat1item_value),hs2=heatStatus(w.crf9c_heat2,w._crf9c_mat2item_value),hs3=heatStatus(w.crf9c_fillerheat);return {h:[hs1,hs2,hs3]}}
+function passStat(w){
+  var st=S.stat;if(st==='all')return true;
+  if(st==='todo')return !welded(w);
+  if(st==='nde')return welded(w)&&ndeOpen(w)>0;
+  if(st==='rep')return repOpen(w)>0;
+  if(st==='heat'){var h=wstat(w).h;return h.some(function(x){return x.c==='bad'||x.c==='warn'})||(!w.crf9c_heat1&&!w.crf9c_heat2)}
+  if(st==='done')return welded(w)&&ndeOpen(w)===0&&repOpen(w)===0;
+  return true}
+function passQ(w){var q=S.q.trim().toUpperCase();if(!q)return true;return [w.crf9c_weldno,w.crf9c_welderstamp,w.crf9c_heat1,w.crf9c_heat2,w.crf9c_fillerheat,w.crf9c_drawing].join(' ').toUpperCase().indexOf(q)>=0}
+function visible(){return S.welds.filter(function(w){return (S.grp==='All'||grpOf(w)===S.grp)&&passStat(w)&&passQ(w)})}
+function pct(a,b){return b?Math.round(a*100/b):0}
+function grpBanner(){var b='<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px">';
+ ['All','Structure','Pipe','Tank'].forEach(function(g){var W=g==='All'?S.welds:S.welds.filter(function(w){return grpOf(w)===g});var n=W.length,wd=W.filter(welded).length,fc=W.filter(function(w){return welded(w)&&ndeOpen(w)===0&&repOpen(w)===0}).length;var on=(S.grp||'All')===g;
+  b+='<div data-grp="'+g+'" style="cursor:pointer;background:var(--surface);border:1px solid '+(on?'#2F5597':'var(--border,#ccc)')+';border-radius:8px;padding:10px 12px;'+(on?'box-shadow:0 0 0 2px #2F559733;':'')+'"><div style="font-size:12px;color:var(--muted)">'+(g==='All'?'Overall':g)+' - % complete</div><div style="font-size:26px;font-weight:700">'+pct(wd,n)+'%<small style="font-size:12px;font-weight:400;color:var(--muted)"> welded ('+wd+' / '+n+')</small></div><div style="height:6px;background:#e5e7eb;border-radius:3px;margin:4px 0"><i style="display:block;height:6px;border-radius:3px;background:#2F5597;width:'+pct(wd,n)+'%"></i></div><div style="font-size:12px;color:var(--muted)">'+pct(fc,n)+'% fully complete incl. NDE and reports ('+fc+')</div></div>'});
+ return b+'</div>'}
+function tiles(){
+  var gsel=(S.grp&&S.grp!=='All')?S.grp:'',W=gsel?S.welds.filter(function(w){return grpOf(w)===gsel}):S.welds,n=W.length,wd=W.filter(welded).length;
+  var req={},dn={},rp={};M.forEach(function(k){req[k]=0;dn[k]=0;rp[k]=0});
+  W.forEach(function(w){methods(w).forEach(function(k){req[k]++;if(w['crf9c_'+k+'_done'])dn[k]++;if(w['crf9c_'+k+'_report'])rp[k]++})});
+  var t=grpBanner()+'<div class="tiles">';
+  t+='<div class="tile good"><div class="k">Welds complete - '+(gsel||'All weld maps')+'</div><div class="v">'+wd+'<small> / '+n+'</small></div><div class="bar"><i style="width:'+pct(wd,n)+'%"></i></div><div class="s">'+pct(wd,n)+'% welded (stamped)</div></div>';
+  M.forEach(function(k){if(!req[k])return;t+='<div class="tile"><div class="k">'+MN[k]+' done</div><div class="v">'+dn[k]+'<small> / '+req[k]+'</small></div><div class="bar"><i style="width:'+pct(dn[k],req[k])+'%"></i></div><div class="s">Reports in '+rp[k]+' of '+dn[k]+'</div></div>'});
+  var hv=heats(),bad=hv.filter(function(h){return h.st.c==='bad'}).length,nm=hv.filter(function(h){return h.st.c==='warn'}).length;
+  t+='<div class="tile '+(bad?'bad':'good')+'" data-tilehf="bad" style="cursor:pointer" title="Click to list these heats"><div class="k">Heats not received</div><div class="v">'+bad+'<small> / '+hv.length+'</small></div><div class="s">Heat numbers with no receiving record</div></div>';
+  t+='<div class="tile '+(nm?'warn':'good')+'" data-tilehf="warn" style="cursor:pointer" title="Click to list these heats"><div class="k">Heats to check</div><div class="v">'+nm+'</div><div class="s">No MTR on file or material mismatch</div></div>';
+  return t+'</div>'
+}
+function heats(){
+  var m={};
+  S.welds.forEach(function(w){[['crf9c_heat1','_crf9c_mat1item_value','Mat 1'],['crf9c_heat2','_crf9c_mat2item_value','Mat 2'],['crf9c_fillerheat',null,'Filler']].forEach(function(f){
+    var raw=String(w[f[0]]||'').trim();if(!raw)return;var k=norm(raw);
+    var o=m[k]=m[k]||{heat:raw,welds:0,dr:{},items:{},filler:false,st:null,stl:[]};o.welds++;o.dr[w.crf9c_drawing]=1;o.wn=o.wn||{};var wl=(o.wn[w.crf9c_drawing]=o.wn[w.crf9c_drawing]||[]);var wno=String(w.crf9c_weldno==null?'':w.crf9c_weldno);if(wno&&wl.indexOf(wno)<0)wl.push(wno);
+    if(f[1]&&w[f[1]]){var it=itemOf(w[f[1]]);if(it)o.items[it.crf9c_name+' '+(it.crf9c_grade||'')]=1;o._it=o._it||w[f[1]]}
+    if(!f[1])o.filler=true;
+    var st=heatStatus(raw,f[1]?w[f[1]]:null);var rank={bad:3,warn:2,ok:1,none:0};if(!o.st||rank[st.c]>rank[o.st.c])o.st=st});});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return String(a.heat).localeCompare(String(b.heat),undefined,{numeric:true})})
+}
+function tools(){
+  var gs=['All','Structure','Pipe','Tank'].map(function(g){return '<button class="chip'+(S.grp===g?' on':'')+'" data-grp="'+g+'">'+g+'</button>'}).join('');
+  var so=[['all','All welds'],['todo','Not welded yet'],['nde','Welded, NDE open'],['rep','Reports missing'],['heat','Heat / material issues'],['done','Fully complete']].map(function(x){return '<option value="'+x[0]+'"'+(S.stat===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('');
+  return '<div class="tools">'+gs+'<select id="statsel">'+so+'</select><input type="text" id="q" placeholder="Search weld #, stamp, heat" value="'+esc(S.q)+'" style="width:230px"><span style="flex:1"></span><button class="btn" id="frdlg" title="Find a value in the welds and replace it everywhere">Find &amp; replace</button><button class="btn" id="bulkdlg" title="Pick the remaining welds and stamp them all at once">Bulk update welds</button><button class="btn" id="expall">Expand all</button><button class="btn" id="colall">Collapse all</button></div>'
+}
+function matOptsAll(d,sel,blank){var o='<option value="">'+(blank==null?'- material -':blank)+'</option>';var by={};S.mats.forEach(function(m){var k=m.crf9c_drawing||'';(by[k]=by[k]||[]).push(m)});var keys=Object.keys(by).sort();var order=(d&&by[d]?[d]:[]).concat(keys.filter(function(k){return k!==d}));
+ order.forEach(function(k){o+='<optgroup label="'+esc((k===d?'This drawing: ':(d?'Other drawing: ':'Drawing: '))+(k||'no drawing'))+'">'+by[k].map(function(m){return '<option value="'+m.crf9c_weldmaterialid+'"'+(m.crf9c_weldmaterialid===sel?' selected':'')+'>'+esc(m.crf9c_name+(m.crf9c_grade?' - '+m.crf9c_grade:''))+'</option>'}).join('')+'</optgroup>'});return o}
+function matOpts(d,sel){return matOptsAll(d,sel)}
+function heatCell(w,f,itf,idx){
+  var st=heatStatus(w[f],itf?w[itf]:null);
+  return '<td class="hin '+st.c+'"><input type="text" data-w="'+w.crf9c_weldid+'" data-f="'+f+'" value="'+esc(w[f])+'" title="'+esc(st.tip||'')+'">'+(st.t?'<span class="hb '+st.c+'" title="'+esc(st.tip||'')+'"'+recAttr(st,w,f,itf)+'>'+(st.c==='ok'?'&#10003; ':st.c==='bad'?'&#10007; ':'! ')+esc(st.t)+recSfx(st)+'</span>':'')+'</td>'
+}
+function row(w){
+  var ms=methods(w),r='<tr class="'+(welded(w)?'done':'todo')+'"><td><input type="checkbox" data-sel="'+w.crf9c_weldid+'"'+(S.sel[w.crf9c_weldid]?' checked':'')+'></td><td class="wn">'+esc(w.crf9c_weldno)+'</td>';
+  r+='<td><input class="st" type="text" data-w="'+w.crf9c_weldid+'" data-f="crf9c_welderstamp" value="'+esc(w.crf9c_welderstamp)+'"></td>';
+  r+='<td style="white-space:nowrap">'+(ms.length?ms.map(function(k){return '<span class="mt">'+MN[k]+'</span>'}).join(''):'<span class="na">-</span>')+'</td>';
+  r+='<td><select data-w="'+w.crf9c_weldid+'" data-f="_crf9c_mat1item_value">'+matOpts(w.crf9c_drawing,w._crf9c_mat1item_value)+'</select></td>'+heatCell(w,'crf9c_heat1','_crf9c_mat1item_value');
+  r+='<td><select data-w="'+w.crf9c_weldid+'" data-f="_crf9c_mat2item_value">'+matOpts(w.crf9c_drawing,w._crf9c_mat2item_value)+'</select></td>'+heatCell(w,'crf9c_heat2','_crf9c_mat2item_value');
+  r+=heatCell(w,'crf9c_fillerheat',null);
+  r+='<td><input class="wps" type="text" data-w="'+w.crf9c_weldid+'" data-f="crf9c_wps" value="'+esc(w.crf9c_wps)+'"></td>';
+  M.forEach(function(k){
+    if(ms.indexOf(k)<0){var rr=rnd(w,k);r+='<td class="na">'+(rr?'<span class="na">-</span>'+rr:'-')+'</td>';return}
+    var d=w['crf9c_'+k+'_done'],p=w['crf9c_'+k+'_report'];
+    r+='<td><div class="nde"><button class="'+(d?'y':'rq')+'" data-w="'+w.crf9c_weldid+'" data-b="crf9c_'+k+'_done" title="'+MN[k]+' complete">'+(d?'&#10003; ':'')+'Done</button><button class="'+(p?'y':'rq')+'" data-w="'+w.crf9c_weldid+'" data-b="crf9c_'+k+'_report" title="'+MN[k]+' report received">'+(p?'&#10003; ':'')+'Rpt</button>'+(w['_crf9c_'+k+'ndereport_value']?'<a class="lnk" data-nde="'+esc(w['_crf9c_'+k+'ndereport_value@OData.Community.Display.V1.FormattedValue']||'')+'" title="Open NDE report '+esc(w['_crf9c_'+k+'ndereport_value@OData.Community.Display.V1.FormattedValue']||'')+'" style="font-size:11px;margin-left:4px;cursor:pointer;text-decoration:underline">PDF</a>':'')+'</div>'+rnd(w,k)+'</td>'});
+  return r+'</tr>'
+}
+function rnd(w,k){var L=S.rnd&&S.rnd[w.crf9c_weldid+'|'+k];if(!L)return '';var o={'Pre-lift':0,'Pipe':0,'Tank':0,'Post-lift':1,'Repair':2};L=L.slice().sort(function(a,b){return o[a.crf9c_stage]-o[b.crf9c_stage]});return '<div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">'+L.map(function(i){var s=i.crf9c_done?(i.crf9c_reportreceived?'report in':'done, no report yet'):(i._po?'on PO '+i._po:(i._crf9c_requisition_value?'requested':'to request'));var rn=i['_crf9c_repair_value@OData.Community.Display.V1.FormattedValue']||'',lab=i.crf9c_stage,rs=String(i._res||'').toLowerCase();if(i._crf9c_repair_value){lab=(i.crf9c_role==='Tracer'?'Tracer r'+(i.crf9c_round||1):(i.crf9c_role==='100% NDE'?'100% NDE':'Repaired'))+' '+rn;if(/accept/.test(rs))s='accepted';else if(/reject/.test(rs))s='REJECTED'}var c=i.crf9c_done&&i.crf9c_reportreceived?'#d1fae5;color:#065f46':(i.crf9c_done?'#fef3c7;color:#92400e':(i._po?'#fde68a;color:#78350f':'#e0e7ff;color:#3730a3'));return '<span title="'+lab+' NDE: '+s+'" style="font-size:10px;padding:1px 5px;border-radius:8px;background:'+c+'">'+lab+': '+s+'</span>'}).join('')+'</div>'}
+function weldsView(){
+  var vis=visible(),byD={},order=[];
+  S.welds.forEach(function(w){if(!byD[w.crf9c_drawing]){byD[w.crf9c_drawing]={all:[],vis:[]};order.push(w.crf9c_drawing)}byD[w.crf9c_drawing].all.push(w)});
+  vis.forEach(function(w){byD[w.crf9c_drawing].vis.push(w)});var go={Structure:0,Pipe:1,Tank:2};order.sort(function(a,b){return (go[grpOf(byD[a].all[0])]||0)-(go[grpOf(byD[b].all[0])]||0)||a.localeCompare(b)});
+  var h=tiles()+tools(),shown=0;
+  order.forEach(function(d){
+    var g=byD[d];if(!g.vis.length)return;shown++;
+    var a=g.all,wd=a.filter(welded).length,no=a.reduce(function(s,w){return s+ndeOpen(w)},0),ro=a.reduce(function(s,w){return s+repOpen(w)},0);
+    var hb=0,hw=0,sn={};a.forEach(function(w){[[w.crf9c_heat1,w._crf9c_mat1item_value],[w.crf9c_heat2,w._crf9c_mat2item_value],[w.crf9c_fillerheat,null]].forEach(function(p){var k=norm(p[0]);if(!k||sn[k])return;sn[k]=1;var x=heatStatus(p[0],p[1]);if(x.c==='bad')hb++;else if(x.c==='warn')hw++})});
+    var open=S.open[d]||(S.q.trim()&&g.vis.length);
+    h+='<div class="card"><div class="ch" data-open="'+esc(d)+'"><span class="caret">'+(open?'&#9660;':'&#9654;')+'</span><span class="nm">'+esc(d)+'</span><span class="grp">'+esc(grpOf(a[0]))+'</span><span class="meta">'+wd+' of '+a.length+' welded</span><span class="prog"><div class="bar" style="margin:0"><i style="width:'+pct(wd,a.length)+'%"></i></div></span>'
+      +(no?'<span class="pill warn">'+no+' NDE open</span>':'')+(ro?'<span class="pill warn">'+ro+' reports missing</span>':'')+(hb?'<span class="pill bad">'+hb+' heats not received</span>':'')+(hw?'<span class="pill warn">'+hw+' heats to check</span>':'')
+      +(wd===a.length&&!no&&!ro?'<span class="pill ok">Complete</span>':'')+'</div>';
+    if(open){
+      h+='<div class="scroll"><table><thead><tr><th><input type="checkbox" data-seld="'+esc(d)+'" title="Select all shown"></th><th>Weld</th><th>Stamp</th><th>NDE</th><th>Material 1</th><th>Heat 1</th><th>Material 2</th><th>Heat 2</th><th>Filler heat</th><th>WPS</th>'+M.map(function(k){return '<th>'+MN[k]+'</th>'}).join('')+'</tr></thead><tbody>'+g.vis.map(row).join('')+'</tbody></table>'+(S.mats.filter(function(m){return m.crf9c_drawing===d}).length?'':'<div class="hint" style="padding:8px 12px">No material list loaded for this drawing yet. Add items on the Materials tab to pick material per weld.</div>')+'</div>'
+    }
+    h+='</div>'
+  });
+  if(!shown)h+='<div class="empty">No welds match this filter.</div>';
+  return h
+}
+function heatsView(){
+  var hv=heats();var f=S.hf;
+  var fl=hv.filter(function(h){return f==='all'||(f==='bad'&&h.st.c==='bad')||(f==='warn'&&h.st.c==='warn')||(f==='ok'&&h.st.c==='ok')});
+  var chips=[['all','All heats'],['bad','Not received'],['warn','To check'],['ok','Received, MTR on file']].map(function(x){return '<button class="chip'+(f===x[0]?' on':'')+'" data-hf="'+x[0]+'">'+x[1]+'</button>'}).join('');
+  var h=tiles()+'<div class="hint">Every heat number used on a weld, checked against SiteLap receiving (heat, lot and serial numbers on receiver lines). "MTR approved" comes from the MTR Library (approved by Receiving or Quality). <b>Edit a heat number or pick its drawing material here and it is changed on every weld that uses it.</b></div><div class="tools">'+chips+'</div>';
+  h+='<div class="card"><div class="scroll"><table><thead><tr><th>Heat</th><th>Used on</th><th>Drawings / weld numbers</th><th>Drawing material</th><th>Status</th><th>Received as</th><th>Receiver</th><th>MTR file</th></tr></thead><tbody>';
+  fl.forEach(function(x){var l=x.st.lines[0];
+    h+='<tr><td class="wn"><input type="text" class="hedit" data-k="'+esc(norm(x.heat))+'" value="'+esc(x.heat)+'" title="Edit to rename this heat on every weld that uses it" style="width:130px">'+(x.filler?' <span class="mt">filler</span>':'')+'</td><td>'+x.welds+' weld'+(x.welds>1?'s':'')+'</td><td style="font-size:12px">'+Object.keys(x.dr).map(function(d){var l=(x.wn&&x.wn[d]||[]).slice().sort(function(p,q){return String(p).localeCompare(String(q),undefined,{numeric:true})});return '<div><b>'+esc(d)+'</b>'+(l.length?': weld '+esc(l.join(', ')):'')+'</div>'}).join('')+'</td><td style="font-size:12px">'+heatMatSel(x)+'</td>'
+     +'<td><span class="pill '+(x.st.c==='ok'?'ok':x.st.c==='bad'?'bad':x.st.c==='warn'?'warn':'mut')+'">'+esc(x.st.t||'-')+'</span></td><td style="font-size:12px">'+(l?esc(String(l.crf9c_item_description||'').split('\n')[0])+(l.crf9c_part_number?'<br><span style="color:var(--muted)">'+esc(l.crf9c_part_number)+'</span>':''):'<span class="na">-</span>')+'</td><td style="font-size:12px">'+esc(l?l._rcv:'')+'</td><td style="font-size:12px">'+esc(l&&l.crf9c_receiveddocuments_name||'')+' <a style="color:#2F5597;cursor:pointer;text-decoration:underline" data-mtrlib="'+esc(x.heat)+'">MTR Library</a></td></tr>'});
+  if(!fl.length)h+='<tr><td colspan="8" class="empty">Nothing here.</td></tr>';
+  return h+'</tbody></table></div></div>'
+}
+function matsView(){
+  var drs=[];S.welds.forEach(function(w){if(drs.indexOf(w.crf9c_drawing)<0)drs.push(w.crf9c_drawing)});S.mats.forEach(function(m){if(drs.indexOf(m.crf9c_drawing)<0)drs.push(m.crf9c_drawing)});drs.sort();
+  var h='<div class="hint">Material list items read from each drawing. Pick these per weld on the Welds tab so heat numbers can be checked against what was received. Edit any cell to fix it.</div>';
+  drs.forEach(function(d){
+    var it=S.mats.filter(function(m){return m.crf9c_drawing===d});
+    h+='<div class="card"><div class="ch" style="cursor:default"><span class="nm">'+esc(d)+'</span><span class="meta">'+it.length+' material item'+(it.length===1?'':'s')+'</span></div><div class="scroll mat"><table><thead><tr><th>Description</th><th>Material / grade</th><th>Qty</th><th>Reference</th><th>Notes</th></tr></thead><tbody>';
+    it.forEach(function(m){h+='<tr>'+['crf9c_name','crf9c_grade','crf9c_qty','crf9c_reference','crf9c_notes'].map(function(f){return '<td><input type="text" data-m="'+m.crf9c_weldmaterialid+'" data-f="'+f+'" value="'+esc(m[f])+'"></td>'}).join('')+'</tr>'});
+    h+='<tr><td colspan="5"><button class="btn" data-addm="'+esc(d)+'">+ Add material to '+esc(d)+'</button></td></tr></tbody></table></div></div>'
+  });
+  return h
+}
+function render(){
+  var app=document.getElementById('app');
+  document.getElementById('sub').textContent=S.jobName?('Job '+S.jobName):'';
+  if(!S.loaded){app.innerHTML='<div class="empty">Loading weld map&hellip;</div>';return}
+  if(!S.job){app.innerHTML=(S.err?'<div class="hint" style="color:var(--red)">'+esc(S.err)+'</div>':'')+'<h3 style="margin-bottom:10px">Choose a job</h3>'+((S.pick||[]).map(function(j){return '<button class="jobbtn" data-job="'+j.id+'"><b>'+esc(j.n)+'</b></button>'}).join('')||'<div class="empty">No weld maps loaded yet.</div>');return}
+  var maps=S.maps.map(function(m){return '<span class="pill mut" title="'+esc(m.crf9c_mapgroup)+'">'+esc(m.crf9c_name)+' Rev '+esc(String(m.crf9c_revision||'').replace(/\s*\(.*$/,''))+'</span>'}).join(' ');
+  var tb='<div class="tabs">'+[['welds','Welds'],['heats','Heats & MTRs'],['mats','Materials']].map(function(t){return '<button class="btn'+(S.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'<span style="flex:1"></span><span style="align-self:center">'+maps+'</span></div>';
+  var keep=document.activeElement&&document.activeElement.id==='q';
+  var sc=window.scrollY;
+  app.innerHTML=tb+(S.recErr?'<div class="hint" style="color:var(--red)">Could not read receiving records: '+esc(S.recErr)+'</div>':'')+(S.tab==='welds'?weldsView():S.tab==='heats'?heatsView():matsView());
+  if(keep){var q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  window.scrollTo(0,sc);bulkUpd()
+}
+function wById(id){for(var i=0;i<S.welds.length;i++)if(S.welds[i].crf9c_weldid===id)return S.welds[i];return null}
+function saveWeld(w,f,v,quiet){
+  var body={};
+  if(f.charAt(0)==='_'){var nav=f.replace(/^_/,'').replace(/_value$/,'');var set=nav.indexOf('mat')>=0?'crf9c_weldmaterials':'';body[nav+'@odata.bind']=v?('/'+set+'('+v+')'):null;if(!v){return api('crf9c_welds('+w.crf9c_weldid+')/'+nav+'/$ref',{method:'DELETE'}).then(function(){w[f]=null})}}
+  else body[f]=v;
+  if((f==='crf9c_heat1'||f==='crf9c_heat2')&&v){var mf=f==='crf9c_heat1'?'_crf9c_mat1item_value':'_crf9c_mat2item_value';if(!w[mf]){var am=autoMatFor(w,v);if(am){body[(f==='crf9c_heat1'?'crf9c_mat1item':'crf9c_mat2item')+'@odata.bind']='/crf9c_weldmaterials('+am+')';body.__am=[mf,am]}}}
+  var amInfo=body.__am;delete body.__am;
+  note('Saving...');
+  return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){w[f]=v||null;if(amInfo)w[amInfo[0]]=amInfo[1];if(!quiet)note(amInfo?'Saved, material set from the heat':'Saved')}).catch(function(e){note('Not saved: '+e.message,true);throw e})
+}
+function bulkUpd(){
+  var ids=Object.keys(S.sel).filter(function(k){return S.sel[k]});var b=document.getElementById('bulk');b.className='bulk'+(ids.length?' show':'');document.getElementById('bn').textContent=ids.length+' selected';
+  var ds={};ids.forEach(function(i){var w=wById(i);if(w)ds[w.crf9c_drawing]=1});var dl=Object.keys(ds);
+  ['b_m1','b_m2'].forEach(function(id){var el=document.getElementById(id);el.disabled=false;var key=dl.join('|');if(el.getAttribute('data-d')!==key){var cur=el.value;el.innerHTML=matOptsAll(dl.length===1?dl[0]:'',cur,'(no change)');el.setAttribute('data-d',key)}})
+}
+var MSTOP={SS:1,STAINLESS:1,STEEL:1,AND:1,THE:1,OF:1,WITH:1,A:1,IN:1,IN:1,PER:1,TYPE:1,GRADE:1,ASTM:1,SA:1,NO:1};
+function matTok(t){var u=String(t||'').toUpperCase().replace(/["]/g,'IN').replace(/(\d)\s*IN\b/g,'$1').replace(/\bGR\.?\s*([A-Z])\b/g,'GR$1').replace(/(\d)\s*X\s*(?=\d)/g,'$1 ').replace(/\bSQ\.?\s*TUBE\b|\bSQUARE TUBE\b|\bHSS\b|\bTUBING\b/g,'TUBE').replace(/\bFB\b|\bFLAT BAR\b/g,'FLATBAR').replace(/\bPL\b|\bPLT\b/g,'PLATE').replace(/\bFLG\b/g,'FLANGE').replace(/\bSMLS\b|\bSEAMLESS\b/g,'');var a=u.split(/[^A-Z0-9\/\.]+/).filter(function(x){return x&&!MSTOP[x]});var o={};a.forEach(function(x){o[x]=1});return o}
+var MKINDS=[['flange',/FLANGE|\bFLG\b|RFWN|\bWNRF\b|SORF|SLIP.?ON|BLIND/],['elbow',/ELBOW|\bELL\b/],['tee',/\bTEE\b/],['reducer',/REDUCER/],['cap',/\bCAP\b/],['coupling',/COUPL|CPLG/],['nut',/\bNUT\b/],['bolt',/BOLT|\bSTUD|SCREW/],['washer',/WASHER/],['gasket',/GASKET|\bSHEET\b/],['flatbar',/FLAT ?BAR|\bFB\b/],['plate',/PLATE|\bPL\b|\bPLT\b/],['angle',/ANGLE|\bL ?\d/],['channel',/CHANNEL|\bMC ?\d|\bC ?\d/],['tube',/\bHSS\b|TUBE|TUBING/],['beam',/BEAM|\bW ?\d/],['pipe',/PIPE/]];
+var MGRADE=/316L?|304L?|2205|2507|4140|6061|A\d{2,4}|VITON|NEOPRENE/g;
+function matSpec(t){var u=String(t||'').toUpperCase();var a=u.indexOf('DOCUMENTS REQUIRED');if(a>=0)u=u.slice(0,a);var mm=u.match(/MATERIAL:\s*([^\n]*)/);var x=mm?mm[1]:u;x=x.replace(/DWG REFERENCE.*/,'').replace(/["”]/g,'IN').replace(/\s+/g,' ');
+ var kind='';for(var k=0;k<MKINDS.length;k++){if(MKINDS[k][1].test(x)){kind=MKINDS[k][0];break}}
+ var sm=x.match(/SCH(?:EDULE)?\.?\s*(\d+)/);var sch=sm?sm[1]:'';x=x.replace(/SCH(?:EDULE)?\.?\s*\w+/g,' ');
+ var gm=x.match(MGRADE)||[];var grade=gm.length?gm[0].replace(/L$/,''):'';x=x.replace(MGRADE,' ').replace(/\d+\s*#/g,' ').replace(/\d+\s*(FT|FOOT|FEET)\w*/g,' ').replace(/\bGR\.?\s*\w+/g,' ');
+ var nums=[];var re=/(\d+)\s*-\s*(\d+)\/(\d+)|(\d+)\/(\d+)|\d*\.\d+|\d+/g,m;while((m=re.exec(x))){var v=m[3]?(+m[1]+ +m[2]/+m[3]):m[5]?(+m[4]/+m[5]):parseFloat(m[0]);nums.push(Math.round(v*1000)/1000)}
+ nums.sort(function(p,q){return p-q});return {kind:kind,sch:sch,grade:grade,nums:nums.join(',')}}
+function specEq(a,b){if(!a.kind||a.kind!==b.kind)return false;if(!a.nums||a.nums!==b.nums)return false;if(a.sch&&b.sch&&a.sch!==b.sch)return false;if(a.grade&&b.grade&&a.grade!==b.grade)return false;return true}
+function specKey(s){return [s.kind,s.nums,s.sch,s.grade].join('|')}
+function heatSpecs(parts){var sp=[];parts.forEach(function(p){(S.rec[p]||[]).forEach(function(r){if(r.crf9c_line_status===241490001||r.crf9c_line_status===241490002)return;sp.push(matSpec((r.crf9c_item_description||'')+' '+(r.crf9c_part_number||'')))});var l=S.lib&&S.lib[p];if(l&&(l.crf9c_material||l.crf9c_grade)){var s=matSpec(l.crf9c_material||'');if(!s.grade&&l.crf9c_grade){var g=matSpec(l.crf9c_grade);s.grade=g.grade}sp.push(s)}});return sp.filter(function(s){return s.kind&&s.nums})}
+function autoMatFor(w,heat){var d=w.crf9c_drawing;if(!S.mats.length)return null;
+ var parts=String(heat||'').split(/[,;\/]+/).map(norm).filter(Boolean);if(!parts.length)return null;
+ var sp=heatSpecs(parts);
+ if(sp.length){var cand=S.mats.filter(function(m){var ms=matSpec(m.crf9c_name+' '+(m.crf9c_grade||''));return sp.some(function(s){return specEq(s,ms)})});
+  var own=cand.filter(function(m){return m.crf9c_drawing===d}),oth=cand.filter(function(m){return m.crf9c_drawing!==d});
+  function uniq(l){var o={};l.forEach(function(m){o[specKey(matSpec(m.crf9c_name+' '+(m.crf9c_grade||'')))]=1});return Object.keys(o).length}
+  if(own.length){if(uniq(own)===1)return own[0].crf9c_weldmaterialid}else if(oth.length&&uniq(oth)===1)return oth[0].crf9c_weldmaterialid}
+ var hit={},hitD={};S.welds.forEach(function(x){if(x===w)return;[['crf9c_heat1','_crf9c_mat1item_value'],['crf9c_heat2','_crf9c_mat2item_value']].forEach(function(p){if(x[p[1]]&&parts.indexOf(norm(x[p[0]]))>=0){hit[x[p[1]]]=1;if(x.crf9c_drawing===d)hitD[x[p[1]]]=1}})});
+ var kd=Object.keys(hitD);if(kd.length===1)return kd[0];var ka=Object.keys(hit);if(!kd.length&&ka.length===1)return ka[0];return null}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tilehf]');if(t){S.hf=t.getAttribute('data-tilehf');S.tab='heats';render();window.scrollTo(0,0)}});
+function isHeatInput(t){if(!t||t.tagName!=='INPUT')return false;var f=t.getAttribute('data-f');if(f==='crf9c_heat1'||f==='crf9c_heat2'||f==='crf9c_fillerheat')return true;if(t.id==='bdh1'||t.id==='bdh2'||t.id==='bdhf')return true;if(t.classList&&t.classList.contains('hedit'))return true;if(t.id==='frr'||t.id==='frq'){var s=document.getElementById('frf');return !!(s&&/heat/i.test(s.value))}return false}
+document.addEventListener('input',function(e){var t=e.target;if(!isHeatInput(t))return;var v=t.value,u=v.toUpperCase();if(v!==u){var a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(x){}}},true);
+document.addEventListener('change',function(e){var t=e.target;if(isHeatInput(t)&&t.value!==t.value.toUpperCase())t.value=t.value.toUpperCase()},true);
+function autoFillAll(){if(!S.loaded)return;var tasks=[],cnt=0;
+ S.welds.forEach(function(w){var body={},loc={};[['crf9c_heat1','_crf9c_mat1item_value','crf9c_mat1item'],['crf9c_heat2','_crf9c_mat2item_value','crf9c_mat2item']].forEach(function(p){if(w[p[0]]&&!w[p[1]]){var id=autoMatFor(w,w[p[0]]);if(id){body[p[2]+'@odata.bind']='/crf9c_weldmaterials('+id+')';loc[p[1]]=id}}});
+  if(!Object.keys(body).length)return;cnt++;tasks.push(function(){return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){Object.keys(loc).forEach(function(f){w[f]=loc[f]})})})});
+ if(!tasks.length)return;note('Setting material from heat numbers on '+cnt+' weld'+(cnt===1?'':'s')+'...');
+ runPool(tasks,5).then(function(fails){note(fails?fails+' welds could not be updated.':'Material set automatically from heat numbers on '+cnt+' weld'+(cnt===1?'':'s')+'.',!!fails);render()})}
+function frOpen(){
+ var FLD=[["crf9c_fillerheat","Filler heat"],["crf9c_heat1","Heat 1"],["crf9c_heat2","Heat 2"],["crf9c_welderstamp","Welder stamp"],["crf9c_wps","WPS"],["crf9c_notes","Notes"]];
+ var ov=document.createElement("div");ov.id="frov";ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+ var drs={};S.welds.forEach(function(w){drs[w.crf9c_drawing]=1});var dl=Object.keys(drs).sort();
+ ov.innerHTML='<div style="background:#fff;border-radius:10px;width:min(820px,100%);max-height:94vh;display:flex;flex-direction:column;font-family:inherit"><div style="padding:14px 18px;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">Find &amp; replace</h3><button class="btn sec" id="frx">Close</button></div>'+
+ '<div style="padding:12px 18px;overflow:auto;flex:1"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="small">Look in</label><select id="frf" style="width:100%">'+FLD.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>'}).join("")+'<option value="heats">Heat 1, Heat 2 and Filler heat</option></select></div><div><label class="small">Drawing</label><select id="frd" style="width:100%"><option value="">All drawings</option>'+dl.map(function(d){return '<option>'+esc(d)+'</option>'}).join("")+'</select></div><div><label class="small">Match</label><select id="frm" style="width:100%"><option value="whole">Whole value is exactly</option><option value="part">Contains</option></select></div>'+
+ '<div><label class="small">Find</label><input type="text" id="frq" style="width:100%" placeholder="what to look for"></div><div><label class="small">Replace with (leave empty to clear)</label><input type="text" id="frr" style="width:100%"></div><div style="display:flex;align-items:flex-end"><label class="small"><input type="checkbox" id="fram" checked> If a heat changes, set the material when it is blank</label></div></div>'+
+ '<div style="display:flex;gap:8px;align-items:center;margin:10px 0 6px"><button class="btn" id="frall">Tick all</button><button class="btn" id="frnone">Tick none</button><span style="flex:1"></span><b id="frn"></b></div><div id="frl" style="border:1px solid #ddd;border-radius:6px;max-height:300px;overflow:auto"></div><div id="frmsg" class="small" style="margin-top:8px;min-height:16px"></div></div>'+
+ '<div style="padding:12px 18px;border-top:1px solid #ddd;display:flex;justify-content:flex-end;gap:8px"><button class="btn sec" id="frc">Cancel</button><button class="btn" id="frgo">Replace ticked</button></div></div>';
+ document.body.appendChild(ov);var sel={},rows=[];
+ function q(i){return ov.querySelector("#"+i)}
+ function esx(x){return x.replace(/[.*+?^$()|[\]\\{}]/g,"\\$&")}
+ function newVal(old,find,rep,mode){if(mode==="whole")return old.trim().toLowerCase()===find.toLowerCase()?rep:null;var re=new RegExp(esx(find),"gi");return re.test(old)?old.replace(new RegExp(esx(find),"gi"),function(){return rep}).replace(/\s{2,}/g," ").trim():null}
+ function scan(){var f=q("frf").value,d=q("frd").value,find=q("frq").value.trim(),rep=q("frr").value,mode=q("frm").value;var fl=f==="heats"?["crf9c_heat1","crf9c_heat2","crf9c_fillerheat"]:[f];rows=[];
+  if(find){S.welds.forEach(function(w){if(d&&w.crf9c_drawing!==d)return;fl.forEach(function(ff){var old=String(w[ff]||"");if(!old)return;var nv=newVal(old,find,rep.trim(),mode);if(nv!==null&&nv!==old)rows.push({w:w,f:ff,old:old,nv:nv,k:w.crf9c_weldid+"|"+ff})})})}
+  var keep={};rows.forEach(function(r){keep[r.k]=sel[r.k]===undefined?true:sel[r.k]});sel=keep;draw()}
+ function lab(ff){return {crf9c_fillerheat:"Filler heat",crf9c_heat1:"Heat 1",crf9c_heat2:"Heat 2",crf9c_welderstamp:"Stamp",crf9c_wps:"WPS",crf9c_notes:"Notes"}[ff]}
+ function draw(){var h="";rows.sort(function(a,b){return a.w.crf9c_drawing<b.w.crf9c_drawing?-1:a.w.crf9c_drawing>b.w.crf9c_drawing?1:(parseFloat(a.w.crf9c_weldno)||0)-(parseFloat(b.w.crf9c_weldno)||0)});
+  rows.forEach(function(r){h+='<label style="display:flex;gap:8px;align-items:center;padding:3px 8px;border-bottom:1px solid #f0f0f0;font-size:13px"><input type="checkbox" class="frck" data-k="'+esc(r.k)+'"'+(sel[r.k]?" checked":"")+'><b style="min-width:200px">'+esc(r.w.crf9c_drawing)+" W"+esc(r.w.crf9c_weldno)+'</b><span class="small" style="min-width:70px">'+lab(r.f)+'</span><span style="color:#b91c1c;text-decoration:line-through">'+esc(r.old)+'</span><span>&rarr;</span><span style="color:#166534">'+(r.nv?esc(r.nv):'<i>(cleared)</i>')+'</span></label>'});
+  q("frl").innerHTML=h||'<div style="padding:20px;text-align:center;color:#777">'+(q("frq").value.trim()?"No welds contain that value.":"Type what to find.")+'</div>';cnt()}
+ function cnt(){var n=rows.filter(function(r){return sel[r.k]}).length;q("frn").textContent=rows.length+" found, "+n+" ticked"}
+ ["frf","frd","frm"].forEach(function(i){q(i).onchange=scan});q("frq").oninput=scan;q("frr").oninput=scan;
+ q("frl").onchange=function(e){var c=e.target;if(c.classList.contains("frck")){sel[c.getAttribute("data-k")]=c.checked;cnt()}};
+ q("frall").onclick=function(){rows.forEach(function(r){sel[r.k]=true});draw()};q("frnone").onclick=function(){rows.forEach(function(r){sel[r.k]=false});draw()};
+ function close(){ov.remove()}q("frx").onclick=close;q("frc").onclick=close;
+ q("frgo").onclick=function(){var todo=rows.filter(function(r){return sel[r.k]});if(!todo.length){q("frmsg").textContent="Nothing ticked.";return}
+  var am=q("fram").checked,by={};todo.forEach(function(r){(by[r.w.crf9c_weldid]=by[r.w.crf9c_weldid]||{w:r.w,ch:[]}).ch.push(r)});var tasks=[],matSet=0;
+  Object.keys(by).forEach(function(id){var w=by[id].w,body={},loc={};by[id].ch.forEach(function(r){body[r.f]=r.nv||null;loc[r.f]=r.nv||null;
+    if(am&&r.nv&&(r.f==="crf9c_heat1"||r.f==="crf9c_heat2")){var mf=r.f==="crf9c_heat1"?"_crf9c_mat1item_value":"_crf9c_mat2item_value";if(!w[mf]){var mid=autoMatFor(w,r.nv);if(mid){body[(r.f==="crf9c_heat1"?"crf9c_mat1item":"crf9c_mat2item")+"@odata.bind"]="/crf9c_weldmaterials("+mid+")";loc[mf]=mid;matSet++}}}});
+   tasks.push(function(){return api("crf9c_welds("+id+")",{method:"PATCH",body:JSON.stringify(body)}).then(function(){Object.keys(loc).forEach(function(f){w[f]=loc[f]})})})});
+  q("frgo").disabled=true;q("frmsg").textContent="Replacing in "+tasks.length+" welds...";
+  runPool(tasks,5).then(function(fails){q("frgo").disabled=false;var mt=matSet?" Material set on "+matSet+".":"";if(fails){q("frmsg").textContent=fails+" weld"+(fails===1?"":"s")+" could not be updated. The rest were saved."+mt;scan();render();return}close();note("Replaced in "+tasks.length+" weld"+(tasks.length===1?"":"s")+"."+mt);render()})};
+ draw()}
+document.addEventListener("click",function(e){if(e.target.id==="frdlg")frOpen()});
+function partsHas(val,key){return String(val||'').split(/[,;\/]+/).some(function(t){return norm(t)===key})}
+function heatMatSel(x){var k=norm(x.heat),ids={},n=0;S.welds.forEach(function(w){[['crf9c_heat1','_crf9c_mat1item_value'],['crf9c_heat2','_crf9c_mat2item_value']].forEach(function(p){if(partsHas(w[p[0]],k)){n++;ids[w[p[1]]||'']=1}})});var ks=Object.keys(ids);
+ if(!n)return '<span class="na">filler only</span>';
+ return '<select class="hmat" data-k="'+esc(k)+'" style="max-width:250px">'+matOptsAll('',ks.length===1?ks[0]:'',ks.length>1?'- mixed, pick one -':'- not set -')+'</select>'}
+function heatRename(key,nv){nv=String(nv||'').trim();if(!nv){note('Type the new heat number',true);render();return}
+ var tasks=[],cnt=0,matSet=0;
+ S.welds.forEach(function(w){var body={},loc={};['crf9c_heat1','crf9c_heat2','crf9c_fillerheat'].forEach(function(f){var val=String(w[f]||'');if(!partsHas(val,key))return;var nvv=val.split(/([,;\/]+)/).map(function(t){return (!/^[,;\/]+$/.test(t)&&norm(t)===key)?t.replace(t.trim(),nv):t}).join('');if(nvv!==val){body[f]=nvv;loc[f]=nvv}});
+  if(!Object.keys(body).length)return;cnt++;
+  [['crf9c_heat1','_crf9c_mat1item_value','crf9c_mat1item'],['crf9c_heat2','_crf9c_mat2item_value','crf9c_mat2item']].forEach(function(p){if(body[p[0]]&&!w[p[1]]){var mid=autoMatFor(w,body[p[0]]);if(mid){body[p[2]+'@odata.bind']='/crf9c_weldmaterials('+mid+')';loc[p[1]]=mid;matSet++}}});
+  tasks.push(function(){return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){Object.keys(loc).forEach(function(f){w[f]=loc[f]})})})});
+ if(!tasks.length){render();return}
+ note('Renaming heat on '+cnt+' welds...');
+ runPool(tasks,5).then(function(fails){note(fails?fails+' welds could not be updated, the rest were changed.':'Heat renamed to '+nv+' on '+cnt+' weld'+(cnt===1?'':'s')+'.'+(matSet?' Material set on '+matSet+'.':''),!!fails);render()})}
+function heatSetMat(key,mid){if(!mid)return;var tasks=[],cnt=0;
+ S.welds.forEach(function(w){var body={},loc={};[['crf9c_heat1','_crf9c_mat1item_value','crf9c_mat1item'],['crf9c_heat2','_crf9c_mat2item_value','crf9c_mat2item']].forEach(function(p){if(partsHas(w[p[0]],key)&&w[p[1]]!==mid){body[p[2]+'@odata.bind']='/crf9c_weldmaterials('+mid+')';loc[p[1]]=mid}});
+  if(!Object.keys(body).length)return;cnt++;tasks.push(function(){return api('crf9c_welds('+w.crf9c_weldid+')',{method:'PATCH',body:JSON.stringify(body)}).then(function(){Object.keys(loc).forEach(function(f){w[f]=loc[f]})})})});
+ if(!tasks.length){note('Already set');return}
+ note('Setting material on '+cnt+' welds...');
+ runPool(tasks,5).then(function(fails){note(fails?fails+' welds could not be updated.':'Material set on '+cnt+' weld'+(cnt===1?'':'s')+'.',!!fails);render()})}
+document.addEventListener('change',function(e){var t=e.target;if(t.classList&&t.classList.contains('hedit')){heatRename(t.getAttribute('data-k'),t.value)}else if(t.classList&&t.classList.contains('hmat')){heatSetMat(t.getAttribute('data-k'),t.value)}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('hedit'))e.target.blur()});
+function bdOpen(){
+ var ov=document.createElement("div");ov.id="bdov";ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+ var drs={};S.welds.forEach(function(w){drs[w.crf9c_drawing]=1});var dl=Object.keys(drs).sort();
+ ov.innerHTML='<div style="background:#fff;border-radius:10px;width:min(860px,100%);max-height:94vh;display:flex;flex-direction:column;font-family:inherit"><div style="padding:14px 18px;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">Bulk update welds</h3><button class="btn sec" id="bdx">Close</button></div>'+
+ '<div style="padding:12px 18px;overflow:auto;flex:1"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="bdg"><option value="">All groups</option><option>Structure</option><option>Pipe</option><option>Tank</option></select><select id="bdd"><option value="">All drawings</option>'+dl.map(function(d){return '<option>'+esc(d)+'</option>'}).join("")+'</select><select id="bdm"><option value="rem">Remaining (no welder stamp)</option><option value="all">All welds</option><option value="nomat">Heat entered, material not set</option></select><input type="text" id="bdq" placeholder="Search weld #, stamp, heat" style="width:190px"></div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="small">Pick by weld number</span><input type="text" id="bdr" placeholder="e.g. 1-25, 30, 41-50" style="width:200px"><button class="btn" id="bdrb">Select these</button><button class="btn" id="bdall">Select all shown</button><button class="btn" id="bdnone">Select none</button><span style="flex:1"></span><b id="bdn"></b></div>'+
+ '<div id="bdl" style="border:1px solid #ddd;border-radius:6px;max-height:300px;overflow:auto"></div>'+
+ '<div style="margin-top:12px;font-weight:600">Apply to the selected welds</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px"><div><label class="small">Welder stamp</label><input type="text" id="bds" style="width:100%"></div><div><label class="small">Heat 1</label><input type="text" id="bdh1" style="width:100%"></div><div><label class="small">Heat 2</label><input type="text" id="bdh2" style="width:100%"></div><div><label class="small">Filler heat</label><input type="text" id="bdhf" style="width:100%"></div><div><label class="small">WPS</label><input type="text" id="bdw" style="width:100%"></div></div>'+
+ '<div style="margin-top:8px"><label class="small"><input type="checkbox" id="bdam" checked> Set the material from the heat number (matched to the drawing material list, or to other welds on the drawing with the same heat)</label></div><div id="bdmat" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><label class="small">Material 1 item (optional, any drawing on the job)</label><select id="bdm1" style="width:100%"></select></div><div><label class="small">Material 2 item (optional)</label><select id="bdm2" style="width:100%"></select></div></div><label style="display:block;margin-top:8px" class="small"><input type="checkbox" id="bdov"> Overwrite values that are already filled in (otherwise only blanks are filled)</label><div id="bdmsg" class="small" style="margin-top:6px;min-height:16px"></div></div>'+
+ '<div style="padding:12px 18px;border-top:1px solid #ddd;display:flex;justify-content:flex-end;gap:8px"><button class="btn sec" id="bdc">Cancel</button><button class="btn" id="bdgo">Apply</button></div></div>';
+ document.body.appendChild(ov);var sel={};
+ function q(i){return ov.querySelector("#"+i)}
+ function shown(){var g=q("bdg").value,d=q("bdd").value,m=q("bdm").value,t=q("bdq").value.trim().toLowerCase();
+  var a=S.welds.filter(function(w){if(g&&grpOf(w)!==g)return false;if(d&&w.crf9c_drawing!==d)return false;if(m==="rem"&&welded(w))return false;if(m==="nomat"&&!((w.crf9c_heat1&&!w._crf9c_mat1item_value)||(w.crf9c_heat2&&!w._crf9c_mat2item_value)))return false;if(t&&[w.crf9c_weldno,w.crf9c_welderstamp,w.crf9c_heat1,w.crf9c_heat2,w.crf9c_fillerheat,w.crf9c_drawing].join(" ").toLowerCase().indexOf(t)<0)return false;return true});
+  a.sort(function(x,y){return x.crf9c_drawing<y.crf9c_drawing?-1:x.crf9c_drawing>y.crf9c_drawing?1:(parseFloat(x.crf9c_weldno)||0)-(parseFloat(y.crf9c_weldno)||0)});return a}
+ function draw(){var a=shown();var h="",last="";
+  a.forEach(function(w){if(w.crf9c_drawing!==last){last=w.crf9c_drawing;h+='<div style="background:#eef1f6;padding:3px 8px;font-weight:600;font-size:12px">'+esc(last)+'</div>'}
+   h+='<label style="display:flex;gap:8px;align-items:center;padding:3px 8px;border-bottom:1px solid #f0f0f0;font-size:13px"><input type="checkbox" class="bdck" data-i="'+w.crf9c_weldid+'"'+(sel[w.crf9c_weldid]?" checked":"")+'><b style="min-width:44px">W'+esc(w.crf9c_weldno)+'</b><span style="min-width:70px">'+(welded(w)?esc(w.crf9c_welderstamp):'<span style="color:#b45309">no stamp</span>')+'</span><span class="small" style="flex:1">'+esc([w.crf9c_heat1,w.crf9c_heat2].filter(Boolean).join(" / "))+'</span><span class="small">'+esc(w.crf9c_wps||"")+'</span></label>'});
+  q("bdl").innerHTML=h||'<div style="padding:20px;text-align:center;color:#777">No welds match.</div>';cnt()}
+ function cnt(){var n=Object.keys(sel).filter(function(k){return sel[k]}).length;q("bdn").textContent=n+" selected"}
+ function matSel(){var d=q("bdd").value;q("bdmat").style.display="grid";var a=q("bdm1").value,b=q("bdm2").value;q("bdm1").innerHTML=matOptsAll(d,a,"- none -");q("bdm2").innerHTML=matOptsAll(d,b,"- none -")}q("bdd").addEventListener("change",matSel);matSel();["bdg","bdd","bdm"].forEach(function(i){q(i).onchange=draw});q("bdq").oninput=draw;
+ q("bdl").onchange=function(e){var c=e.target;if(c.classList.contains("bdck")){sel[c.getAttribute("data-i")]=c.checked;cnt()}};
+ q("bdall").onclick=function(){shown().forEach(function(w){sel[w.crf9c_weldid]=true});draw()};
+ q("bdnone").onclick=function(){sel={};draw()};
+ q("bdrb").onclick=function(){var t=q("bdr").value.split(",").map(function(x){return x.trim()}).filter(Boolean);var rs=[];var bad=false;t.forEach(function(x){var m=/^(\d+)\s*-\s*(\d+)$/.exec(x);if(m)rs.push([+m[1],+m[2]]);else if(/^\d+$/.test(x))rs.push([+x,+x]);else bad=true});if(bad||!rs.length){q("bdmsg").textContent="Use numbers and ranges such as 1-25, 30, 41-50.";return}
+  var n=0;shown().forEach(function(w){var k=parseFloat(w.crf9c_weldno);if(rs.some(function(r){return k>=r[0]&&k<=r[1]})){sel[w.crf9c_weldid]=true;n++}});q("bdmsg").textContent=n+" weld"+(n===1?"":"s")+" matched in the list shown"+(q("bdd").value?"":" (all drawings: pick a drawing first if numbers repeat)")+".";draw()};
+ function close(){ov.remove()}q("bdx").onclick=close;q("bdc").onclick=close;
+ q("bdgo").onclick=function(){var ids=Object.keys(sel).filter(function(k){return sel[k]});if(!ids.length){q("bdmsg").textContent="Select at least one weld.";return}
+  var v={crf9c_welderstamp:q("bds").value.trim(),crf9c_heat1:q("bdh1").value.trim(),crf9c_heat2:q("bdh2").value.trim(),crf9c_fillerheat:q("bdhf").value.trim(),crf9c_wps:q("bdw").value.trim()};var fs=Object.keys(v).filter(function(k){return v[k]});
+  var am=q("bdam").checked,m1=q("bdm1").value,m2=q("bdm2").value;if(!fs.length&&!am&&!m1&&!m2){q("bdmsg").textContent="Enter a welder stamp or another value to apply.";return}
+  var ow=q("bdov").checked;var tasks=[],touched=0,matSet=0,matNo=0;
+  ids.forEach(function(id){var w=wById(id);if(!w)return;var body={},loc={};fs.forEach(function(f){if(ow||!String(w[f]||"").trim()){body[f]=v[f];loc[f]=v[f]}});
+   [["crf9c_heat1","_crf9c_mat1item_value","crf9c_mat1item",m1],["crf9c_heat2","_crf9c_mat2item_value","crf9c_mat2item",m2]].forEach(function(p){var heat=body[p[0]]||w[p[0]];if(!(ow||!w[p[1]]))return;var mid=p[3]||(am&&heat?autoMatFor(w,heat):null);if(mid){body[p[2]+"@odata.bind"]="/crf9c_weldmaterials("+mid+")";loc[p[1]]=mid;matSet++}else if(am&&heat&&!w[p[1]])matNo++});
+   if(!Object.keys(body).length)return;touched++;
+   tasks.push(function(){return api("crf9c_welds("+id+")",{method:"PATCH",body:JSON.stringify(body)}).then(function(){Object.keys(loc).forEach(function(f){w[f]=loc[f]})})})});
+  if(!tasks.length){q("bdmsg").textContent=matNo?("Nothing to change. "+matNo+" heat"+(matNo===1?"":"s")+" could not be matched to a material item on the drawing; pick the material above or set it on the weld."):"Nothing to change: those welds already have values (tick Overwrite to replace them).";return}
+  q("bdgo").disabled=true;q("bdmsg").textContent="Updating "+touched+" welds...";
+  runPool(tasks,5).then(function(fails){q("bdgo").disabled=false;var mt=" Material set on "+matSet+(matNo?"; "+matNo+" heat"+(matNo===1?"":"s")+" could not be matched (set those by hand).":".");if(fails){q("bdmsg").textContent=fails+" weld"+(fails===1?"":"s")+" could not be updated. The rest were saved."+mt;draw();render();return}if(matNo){q("bdmsg").textContent="Updated "+touched+" weld"+(touched===1?"":"s")+"."+mt;note("Updated "+touched+" weld"+(touched===1?"":"s")+mt);render();draw();return}close();note("Updated "+touched+" weld"+(touched===1?"":"s")+"."+mt);render()})};
+ draw()}
+document.addEventListener("click",function(e){if(e.target.id==="bulkdlg")bdOpen()});
+function runPool(tasks,n,done){var i=0,fails=0;function nx(){if(i>=tasks.length)return Promise.resolve();var t=tasks[i++];return t().catch(function(){fails++}).then(nx)}var ps=[];for(var k=0;k<n;k++)ps.push(nx());return Promise.all(ps).then(function(){return fails})}
+document.addEventListener('click',function(ev){
+  var t=ev.target;var el;
+  if((el=t.closest('[data-rc]'))){openRec(el.getAttribute('data-rc'));return}
+  if((el=t.closest('[data-rcu]'))){openRecU(el.getAttribute('data-rcu'));return}
+  if(t.id==='rc_ok'){saveRec();return}
+  if(t.id==='rc_un'){unRec();return}
+  if(t.id==='rc_x'){closeRec();return}
+  if((el=t.closest('[data-nde]'))){var app2='';try{app2=new URLSearchParams(window.top.location.search).get('appid')||''}catch(x){}var u2='/main.aspx?'+(app2?'appid='+app2+'&':'')+'pagetype=webresource&webresourceName='+encodeURIComponent('crf9c_/apexnde.html')+'&data='+encodeURIComponent(el.getAttribute('data-nde'));try{window.top.location.href=u2}catch(x){location.href=u2}return}
+  if((el=t.closest('[data-mtrlib]'))){var app='';try{app=new URLSearchParams(window.top.location.search).get('appid')||''}catch(x){}var u='/main.aspx?'+(app?'appid='+app+'&':'')+'pagetype=webresource&webresourceName='+encodeURIComponent('crf9c_/apexmtr.html')+'&data='+encodeURIComponent(el.getAttribute('data-mtrlib'));try{window.top.location.href=u}catch(x){location.href=u}return}
+  if((el=t.closest('[data-tab]'))){S.tab=el.getAttribute('data-tab');render();return}
+  if((el=t.closest('[data-grp]'))){S.grp=el.getAttribute('data-grp');render();return}
+  if((el=t.closest('[data-hf]'))){S.hf=el.getAttribute('data-hf');render();return}
+  if((el=t.closest('[data-job]'))){S.job=el.getAttribute('data-job');S.jobName=el.textContent;S.loaded=false;render();ldData();return}
+  if(t.id==='expall'){visible().forEach(function(w){S.open[w.crf9c_drawing]=true});render();return}
+  if(t.id==='colall'){S.open={};S.q='';render();return}
+  if(t.id==='reload'){S.loaded=false;render();(S.job?ldData():ldJob()).catch(function(e){S.loaded=true;S.recErr=e.message;render()});return}
+  if(t.id==='back'){try{window.top.history.back()}catch(e){history.back()}return}
+  if(t.id==='b_clear'){S.sel={};render();return}
+  if(t.id==='b_apply'){
+    var ids=Object.keys(S.sel).filter(function(k){return S.sel[k]});if(!ids.length)return;
+    var v={crf9c_welderstamp:document.getElementById('b_stamp').value.trim(),_crf9c_mat1item_value:document.getElementById('b_m1').value,crf9c_heat1:document.getElementById('b_h1').value.trim(),_crf9c_mat2item_value:document.getElementById('b_m2').value,crf9c_heat2:document.getElementById('b_h2').value.trim(),crf9c_fillerheat:document.getElementById('b_hf').value.trim(),crf9c_wps:document.getElementById('b_wps').value.trim()};
+    var fs=Object.keys(v).filter(function(k){return v[k]});if(!fs.length){note('Enter a value to apply',true);return}
+    note('Applying to '+ids.length+' welds...');var tasks=[];
+    ids.forEach(function(id){var w=wById(id);fs.forEach(function(f){tasks.push(function(){return saveWeld(w,f,v[f],true)})})});
+    runPool(tasks,5).then(function(fails){note(fails?fails+' updates failed':'Applied to '+ids.length+' welds',!!fails);['b_stamp','b_h1','b_h2','b_hf','b_wps'].forEach(function(i){document.getElementById(i).value=''});S.sel={};render()});return}
+  if((el=t.closest('[data-b]'))){var w=wById(el.getAttribute('data-w')),f=el.getAttribute('data-b');saveWeld(w,f,!w[f]).then(render).catch(function(){});return}
+  if((el=t.closest('[data-addm]'))){var d=el.getAttribute('data-addm');note('Adding...');api('crf9c_weldmaterials',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({crf9c_name:'New item',crf9c_drawing:d,'crf9c_job@odata.bind':'/crf9c_jobs('+S.job+')'})}).then(function(r){S.mats.push(r);note('Added');render()}).catch(function(e){note('Not added: '+e.message,true)});return}
+  if((el=t.closest('[data-open]'))&&!t.closest('input,select,button.btn')){var dn=el.getAttribute('data-open');S.open[dn]=!S.open[dn]&&!(S.q.trim());render();return}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.id==='statsel'){S.stat=t.value;render();return}
+  if(t.hasAttribute('data-sel')){S.sel[t.getAttribute('data-sel')]=t.checked;bulkUpd();return}
+  if(t.hasAttribute('data-seld')){var d=t.getAttribute('data-seld');visible().forEach(function(w){if(w.crf9c_drawing===d)S.sel[w.crf9c_weldid]=t.checked});render();return}
+  if(t.hasAttribute('data-m')){var id=t.getAttribute('data-m'),f=t.getAttribute('data-f'),b={};b[f]=t.value;note('Saving...');api('crf9c_weldmaterials('+id+')',{method:'PATCH',body:JSON.stringify(b)}).then(function(){var m=itemOf(id);if(m)m[f]=t.value;note('Saved')}).catch(function(e){note('Not saved: '+e.message,true)});return}
+  if(t.hasAttribute('data-w')&&t.hasAttribute('data-f')){var w=wById(t.getAttribute('data-w')),f2=t.getAttribute('data-f'),v=t.value;if(f2==='crf9c_welderstamp')v=v.toUpperCase();saveWeld(w,f2,v.trim?v.trim():v).then(render).catch(function(){})}
+});
+document.addEventListener('input',function(ev){if(ev.target.id==='q'){S.q=ev.target.value;clearTimeout(S.qt);S.qt=setTimeout(render,250)}});
+ldJob().catch(function(e){S.loaded=true;S.recErr=e.message;render()});
+})();
+</script><script id="ndebtn">(function(){try{var band=document.querySelector(".band");if(!band||document.getElementById("ndebtn-a"))return;var dp=new URLSearchParams(location.search).get("data")||"";var a=document.createElement("a");a.id="ndebtn-a";a.href="#";a.textContent="NDE Reports";a.style.cssText="display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font:600 14px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;margin-right:8px;background:#FBB03B;color:#17264A;cursor:pointer";a.onclick=function(e){e.preventDefault();var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||""}catch(x){}var u="/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent("crf9c_/apexnde.html")+(dp?"&data="+encodeURIComponent(dp):"");try{window.top.location.href=u}catch(x){location.href=u}};var rf=[].slice.call(band.querySelectorAll("button")).filter(function(b){return /Refresh/i.test(b.textContent)})[0];if(rf)band.insertBefore(a,rf);else band.appendChild(a)}catch(e){}})();</script><script id="repbtn">(function(){try{var band=document.querySelector(".band");if(!band||document.getElementById("repbtn-a"))return;var dp=new URLSearchParams(location.search).get("data")||"";var a=document.createElement("a");a.id="repbtn-a";a.href="#";a.textContent="Weld repairs";a.style.cssText="display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font:600 14px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:20px;margin-right:8px;background:#FBB03B;color:#17264A;cursor:pointer";a.onclick=function(e){e.preventDefault();var app="";try{app=new URLSearchParams(window.top.location.search).get("appid")||""}catch(x){}var u="/main.aspx?"+(app?"appid="+app+"&":"")+"pagetype=webresource&webresourceName="+encodeURIComponent("crf9c_/apexrepair.html")+(dp?"&data="+encodeURIComponent(dp):"");try{window.top.location.href=u}catch(x){location.href=u}};var rf=[].slice.call(band.querySelectorAll("button")).filter(function(b){return /Refresh/i.test(b.textContent)})[0];if(rf)band.insertBefore(a,rf);else band.appendChild(a)}catch(e){}})();</script></body></html>
+<!--v1792432966804--><!--v1792775342517-->
