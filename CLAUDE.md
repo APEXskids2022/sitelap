@@ -7,6 +7,9 @@ SiteLap Blue is APEX Manufactured Solutions' internal app. It runs on Microsoft 
 - Environments: Production `https://org809cdebc.crm.dynamics.com`; Sandbox `https://org4289e219.crm.dynamics.com`.
 - Web resource names in Dataverse have the `crf9c_/` prefix; in `src/` it is dropped (`src/cancelpo.js` = `crf9c_/cancelpo.js`).
 
+## Sandbox status (16 Dec 2026)
+Sandbox is **behind Production**: 26 files are older, 41 are missing. See `docs/sandbox-vs-production-2026-12-16.md`. Sync the Sandbox copy of any file you are about to change before testing it there, and re-check the diff before release.
+
 ## Change process (see the `sitelap-web-resource-patch` skill for the mechanics)
 1. Confirm the lane with Annie: **Normal** (build and test in Sandbox, release at the 6 PM release with her approval) or **Hot** (only if something blocks work today, with her explicit OK, and mirrored to Sandbox in the same session).
 2. State scope in 1-2 lines (file, change, how to test) and get a yes.
