@@ -13,10 +13,12 @@ Invoice 1040-013 data is corrected in Production (see `hotfix-invoice-1040-013-2
 
 ## Status at hand-over
 - Step 1 done (read-only, 20 Dec): Production modifiedon unchanged: apexinvoice.html 2026-11-01T15:51:31, apexmilestone.html 2026-10-17T19:27:06. Re-check before writing.
-- Backups ALREADY EXIST in Production, created 20 Dec 13:11-13:12 by someone else, contents NOT yet verified:
+- Backups ALREADY EXIST in Production, created 20 Dec 13:11-13:12 by someone else, **VERIFIED 20 Dec: both are placeholders, NOT real backups.** Each holds only the 30-byte text `<!-- backup pending upload -->`:
   - `crf9c_/backup/apexinvoice_before_editableamount_20dec2026.html` (f991db35-a9fc-f111-a2d0-6045bd019b4c)
   - `crf9c_/backup/apexmilestone_before_repeatmonthly_20dec2026.html` (f691db35-a9fc-f111-a2d0-6045bd019b4c)
-  Compare each with the live resource (93,557 and 23,327 bytes). Do not overwrite or delete; if wrong, make a new backup name.
+  They are useless for rollback. Do not publish until real backups exist. Do not delete them. Either fill them with the live content (PATCH content, then re-fetch and compare) or, if Annie prefers, create new records with a new name, e.g. `..._before_editableamount_20dec2026_v2.html`. Live content to back up: apexinvoice.html 93,557 bytes, apexmilestone.html 23,327 bytes.
+- Inline scripts of both patched pages pass a syntax check (AsyncFunction): apexinvoice.html 2 scripts, apexmilestone.html 1 script, 0 errors. Syntax only; nothing has been run.
+- A query for `crf9c_/backup/ZZ-UNUSED%` returned no rows, so the stray placeholders Annie mentioned are not under that name. Ask her.
 - Two stray empty records `crf9c_/backup/ZZ-UNUSED_empty_placeholder_*_20dec2026.html` should be left alone; tell Annie she may void them.
 - Nothing has been published to Production or Sandbox yet.
 
