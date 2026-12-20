@@ -18,8 +18,7 @@ Invoice 1040-013 data is corrected in Production (see `hotfix-invoice-1040-013-2
   - `crf9c_/backup/apexmilestone_before_repeatmonthly_20dec2026.html` (f691db35-a9fc-f111-a2d0-6045bd019b4c)
   They are useless for rollback. Do not publish until real backups exist. Do not delete them. Either fill them with the live content (PATCH content, then re-fetch and compare) or, if Annie prefers, create new records with a new name, e.g. `..._before_editableamount_20dec2026_v2.html`. Live content to back up: apexinvoice.html 93,557 bytes, apexmilestone.html 23,327 bytes.
 - Inline scripts of both patched pages pass a syntax check (AsyncFunction): apexinvoice.html 2 scripts, apexmilestone.html 1 script, 0 errors. Syntax only; nothing has been run.
-- A query for `crf9c_/backup/ZZ-UNUSED%` returned no rows, so the stray placeholders Annie mentioned are not under that name. Ask her.
-- Two stray empty records `crf9c_/backup/ZZ-UNUSED_empty_placeholder_*_20dec2026.html` should be left alone; tell Annie she may void them.
+- The `ZZ-UNUSED_empty_placeholder_*` records named in the original instructions do not exist in Production. Searched 20 Dec for names containing UNUSED or placeholder, and for any `crf9c_/backup/` record created since 19 Dec: only the two `backup pending upload` records above matched (the rest were Microsoft editor-library files from July). Annie also could not find them. They were most likely those two placeholders. Nothing to void. If you see a ZZ-UNUSED record (e.g. in Sandbox), tell Annie.
 - Nothing has been published to Production or Sandbox yet.
 
 ## Remaining steps
