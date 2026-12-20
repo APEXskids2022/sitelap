@@ -1,0 +1,31 @@
+# Release handover, hot lane, 20 Dec 2026 (browser flow, route 1)
+
+Annie approved this Hot-lane release and chose the browser flow. Do not ask her to re-approve the scope.
+Needs Claude in Chrome with a signed-in tab on Production. Follow CLAUDE.md and the `sitelap-web-resource-patch` skill.
+
+## Publish
+- `src/apexinvoice.html` -> `crf9c_/apexinvoice.html` (id 5e9a5f5e-50c7-f111-aaaf-6045bd019490). Qty and Unit price become inputs on Draft/returned invoices; saveLineAmt() recomputes amount and total; lowering a milestone line offers a Not Started balance milestone (Cancel reverts); raising offers to raise the milestone.
+- `src/apexmilestone.html` -> `crf9c_/apexmilestone.html` (id e242d6e1-dfc7-f111-aaaf-6045bd019b4c). New "Repeat monthly" card creating future Not Started milestones. Never invoices or emails.
+- Production https://org809cdebc.crm.dynamics.com; Sandbox https://org4289e219.crm.dynamics.com.
+
+## Already done, do NOT redo
+Invoice 1040-013 data is corrected in Production (see `hotfix-invoice-1040-013-2026-12-20.md`). Do not create more milestones and do not use Repeat monthly on job 1040.
+
+## Status at hand-over
+- Step 1 done (read-only, 20 Dec): Production modifiedon unchanged: apexinvoice.html 2026-11-01T15:51:31, apexmilestone.html 2026-10-17T19:27:06. Re-check before writing.
+- Backups ALREADY EXIST in Production, created 20 Dec 13:11-13:12 by someone else, contents NOT yet verified:
+  - `crf9c_/backup/apexinvoice_before_editableamount_20dec2026.html` (f991db35-a9fc-f111-a2d0-6045bd019b4c)
+  - `crf9c_/backup/apexmilestone_before_repeatmonthly_20dec2026.html` (f691db35-a9fc-f111-a2d0-6045bd019b4c)
+  Compare each with the live resource (93,557 and 23,327 bytes). Do not overwrite or delete; if wrong, make a new backup name.
+- Two stray empty records `crf9c_/backup/ZZ-UNUSED_empty_placeholder_*_20dec2026.html` should be left alone; tell Annie she may void them.
+- Nothing has been published to Production or Sandbox yet.
+
+## Remaining steps
+2. Verify the backups equal live content.
+3. Syntax-check inline scripts (new Function / AsyncFunction), PATCH content (base64), PublishXml per id, then PublishAllXml. Re-fetch and compare with the repo files (stale copies for minutes).
+4. Mirror to Sandbox in the same session. Sandbox is behind (`apexinvoice.html`, `invoicesheet.js` older; `apexmilestone.html` missing). Sync invoicesheet.js, invoicepay.js, mccsheet.js, redirectmilestone.js first, say what was synced, then publish the two pages.
+5. Test only in Sandbox with `ZZ-TEST-` data: edit Draft line qty/unit price; lower a milestone line, check balance prompt and Cancel revert; run Repeat monthly on a ZZ-TEST- milestone. Production: only open the pages and check they load. Never test-save in Production. Say plainly what was seen working vs only syntax-checked.
+6. Update `manifest.json` (modifiedon, bytes) and the Custom Code Register; commit and push. No PR unless asked.
+7. Tell Annie: Ctrl+F5 or reopen SiteLap; press Preview Invoice on invoice 1040-013 to rebuild its PDF at $24,293.21 (old PDF shows $64,399.46).
+
+Rules: never send emails; no permanent deletes; never clear browser site data/IndexedDB/app cache; keep Xrm/DOM dialogs.
