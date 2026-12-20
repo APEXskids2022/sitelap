@@ -109,6 +109,18 @@ a{color:var(--navy2);cursor:pointer}
     <div class="row"><button class="btn primary" id="bSave">Save milestone</button></div>
   </div>
 
+  <div class="card" id="cardRec">
+    <h2>Repeat monthly</h2>
+    <p class="note" style="margin-top:0">For fees billed on a schedule, such as storage. Creates one Not Started milestone per month after this one. Each is invoiced the usual way when it is achieved. Nothing is invoiced or sent automatically.</p>
+    <div class="grid">
+      <div><label>More months</label><input id="rMonths" type="number" min="1" max="36" value="5"></div>
+      <div><label>Amount per month</label><input id="rAmt" type="text" inputmode="decimal"></div>
+      <div><label>First forecast date</label><input id="rFirst" type="date"></div>
+    </div>
+    <p class="note" id="rPrev"></p>
+    <div class="row"><button class="btn primary" id="bRec">Create monthly milestones</button></div>
+  </div>
+
   <div class="card">
     <h2>Attachments</h2>
     <div id="attBox"></div>
@@ -211,7 +223,7 @@ function render(){
   // details
   $("fEvent").value=m.crf9c_event||"";$("fAmt").value=m.crf9c_amount==null?"":money(m.crf9c_amount);
   $("fStatus").innerHTML=OPTS.map(function(o){return'<option value="'+o.v+'">'+o.l+'</option>'}).join("");$("fStatus").value=String(st);
-  $("fFore").value=(m.crf9c_forecastdate||"").slice(0,10);$("fAct").value=(m.crf9c_actualdate||"").slice(0,10);$("fNotes").value=m.crf9c_notes||"";
+  $("fFore").value=(m.crf9c_forecastdate||"").slice(0,10);$("fAct").value=(m.crf9c_actualdate||"").slice(0,10);$("fNotes").value=m.crf9c_notes||"";recInit();
   $("attBox").innerHTML=S.notes.length?'<table><tr><th>File</th><th>What it supports (printed in the email)</th><th>Added</th><th></th></tr>'+S.notes.map(function(n){var bk=/^Backup - /.test(n.subject||"");return'<tr><td><a data-n="'+n.annotationid+'">'+esc(n.filename||n.subject)+'</a></td><td>'+(bk?'<input data-d="'+n.annotationid+'" list="bkTypes" value="'+esc(n.notetext||"")+'" placeholder="e.g. Signed packing list">':'<span class="note">'+(/^Signed MCC/.test(n.subject||"")?"Signed certificate":"")+'</span>')+'</td><td>'+dUS((n.createdon||"").slice(0,10))+'</td><td><a data-x="'+n.annotationid+'">Remove</a></td></tr>'}).join("")+'</table><datalist id="bkTypes"><option value="Signed packing list"><option value="Unpriced purchase order"><option value="Transmittal form"><option value="Proof of delivery"><option value="Customer approval"></datalist>':'<p class="note" style="margin:0">Nothing attached yet.</p>';
   Array.prototype.forEach.call($("attBox").querySelectorAll("input[data-d]"),function(i){i.onchange=function(){J("annotations("+i.getAttribute("data-d")+")",{method:"PATCH",body:JSON.stringify({notetext:i.value.trim()})}).then(function(){toast("Saved")}).catch(function(e){say("Could not save",String(e.message||e))})}});
   Array.prototype.forEach.call($("attBox").querySelectorAll("a[data-x]"),function(a){a.onclick=async function(){try{var X=window.Xrm;var ok=X?await X.Navigation.openConfirmDialog({title:"Remove file",text:"Remove this file from the milestone? It is deleted for good.",confirmButtonLabel:"Remove"}):{confirmed:confirm("Remove this file?")};if(!ok.confirmed)return;var r=await fetch(API+"annotations("+a.getAttribute("data-x")+")",{method:"DELETE"});if(!r.ok)throw new Error(r.status);toast("File removed");load()}catch(e){say("Could not remove the file",String(e.message||e))}}});
@@ -257,6 +269,29 @@ $("bSave").onclick=run($("bSave"),async function(){
   var p={crf9c_event:$("fEvent").value,crf9c_amount:$("fAmt").value.trim()===""?null:parseFloat($("fAmt").value.replace(/[^0-9.\-]/g,"")),crf9c_status:st,crf9c_forecastdate:$("fFore").value||null,crf9c_actualdate:act,crf9c_notes:$("fNotes").value};
   await J("crf9c_jobmilestones("+ID+")",{method:"PATCH",body:JSON.stringify(p)});
   toast("Milestone saved");await load();
+});
+/* 20 Dec 2026: Repeat monthly (RFI-015 storage on job 1040). Creates future Not Started milestones; invoicing stays manual. */
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function addMonths(s,n){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");var t=new Date();var y=m?+m[1]:t.getFullYear(),mo=m?+m[2]-1:t.getMonth(),dd=m?+m[3]:t.getDate();var d=new Date(y,mo+n,1);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(dd,last));return d}
+function recBase(){return String(S.m.crf9c_event||"").replace(/\s*\([^()]*\)\s*$/,"").trim()}
+function recAmt(){return parseFloat(String($("rAmt").value).replace(/[^0-9.\-]/g,""))}
+function recPrev(){var n=parseInt($("rMonths").value,10),a=recAmt(),f=$("rFirst").value;$("rPrev").textContent=(n>=1&&a>0&&f)?n+" milestone"+(n>1?"s":"")+", "+money(Math.round(n*a*100)/100)+" in all, "+dUS(f)+" to "+dUS(iso(addMonths(f,n-1)))+".":""}
+function recInit(){$("rAmt").value=money(S.m.crf9c_amount);$("rFirst").value=iso(addMonths(S.m.crf9c_forecastdate||S.m.crf9c_actualdate,1));recPrev()}
+["rMonths","rAmt","rFirst"].forEach(function(i){$(i).oninput=recPrev});$("rAmt").onblur=function(){var v=recAmt();this.value=isNaN(v)?"":money(v);recPrev()};
+$("bRec").onclick=run($("bRec"),async function(){
+  var n=parseInt($("rMonths").value,10),a=recAmt(),f=$("rFirst").value;
+  if(!(n>=1&&n<=36))return say("Months","Enter 1 to 36 months.");
+  if(!(a>0))return say("Amount","Enter the amount per month.");
+  if(!f)return say("First date","Pick the first forecast date.");
+  var base=recBase(),jid=S.job.crf9c_jobid;
+  var ex=(await J("crf9c_jobmilestones?$select=crf9c_sequence&$filter=_crf9c_job_value eq "+jid+" and statecode eq 0 and crf9c_sequence gt "+S.m.crf9c_sequence+" and startswith(crf9c_event,'"+base.replace(/'/g,"''")+"')")).value;
+  var txt="Create "+n+" milestone"+(n>1?"s":"")+" of "+money(a)+" ("+money(Math.round(n*a*100)/100)+" in all) on job "+S.job.crf9c_jobnumber+", monthly from "+dUS(f)+"."+(ex.length?" "+ex.length+" milestone(s) with this event name already follow this one, so this adds more.":"");
+  var X=window.Xrm,ok=X?await X.Navigation.openConfirmDialog({title:"Repeat monthly",text:txt,confirmButtonLabel:"Create"}):{confirmed:confirm(txt)};
+  if(!ok.confirmed)return;
+  var mx=(await J("crf9c_jobmilestones?$select=crf9c_sequence&$orderby=crf9c_sequence desc&$top=1&$filter=_crf9c_job_value eq "+jid)).value[0],seq=mx?mx.crf9c_sequence:0;
+  for(var k=0;k<n;k++){var d=addMonths(f,k);
+    await J("crf9c_jobmilestones",{method:"POST",body:JSON.stringify({crf9c_event:base+" ("+MON[d.getMonth()]+" "+d.getFullYear()+")",crf9c_amount:a,crf9c_sequence:seq+k+1,crf9c_status:241490000,crf9c_forecastdate:iso(d),crf9c_notes:"Monthly series created from milestone #"+S.m.crf9c_sequence+".","crf9c_Job@odata.bind":"/crf9c_jobs("+jid+")"})})}
+  toast(n+" monthly milestone"+(n>1?"s":"")+" created");await load();
 });
 $("fAmt").onblur=function(){var v=parseFloat(this.value.replace(/[^0-9.\-]/g,""));this.value=isNaN(v)?"":money(v)};
 $("fBackup").onchange=async function(){
